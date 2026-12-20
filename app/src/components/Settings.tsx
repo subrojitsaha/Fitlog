@@ -193,7 +193,7 @@ function StepsCard() {
       <details className="raw">
         <summary>2. Make the Shortcut</summary>
         <p className="muted small">
-          New shortcut named MyPal steps: Find Health Samples (Type is Steps, Start Date is today), Calculate Statistics (Sum). Then Find Health Samples again (Type is Active Energy, Start Date is today), Calculate Statistics (Sum). Then URL: your Web app URL, then ?steps= and the first Sum, then &active= and the second Sum. Then Get Contents of URL. Then in Automation, add Time of Day automations (for example 1 PM, 6 PM and 10 PM) with Automation on.
+          New shortcut named MyPal steps: Find Health Samples (Type is Steps, Start Date is today), Calculate Statistics (Sum). Then Find Health Samples again (Type is Active Energy, Start Date is today), Calculate Statistics (Sum). Then URL: your Web app URL, then ?steps= and the first Sum, then &active= and the second Sum. Then Get Contents of URL. To also fix yesterday after midnight, add a second block: Date (Current Date), Adjust Date (Get Start of Day) as Today start, Adjust Date (Subtract 1 day from Today start) as Yesterday start, the same two Find Health Samples with Start Date is between Yesterday start and Today start, each with Calculate Statistics (Sum), Format Date (Yesterday start, custom yyyy-MM-dd), then Get Contents of URL with ?steps=, &active=, and &date= the formatted date. Then in Automation, add Time of Day automations (for example 1 PM, 6 PM and 10 PM) with Automation on.
         </p>
       </details>
       <ShortcutName />

@@ -60,6 +60,15 @@ A web app can't read Apple Health, so a Shortcut sends today's steps to the shee
 
 **Active calories (optional, adds to your calorie target):** after step 3, add Find Health Samples (Type is Active Energy, Start Date is Today) and Calculate Statistics (Sum). In the URL, after the steps Sum add `&active=` and this second Sum. Update the Apps Script with the latest Copy script, then Deploy > Manage deployments > edit > Version: New version > Deploy (the URL stays the same). Settings > Daily goals > "Active calories added" sets how much counts (default 100%).
 
+**Yesterday too (so a sync after midnight fixes the day that just ended):** at the end of the same shortcut add:
+1. Date: Current Date. Adjust Date: Get Start of Day (rename the result "Today start").
+2. Adjust Date: Subtract 1 day from Today start ("Yesterday start").
+3. Find Health Samples: Steps, Start Date is between Yesterday start and Today start. Calculate Statistics: Sum.
+4. Find Health Samples: Active Energy, same dates. Calculate Statistics: Sum.
+5. Format Date: Yesterday start, custom `yyyy-MM-dd`.
+6. Get Contents of URL: `<your /exec URL>?steps=` + step 3's Sum + `&active=` + step 4's Sum + `&date=` + the formatted date.
+Every run now sends today and yesterday; the script updates each date's row. No script change needed.
+
 **Automation:** Shortcuts > Automation > New > Time of Day, for example 1 PM, run "MyPal steps", set to Run Immediately. Add the same for 6 PM and 10 PM. Health data can't be read while the phone is locked, so a run can skip; the next one catches up, since it always sends the day's total.
 
 ## Food data
