@@ -12,8 +12,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'MyPal',
-        short_name: 'MyPal',
+        name: 'Fitlog',
+        short_name: 'Fitlog',
         description: 'Personal food, macro and step tracker',
         theme_color: '#ECEEED',
         background_color: '#ECEEED',

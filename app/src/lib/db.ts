@@ -113,7 +113,7 @@ export interface Setting {
 
 export const DEFAULT_GOALS: Goals = { id: 'goals', kcal: 2000, protein: 120, carbs: 220, fat: 65, steps: 8000, updatedAt: 0 }
 
-class MyPalDB extends Dexie {
+class FitlogDB extends Dexie {
   foods!: Table<Food, string>
   recipes!: Table<Recipe, string>
   entries!: Table<Entry, string>
@@ -122,7 +122,7 @@ class MyPalDB extends Dexie {
   settings!: Table<Setting, string>
 
   constructor() {
-    super('mypal')
+    super('mypal') // Original name kept: renaming it would start an empty database.
     this.version(1).stores({
       foods: 'id, name, source, mine, lastUsed, dirty',
       recipes: 'id, name, lastUsed, dirty',
@@ -134,7 +134,7 @@ class MyPalDB extends Dexie {
   }
 }
 
-export const db = new MyPalDB()
+export const db = new FitlogDB()
 
 export const SYNCED_TABLES = ['foods', 'recipes', 'entries', 'steps', 'prefs'] as const
 export type SyncedTable = (typeof SYNCED_TABLES)[number]

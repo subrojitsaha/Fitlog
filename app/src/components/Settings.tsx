@@ -135,7 +135,7 @@ function SheetCard() {
     <section className="card">
       <h2 className="card-title">Food sheet</h2>
       <p className="muted small">
-        Foods in your MyPal Foods Google Sheet show up in My foods, and the Log tab fills your diary. The app checks the sheet every 15 seconds while it's open.
+        Foods in your food Google Sheet show up in My foods, and the Log tab fills your diary. The app checks the sheet every 15 seconds while it's open.
       </p>
       <label className="field">
         <span>Sheet link</span>
@@ -283,8 +283,8 @@ function BackupCard() {
   async function exportAll() {
     const out: Record<string, unknown[]> = {}
     for (const t of SYNCED_TABLES) out[t] = await db.table(t).toArray()
-    const blob = new Blob([JSON.stringify({ app: 'mypal', version: 1, exportedAt: new Date().toISOString(), data: out })], { type: 'application/json' })
-    const file = new File([blob], `mypal-backup-${new Date().toISOString().slice(0, 10)}.json`, { type: 'application/json' })
+    const blob = new Blob([JSON.stringify({ app: 'fitlog', version: 1, exportedAt: new Date().toISOString(), data: out })], { type: 'application/json' })
+    const file = new File([blob], `fitlog-backup-${new Date().toISOString().slice(0, 10)}.json`, { type: 'application/json' })
     if (navigator.canShare?.({ files: [file] })) {
       await navigator.share({ files: [file] }).catch(() => {})
     } else {
@@ -298,7 +298,7 @@ function BackupCard() {
     if (!f) return
     try {
       const json = JSON.parse(await f.text())
-      if (json.app !== 'mypal') throw new Error('Not a MyPal backup')
+      if (json.app !== 'fitlog' && json.app !== 'mypal') throw new Error('Not a Fitlog backup')
       for (const t of SYNCED_TABLES) {
         const rows = (json.data?.[t] ?? []) as { updatedAt: number }[]
         await db.table(t).bulkPut(rows.map((r) => ({ ...r, dirty: 1 })))

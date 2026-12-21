@@ -1,6 +1,6 @@
-# MyPal setup
+# Fitlog setup
 
-MyPal is a personal food, macro and step tracker that runs as a web app saved to your iPhone Home Screen.
+Fitlog is a personal food, macro and step tracker that runs as a web app saved to your iPhone Home Screen.
 App code: `app/`. Built site: `docs/` (served by GitHub Pages).
 
 ## 1. Turn on GitHub Pages (one time, 30 seconds)
@@ -14,21 +14,21 @@ App code: `app/`. Built site: `docs/` (served by GitHub Pages).
 
 1. Open the URL above in **Safari** (not Chrome).
 2. Tap the Share button, then **Add to Home Screen**, then **Add**.
-3. Always open MyPal from the Home Screen icon. The icon and Safari keep separate data on iOS.
+3. Always open Fitlog from the Home Screen icon. The icon and Safari keep separate data on iOS.
 
 ## 3. Free food sheet (no API key needed)
 
 Use your own Google Sheet, with one food per row, values per 100 g.
 
 1. Open the sheet, tap **Share**, set General access to **Anyone with the link**, role **Viewer**. (The app reads it without signing in, so it needs this. Anyone who has the link can see it, so never put the link in this repo.)
-2. In MyPal: Settings > Food sheet, paste the sheet link, tap **Pull foods now**.
+2. In Fitlog: Settings > Food sheet, paste the sheet link, tap **Pull foods now**.
 3. From then on the app pulls the sheet every time you open it (at most every 10 minutes). Rows you delete from the sheet disappear from the app.
 
-To add a packaged food: send a photo of its nutrition label to Claude in the MyPal project chat. Claude reads it and adds a row. You can also type rows in yourself.
+To add a packaged food: send a photo of its nutrition label to Claude in the project chat. Claude reads it and adds a row. You can also type rows in yourself.
 
 Columns: Name, Brand, Serving label, Serving g, then Calories kcal, Protein g, Carbs g, Fat g and the micronutrients, all per 100 g. Leave a cell empty when the label doesn't list it. Name plus Brand identifies a food, so editing a row updates that food in the app.
 
-Alternative if you'd rather not share by link: File > Share > Publish to web > Foods tab, CSV, Publish, and paste that CSV link into MyPal instead.
+Alternative if you'd rather not share by link: File > Share > Publish to web > Foods tab, CSV, Publish, and paste that CSV link into Fitlog instead.
 
 ## 4. Logging from chat
 
@@ -45,8 +45,8 @@ The app checks all three every 15 seconds while it's open.
 A web app can't read Apple Health, so a Shortcut sends today's steps to the sheet.
 
 **Script (on a computer):**
-1. Open the MyPal Foods sheet. Extensions > Apps Script.
-2. Delete what's there and paste the script from MyPal > Settings > Steps from Apple Health > Copy script. Save.
+1. Open your food sheet. Extensions > Apps Script.
+2. Delete what's there and paste the script from Fitlog > Settings > Steps from Apple Health > Copy script. Save.
 3. Deploy > New deployment > gear icon > Web app. Execute as: Me. Who has access: Anyone. Deploy, allow access, and copy the Web app URL (ends in `/exec`).
 4. Test it: open `<that URL>?steps=123` in a browser. It should say "Added …". Then delete that row from the Steps tab.
 

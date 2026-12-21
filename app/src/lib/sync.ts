@@ -33,7 +33,7 @@ function headers(c: SyncConfig): Record<string, string> {
   return {
     apikey: c.key,
     Authorization: `Bearer ${c.key}`,
-    'x-mypal-key': c.secret,
+    'x-fitlog-key': c.secret,
     'Content-Type': 'application/json',
   }
 }
@@ -62,7 +62,7 @@ async function push(c: SyncConfig) {
         void _d
         return { id: `${t}:${r.id}`, kind: t, data, deleted: !!r.deleted }
       })
-      const res = await fetch(`${base(c)}/mypal_records?on_conflict=id`, {
+      const res = await fetch(`${base(c)}/fitlog_records?on_conflict=id`, {
         method: 'POST',
         headers: { ...headers(c), Prefer: 'resolution=merge-duplicates,return=minimal' },
         body: JSON.stringify(body),
@@ -82,7 +82,7 @@ async function push(c: SyncConfig) {
 async function pull(c: SyncConfig) {
   let since = await getSetting<string>('sync.lastPull', '1970-01-01T00:00:00Z')
   for (;;) {
-    const url = `${base(c)}/mypal_records?select=*&updated_at=gt.${encodeURIComponent(since)}&order=updated_at.asc&limit=500`
+    const url = `${base(c)}/fitlog_records?select=*&updated_at=gt.${encodeURIComponent(since)}&order=updated_at.asc&limit=500`
     const res = await fetch(url, { headers: headers(c) })
     if (!res.ok) throw new Error(`Pull failed (${res.status}): ${(await res.text()).slice(0, 200)}`)
     const rows = (await res.json()) as RemoteRow[]
