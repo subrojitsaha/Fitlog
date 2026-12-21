@@ -40,7 +40,7 @@ export function Library() {
                   <div className="row-title">{f.name}</div>
                   <div className="row-sub">
                     {f.brand && <>{f.brand}<i className="sep">|</i></>}
-                    {fmt(f.n.protein ?? 0)}g <b className="p-tag">P</b>
+                    <b className="p-tag">{fmt(f.n.protein ?? 0)}g P</b>
                     <span className="per">/100g</span>
                   </div>
                 </div>
