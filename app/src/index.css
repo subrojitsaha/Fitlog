@@ -3370,3 +3370,5 @@ body:has(.tray) .toast {
   border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
   animation: sync-spin 0.7s linear infinite;
 }
+.row-sub .p-tag { color: var(--protein); font-weight: 700; }
+.row-sub .per { margin-left: 1px; }

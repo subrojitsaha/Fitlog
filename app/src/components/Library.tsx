@@ -39,7 +39,9 @@ export function Library() {
                 <div className="row-main">
                   <div className="row-title">{f.name}</div>
                   <div className="row-sub">
-                    {fmt(f.n.protein)} g protein per 100 g{f.source === 'label' ? ', scanned' : ''}
+                    {f.brand && <>{f.brand}<i className="sep">|</i></>}
+                    {fmt(f.n.protein ?? 0)}g <b className="p-tag">P</b>
+                    <span className="per">/100g</span>
                   </div>
                 </div>
                 <div className="row-side">
