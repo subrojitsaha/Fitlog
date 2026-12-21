@@ -21,7 +21,7 @@ A personal food, macro and step tracker, built as a web app that lives on the iP
 - Tracks a logging streak.
 - Food search covers custom foods, IFCT 2017 (Indian ingredients), Open Food Facts and USDA.
 
-Data stays on the phone in IndexedDB. There is no server and no account.
+The diary is stored on the phone in IndexedDB, with no account and no backend of its own. The optional food sheet and steps sync go through your own Google Sheet, which has to be readable by link.
 
 ## Repo layout
 
