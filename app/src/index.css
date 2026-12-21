@@ -3364,3 +3364,9 @@ body:has(.tray) .toast {
 @media (prefers-color-scheme: dark) {
   .quick-btn { background: color-mix(in srgb, var(--primary) 26%, transparent); color: #C6B8FF; }
 }
+
+.btn-spinner {
+  display: inline-block; width: 18px; height: 18px; vertical-align: middle;
+  border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+  animation: sync-spin 0.7s linear infinite;
+}

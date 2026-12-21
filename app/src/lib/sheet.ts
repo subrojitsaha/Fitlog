@@ -93,7 +93,7 @@ export async function renameInSheet(from: { name: string; brand?: string }, to: 
   if (!url) return false
   const q = new URLSearchParams({ action: 'rename', name: from.name, brand: from.brand ?? '', newName: to.name, newBrand: to.brand ?? '' })
   try {
-    const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}${q}`)
+    const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}${q}`, { signal: AbortSignal.timeout(12000) })
     return res.ok && (await res.text()).startsWith('Renamed')
   } catch {
     return false

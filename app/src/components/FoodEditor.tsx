@@ -78,6 +78,7 @@ export function FoodEditor({ food, onSaved }: { food?: Food; onSaved?: (f: Food)
   const [values, setValues] = useState<Nutrients>(food?.n ?? {})
   const [servings, setServings] = useState<Serving[]>(food?.servings ?? [])
   const [error, setError] = useState('')
+  const [saving, setSaving] = useState(false)
 
   function switchBasis(b: '100g' | 'serving') {
     if (b === basis) return
@@ -86,6 +87,16 @@ export function FoodEditor({ food, onSaved }: { food?: Food; onSaved?: (f: Food)
   }
 
   async function submit() {
+    if (saving) return
+    setSaving(true)
+    try {
+      await doSubmit()
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function doSubmit() {
     if (!name.trim()) return setError('Give the food a name.')
     if (basis === 'serving' && !(servingG && servingG > 0)) return setError('Enter the serving size in grams.')
     const per100 = withKcal(basis === 'serving' ? scale(values, 100 / servingG!) : values)
@@ -135,7 +146,11 @@ export function FoodEditor({ food, onSaved }: { food?: Food; onSaved?: (f: Food)
 
   return (
     <>
-      <PanelHeader title={food ? 'Edit food' : 'Create food'} right={<button className="link-btn strong" onClick={submit}>Save</button>} />
+      <PanelHeader title={food ? 'Edit food' : 'Create food'} right={
+          <button className="link-btn strong" onClick={submit} disabled={saving} aria-busy={saving}>
+            {saving ? <span className="btn-spinner" aria-label="Saving" /> : 'Save'}
+          </button>
+        } />
       <div className="panel-body">
         <label className="field">
           <span>Name</span>
