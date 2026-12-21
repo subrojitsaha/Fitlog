@@ -2,9 +2,9 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
-// Served from GitHub Pages at /Personal/.
+// Served from GitHub Pages at /fitlog/.
 export default defineConfig({
-  base: '/Personal/',
+  base: '/fitlog/',
   build: { outDir: '../docs', emptyOutDir: true },
   plugins: [
     react(),
@@ -18,8 +18,8 @@ export default defineConfig({
         theme_color: '#ECEEED',
         background_color: '#ECEEED',
         display: 'standalone',
-        start_url: '/Personal/',
-        scope: '/Personal/',
+        start_url: '/fitlog/',
+        scope: '/fitlog/',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },

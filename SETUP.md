@@ -5,10 +5,10 @@ App code: `app/`. Built site: `docs/` (served by GitHub Pages).
 
 ## 1. Turn on GitHub Pages (one time, 30 seconds)
 
-1. Open https://github.com/subrojitsaha/Personal/settings/pages
+1. Open https://github.com/subrojitsaha/fitlog/settings/pages
 2. Under **Build and deployment**, set Source to **Deploy from a branch**.
 3. Branch: `claude/project-thread-94l3je`, folder: `/docs`. Save.
-4. After about a minute the app is live at **https://subrojitsaha.github.io/Personal/**
+4. After about a minute the app is live at **https://subrojitsaha.github.io/fitlog/**
 
 ## 2. Add it to your Home Screen
 
