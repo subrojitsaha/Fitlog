@@ -239,7 +239,7 @@ export function AddFood({ date, meal: initialMeal }: { date: string; meal: MealS
 }
 
 function clipName(s: string) {
-  return s.length > 20 ? s.slice(0, 20).trimEnd() + '...' : s
+  return s.length > 30 ? s.slice(0, 30).trimEnd() + '...' : s
 }
 
 function FoodList({ title, foods, onPick, onQuick, justAdded, empty }: { title?: string; foods: Food[]; onPick: (f: Food) => void; onQuick: (f: Food) => void; justAdded: string | null; empty?: string }) {
