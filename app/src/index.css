@@ -3354,3 +3354,13 @@ body:has(.tray) .toast {
 @media (prefers-color-scheme: dark) {
   .sync-head { color: #6CC8F0; }
 }
+
+/* Add screen v4 */
+.quick-btn { background: color-mix(in srgb, var(--primary) 16%, transparent); color: #3B23A8; padding: 0 14px; font-size: 14px; }
+.search-close { flex: none; color: var(--muted); }
+.row-sub b { color: inherit; font-weight: inherit; }
+.panel-header { padding-left: 16px; padding-right: 16px; }
+.panel-header-right { padding-right: 0; }
+@media (prefers-color-scheme: dark) {
+  .quick-btn { background: color-mix(in srgb, var(--primary) 26%, transparent); color: #C6B8FF; }
+}

@@ -21,6 +21,8 @@ export function AddFood({ date, meal: initialMeal }: { date: string; meal: MealS
   const added = useLiveQuery(() => db.entries.where('date').equals(date).filter((e) => !e.deleted && e.createdAt >= opened.current).toArray(), [date]) ?? []
   const addedKcal = added.reduce((a, e) => a + (entryTotal(e).kcal ?? 0), 0)
   const [justAdded, setJustAdded] = useState<string | null>(null)
+  const [focused, setFocused] = useState(false)
+  const searchRef = useRef<HTMLInputElement>(null)
   const [hasKey, setHasKey] = useState(false)
   const [sheetUrl, setSheetUrl] = useState('')
   const [pulling, setPulling] = useState(false)
@@ -48,6 +50,7 @@ export function AddFood({ date, meal: initialMeal }: { date: string; meal: MealS
     setPulling(false)
   }
   const [q, setQ] = useState('')
+  const searching = focused || !!q
   const [tab, setTab] = useState<Tab>('all')
   const [ifct, setIfct] = useState<Food[]>([])
   const [online, setOnline] = useState<{ off: Food[]; usda: Food[]; errors: string[] } | null>(null)
@@ -137,7 +140,7 @@ export function AddFood({ date, meal: initialMeal }: { date: string; meal: MealS
         }
       />
       <div className="panel-body tight has-tray">
-        <div className="search-row">
+        <div className={`search-row${searching ? ' searching' : ''}`}>
           <form
             className="search"
             onSubmit={(e) => {
@@ -146,16 +149,26 @@ export function AddFood({ date, meal: initialMeal }: { date: string; meal: MealS
             }}
           >
             <Icon name="search" size={18} />
-            <input autoFocus placeholder="Search foods" value={q} onChange={(e) => setQ(e.target.value)} enterKeyHint="search" />
-            {q && (
-              <button type="button" className="icon-btn" aria-label="Clear" onClick={() => setQ('')}>
+            <input ref={searchRef} placeholder="Search foods" value={q} onChange={(e) => setQ(e.target.value)} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} enterKeyHint="search" />
+            {searching && (
+              <button
+                type="button"
+                className="icon-btn search-close"
+                aria-label="Close search"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => {
+                  setQ('')
+                  searchRef.current?.blur()
+                  setFocused(false)
+                }}
+              >
                 <Icon name="close" size={16} />
               </button>
             )}
           </form>
-          <button className="quick-btn" onClick={() => nav.push(<QuickAdd date={date} meal={meal} />)}>
+          {!searching && <button className="quick-btn" onClick={() => nav.push(<QuickAdd date={date} meal={meal} />)}>
             <b>Quick add</b>
-          </button>
+          </button>}
         </div>
 
         {hasKey && (
