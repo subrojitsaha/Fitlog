@@ -5,10 +5,10 @@ App code: `app/`. Built site: `docs/` (served by GitHub Pages).
 
 ## 1. Turn on GitHub Pages (one time, 30 seconds)
 
-1. Open https://github.com/subrojitsaha/fitlog/settings/pages
+1. Open https://github.com/subrojitsaha/Fitlog/settings/pages
 2. Under **Build and deployment**, set Source to **Deploy from a branch**.
 3. Branch: `claude/project-thread-94l3je`, folder: `/docs`. Save.
-4. After about a minute the app is live at **https://subrojitsaha.github.io/fitlog/**
+4. After about a minute the app is live at **https://subrojitsaha.github.io/Fitlog/**
 
 ## 2. Add it to your Home Screen
 
@@ -51,7 +51,7 @@ A web app can't read Apple Health, so a Shortcut sends today's steps to the shee
 4. Test it: open `<that URL>?steps=123` in a browser. It should say "Added …". Then delete that row from the Steps tab.
 
 **Shortcut (on iPhone, Shortcuts app):**
-1. New shortcut called "MyPal steps".
+1. New shortcut called "Fitlog steps".
 2. Find Health Samples: Type is Steps, Start Date is Today.
 3. Calculate Statistics: Sum of Health Samples.
 4. Format Date: Current Date, Custom format `yyyy-MM-dd`.
@@ -69,7 +69,7 @@ A web app can't read Apple Health, so a Shortcut sends today's steps to the shee
 6. Get Contents of URL: `<your /exec URL>?steps=` + step 3's Sum + `&active=` + step 4's Sum + `&date=` + the formatted date.
 Every run now sends today and yesterday; the script updates each date's row. No script change needed.
 
-**Automation:** Shortcuts > Automation > New > Time of Day, for example 1 PM, run "MyPal steps", set to Run Immediately. Add the same for 6 PM and 10 PM. Health data can't be read while the phone is locked, so a run can skip; the next one catches up, since it always sends the day's total.
+**Automation:** Shortcuts > Automation > New > Time of Day, for example 1 PM, run "Fitlog steps", set to Run Immediately. Add the same for 6 PM and 10 PM. Health data can't be read while the phone is locked, so a run can skip; the next one catches up, since it always sends the day's total.
 
 ## Food data
 

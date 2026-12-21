@@ -2,7 +2,7 @@
 
 A personal food, macro and step tracker, built as a web app that lives on the iPhone Home Screen.
 
-**Live app:** https://subrojitsaha.github.io/fitlog/ (open it in Safari, then Share > Add to Home Screen)
+**Live app:** https://subrojitsaha.github.io/Fitlog/ (open it in Safari, then Share > Add to Home Screen)
 
 <p>
   <img src="screenshots/home.png" width="200" alt="Home: calories, macros and meals for today">
