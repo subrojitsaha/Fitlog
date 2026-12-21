@@ -27,7 +27,3 @@ export function friendlyDate(s: string): string {
   if (s === shiftDate(t, 1)) return 'Tomorrow'
   return parseISODate(s).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })
 }
-
-export function weekdayShort(s: string): string {
-  return parseISODate(s).toLocaleDateString(undefined, { weekday: 'narrow' })
-}

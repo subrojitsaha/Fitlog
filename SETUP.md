@@ -18,9 +18,9 @@ App code: `app/`. Built site: `docs/` (served by GitHub Pages).
 
 ## 3. Free food sheet (no API key needed)
 
-Your sheet: [MyPal Foods](https://docs.google.com/spreadsheets/d/1U0rKWnmYoPChvKLcRQWc673OfWeXUFzN9qIVvwQ6nNM/edit). One food per row, values per 100 g.
+Use your own Google Sheet, with one food per row, values per 100 g.
 
-1. Open the sheet, tap **Share**, set General access to **Anyone with the link**, role **Viewer**. (The app reads it without signing in, so it needs this. Only someone with the link can see it.)
+1. Open the sheet, tap **Share**, set General access to **Anyone with the link**, role **Viewer**. (The app reads it without signing in, so it needs this. Anyone who has the link can see it, so never put the link in this repo.)
 2. In MyPal: Settings > Food sheet, paste the sheet link, tap **Pull foods now**.
 3. From then on the app pulls the sheet every time you open it (at most every 10 minutes). Rows you delete from the sheet disappear from the app.
 

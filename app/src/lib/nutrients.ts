@@ -43,8 +43,6 @@ export const NUTRIENTS: NutrientDef[] = [
   { key: 'folate', label: 'Folate', unit: 'µg', dv: 400, group: 'vitamin' },
 ]
 
-export const NUTRIENT_BY_KEY = Object.fromEntries(NUTRIENTS.map((d) => [d.key, d])) as Record<NutrientKey, NutrientDef>
-
 export function scale(n: Nutrients, factor: number): Nutrients {
   const out: Nutrients = {}
   for (const k in n) {
