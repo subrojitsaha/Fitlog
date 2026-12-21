@@ -154,7 +154,6 @@ export function AddFood({ date, meal: initialMeal }: { date: string; meal: MealS
             )}
           </form>
           <button className="quick-btn" onClick={() => nav.push(<QuickAdd date={date} meal={meal} />)}>
-            <Icon name="bolt" size={18} />
             <b>Quick add</b>
           </button>
         </div>
@@ -186,7 +185,7 @@ export function AddFood({ date, meal: initialMeal }: { date: string; meal: MealS
             {!q && !recent.length && <p className="hint">What you log shows up here, ready for one-tap adding.</p>}
             {q && myMatches.length > 0 && <FoodList title="My foods" foods={myMatches.slice(0, 8)} onPick={open} onQuick={quick} justAdded={justAdded} />}
             {q && recipeMatches.length > 0 && <RecipeList recipes={recipeMatches.slice(0, 5)} onPick={openRecipe} />}
-            {recentMatches.length > 0 && <FoodList title={q ? 'Recent' : undefined} foods={recentMatches.slice(0, q ? 6 : 25)} onPick={open} onQuick={quick} justAdded={justAdded} />}
+            {recentMatches.length > 0 && <FoodList title={q ? 'Recent' : 'Recently logged'} foods={recentMatches.slice(0, q ? 6 : 25)} onPick={open} onQuick={quick} justAdded={justAdded} />}
             {q.trim().length >= 2 && <FoodList title="Indian ingredients (IFCT)" foods={ifct.filter((f) => !recentMatches.some((r) => r.id === f.id) && !myMatches.some((r) => r.id === f.id))} onPick={open} onQuick={quick} justAdded={justAdded} empty="No match in IFCT." />}
             {q.trim().length >= 2 && !online && (
               <button className="ghost-btn wide" disabled={loading} onClick={searchOnline}>
@@ -206,7 +205,7 @@ export function AddFood({ date, meal: initialMeal }: { date: string; meal: MealS
             )}
           </>
         )}
-        {tab === 'mine' && (myMatches.length ? <FoodList foods={myMatches} onPick={open} onQuick={quick} justAdded={justAdded} /> : <p className="hint">Foods you create or scan land here.</p>)}
+        {tab === 'mine' && (myMatches.length ? <FoodList title="My foods" foods={myMatches} onPick={open} onQuick={quick} justAdded={justAdded} /> : <p className="hint">Foods you create or scan land here.</p>)}
         {tab === 'meals' && (recipeMatches.length ? <RecipeList recipes={recipeMatches} onPick={openRecipe} /> : <p className="hint">No saved meals yet. Build one in Saved, or tap Save as a meal under a logged meal.</p>)}
       </div>
       {added.length > 0 && (
@@ -226,6 +225,10 @@ export function AddFood({ date, meal: initialMeal }: { date: string; meal: MealS
   )
 }
 
+function clipName(s: string) {
+  return s.length > 20 ? s.slice(0, 20).trimEnd() + '...' : s
+}
+
 function FoodList({ title, foods, onPick, onQuick, justAdded, empty }: { title?: string; foods: Food[]; onPick: (f: Food) => void; onQuick: (f: Food) => void; justAdded: string | null; empty?: string }) {
   return (
     <div className="list">
@@ -237,13 +240,12 @@ function FoodList({ title, foods, onPick, onQuick, justAdded, empty }: { title?:
           <div key={f.id} className={`food-row${justAdded === f.id ? ' added' : ''}`}>
             <button className="row" onClick={() => onPick(f)}>
               <div className="row-main">
-                <div className="row-title">
-                  {f.name}
-                  {f.category && <span className="cat-tag">{f.category}</span>}
-                </div>
+                <div className="row-title">{clipName(f.name)}</div>
                 <div className="row-sub">
-                  <b>{fmt(u ? ((f.n.kcal ?? 0) * u.grams) / 100 : f.n.kcal)} cal</b> {u ? `per ${u.label}` : 'per 100 g'}
-                  {f.brand ? `, ${f.brand}` : ''}
+                  {f.brand && <>{f.brand}<i className="sep">|</i></>}
+                  <b>{fmt(u ? ((f.n.kcal ?? 0) * u.grams) / 100 : f.n.kcal)} cal</b>
+                  <i className="sep">|</i>
+                  {u ? `${fmt(u.grams)}g` : '100g'}
                 </div>
               </div>
             </button>
@@ -264,7 +266,7 @@ function RecipeList({ recipes, onPick }: { recipes: Recipe[]; onPick: (r: Recipe
       {recipes.map((r) => (
         <button key={r.id} className="row" onClick={() => onPick(r)}>
           <div className="row-main">
-            <div className="row-title">{r.name}</div>
+            <div className="row-title">{clipName(r.name)}</div>
             <div className="row-sub">
               {r.items.length} ingredient{r.items.length === 1 ? '' : 's'}, makes {r.servings}
             </div>

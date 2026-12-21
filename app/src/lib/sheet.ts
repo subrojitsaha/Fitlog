@@ -189,7 +189,9 @@ export function rowsToLog(rows: string[][]): LogRow[] | null {
 function findFood(foods: Food[], name: string, brand: string): Food | undefined {
   const n = name.toLowerCase()
   const b = brand.toLowerCase()
+  const id = `sheet:${slug(name + (brand ? '-' + brand : ''))}`
   return (
+    foods.find((f) => f.id === id) ??
     foods.find((f) => f.name.toLowerCase() === n && (f.brand ?? '').toLowerCase() === b) ??
     foods.find((f) => f.name.toLowerCase() === n && f.id.startsWith('sheet:')) ??
     foods.find((f) => f.name.toLowerCase() === n)
@@ -404,6 +406,7 @@ export async function syncSheet(): Promise<SheetResult | null> {
   for (const f of foods) {
     seen.add(f.id)
     const cur = await db.foods.get(f.id)
+    if (cur && !cur.deleted && cur.edited) continue
     const same = cur && !cur.deleted && JSON.stringify([cur.name, cur.brand, cur.category, !!cur.hidden, cur.n, cur.servings]) === JSON.stringify([f.name, f.brand, f.category, !!f.hidden, f.n, f.servings])
     if (same) continue
     await save(db.foods, { ...f, lastUsed: cur?.lastUsed, lastAmount: cur?.lastAmount, lastUnit: cur?.lastUnit })

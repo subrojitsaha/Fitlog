@@ -92,6 +92,9 @@ export function FoodEditor({ food, onSaved }: { food?: Food; onSaved?: (f: Food)
     let sv = servings.filter((s) => s.label.trim() && s.grams > 0)
     if (basis === 'serving' && !sv.some((s) => s.grams === servingG)) sv = [{ label: '1 serving', grams: servingG! }, ...sv]
     const rec: Food = {
+      ...food,
+      // A sheet food edited here keeps the app's version; the sheet no longer overwrites it.
+      edited: food?.id.startsWith('sheet:') ? true : food?.edited,
       id: food?.id ?? uid(),
       name: name.trim(),
       brand: brand.trim() || undefined,

@@ -28,6 +28,8 @@ export interface Serving {
 
 export interface Food extends Synced {
   name: string
+  /** Changed in the app: sheet sync leaves it as is. */
+  edited?: boolean
   brand?: string
   /** Free-text group from the food sheet, e.g. Snack or Protein. */
   category?: string
