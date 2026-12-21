@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { db, save, softDelete, uid, type Food, type Serving } from '../lib/db'
+import { renameInSheet, sheetFoodId } from '../lib/sheet'
 import { NUTRIENTS, scale, withKcal, type NutrientKey, type Nutrients } from '../lib/nutrients'
 import { Icon, NumberInput, PanelHeader, Segmented, toast, useNav } from './ui'
 
@@ -94,7 +95,6 @@ export function FoodEditor({ food, onSaved }: { food?: Food; onSaved?: (f: Food)
     const rec: Food = {
       ...food,
       // A sheet food edited here keeps the app's version; the sheet no longer overwrites it.
-      edited: food?.id.startsWith('sheet:') ? true : food?.edited,
       id: food?.id ?? uid(),
       name: name.trim(),
       brand: brand.trim() || undefined,
@@ -105,8 +105,23 @@ export function FoodEditor({ food, onSaved }: { food?: Food; onSaved?: (f: Food)
       lastUsed: food?.lastUsed,
       updatedAt: 0,
     }
+    let msg = food ? 'Food updated' : 'Food created'
+    if (food?.id.startsWith('sheet:')) {
+      const renamed = rec.name !== food.name || (rec.brand ?? '') !== (food.brand ?? '')
+      const valuesChanged = JSON.stringify([rec.n, rec.servings]) !== JSON.stringify([food.n, food.servings])
+      if (renamed && (await renameInSheet(food, rec))) {
+        // The sheet has the new name, so the food's id follows it and sync keeps matching.
+        rec.id = sheetFoodId(rec.name, rec.brand)
+        rec.edited = valuesChanged || undefined
+        if (rec.id !== food.id) await softDelete(db.foods, food.id)
+        msg = 'Renamed here and in your sheet'
+      } else {
+        rec.edited = true
+        if (renamed) msg = 'Renamed in the app only. Add the web app URL in Settings to update the sheet too.'
+      }
+    }
     const saved = await save(db.foods, rec)
-    toast(food ? 'Food updated' : 'Food created')
+    toast(msg)
     if (onSaved) onSaved(saved)
     else nav.pop()
   }

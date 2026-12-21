@@ -150,13 +150,43 @@ function SheetCard() {
   )
 }
 
-const STEPS_SCRIPT = `// MyPal: receives today's steps and active calories from the Apple Health Shortcut.
+const STEPS_SCRIPT = `// Fitlog: receives steps from the Apple Health Shortcut, and food renames from the app.
 function num(v) {
   var n = Math.round(parseFloat(String(v || '').replace(/[^0-9.]/g, '')));
   return isFinite(n) ? n : null;
 }
+function same(a, b) {
+  return String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
+}
+function renameIn(sh, nameCol, from, to) {
+  if (!sh || sh.getLastRow() < 2) return 0;
+  var r = sh.getRange(2, nameCol, sh.getLastRow() - 1, 2);
+  var v = r.getValues();
+  var n = 0;
+  for (var i = 0; i < v.length; i++) {
+    if (same(v[i][0], from.name) && same(v[i][1], from.brand)) {
+      v[i][0] = to.name;
+      v[i][1] = to.brand;
+      n++;
+    }
+  }
+  if (n) r.setValues(v);
+  return n;
+}
+function rename(p) {
+  var ss = SpreadsheetApp.getActive();
+  var from = { name: p.name || '', brand: p.brand || '' };
+  var to = { name: p.newName || '', brand: p.newBrand || '' };
+  if (!from.name || !to.name) return ContentService.createTextOutput('Missing name');
+  var n = renameIn(ss.getSheetByName('Foods'), 1, from, to);
+  if (!n) return ContentService.createTextOutput('Not found');
+  renameIn(ss.getSheetByName('Meals'), 2, from, to);
+  renameIn(ss.getSheetByName('Log'), 4, from, to);
+  return ContentService.createTextOutput('Renamed ' + n);
+}
 function doGet(e) {
   var p = e.parameter;
+  if (p.action === 'rename') return rename(p);
   var steps = num(p.steps);
   var active = num(p.active);
   if (steps === null) return ContentService.createTextOutput('No steps');
@@ -193,10 +223,11 @@ function StepsCard() {
       <details className="raw">
         <summary>2. Make the Shortcut</summary>
         <p className="muted small">
-          New shortcut named MyPal steps: Find Health Samples (Type is Steps, Start Date is today), Calculate Statistics (Sum). Then Find Health Samples again (Type is Active Energy, Start Date is today), Calculate Statistics (Sum). Then URL: your Web app URL, then ?steps= and the first Sum, then &active= and the second Sum. Then Get Contents of URL. To also fix yesterday after midnight, add a second block: Date (Current Date), Adjust Date (Get Start of Day) as Today start, Adjust Date (Subtract 1 day from Today start) as Yesterday start, the same two Find Health Samples with Start Date is between Yesterday start and Today start, each with Calculate Statistics (Sum), Format Date (Yesterday start, custom yyyy-MM-dd), then Get Contents of URL with ?steps=, &active=, and &date= the formatted date. Then in Automation, add Time of Day automations (for example 1 PM, 6 PM and 10 PM) with Automation on.
+          New shortcut named Fitlog steps: Find Health Samples (Type is Steps, Start Date is today), Calculate Statistics (Sum). Then Find Health Samples again (Type is Active Energy, Start Date is today), Calculate Statistics (Sum). Then URL: your Web app URL, then ?steps= and the first Sum, then &active= and the second Sum. Then Get Contents of URL. To also fix yesterday after midnight, add a second block: Date (Current Date), Adjust Date (Get Start of Day) as Today start, Adjust Date (Subtract 1 day from Today start) as Yesterday start, the same two Find Health Samples with Start Date is between Yesterday start and Today start, each with Calculate Statistics (Sum), Format Date (Yesterday start, custom yyyy-MM-dd), then Get Contents of URL with ?steps=, &active=, and &date= the formatted date. Then in Automation, add Time of Day automations (for example 1 PM, 6 PM and 10 PM) with Automation on.
         </p>
       </details>
       <ShortcutName />
+      <ScriptUrl />
     </section>
   )
 }
@@ -204,7 +235,7 @@ function StepsCard() {
 function ShortcutName() {
   const [name, setName] = useState('')
   useEffect(() => {
-    void getSetting<string>('stepsShortcut', 'MyPal steps').then(setName)
+    void getSetting<string>('stepsShortcut', 'Fitlog steps').then(setName)
   }, [])
   return (
     <label className="field">
@@ -212,8 +243,30 @@ function ShortcutName() {
       <input
         value={name}
         onChange={(e) => setName(e.target.value)}
-        onBlur={() => void setSetting('stepsShortcut', name.trim() || 'MyPal steps')}
-        placeholder="MyPal steps"
+        onBlur={() => void setSetting('stepsShortcut', name.trim() || 'Fitlog steps')}
+        placeholder="Fitlog steps"
+      />
+    </label>
+  )
+}
+
+function ScriptUrl() {
+  const [url, setUrl] = useState('')
+  useEffect(() => {
+    void getSetting<string>('scriptUrl', '').then(setUrl)
+  }, [])
+  return (
+    <label className="field">
+      <span>Web app URL (lets renames in the app update your sheet)</span>
+      <input
+        value={url}
+        onChange={(e) => setUrl(e.target.value)}
+        onBlur={() => void setSetting('scriptUrl', url.trim())}
+        placeholder="https://script.google.com/macros/s/…/exec"
+        inputMode="url"
+        autoCapitalize="off"
+        autoCorrect="off"
+        spellCheck={false}
       />
     </label>
   )

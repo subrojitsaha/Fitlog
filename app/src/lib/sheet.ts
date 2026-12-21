@@ -83,6 +83,23 @@ function slug(s: string) {
   return s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 }
 
+export function sheetFoodId(name: string, brand?: string) {
+  return `sheet:${slug(name + (brand ? '-' + brand : ''))}`
+}
+
+/** Renames a food in the sheet (Foods, Meals and Log tabs) through the Apps Script web app. */
+export async function renameInSheet(from: { name: string; brand?: string }, to: { name: string; brand?: string }): Promise<boolean> {
+  const url = (await getSetting<string>('scriptUrl', '')).trim()
+  if (!url) return false
+  const q = new URLSearchParams({ action: 'rename', name: from.name, brand: from.brand ?? '', newName: to.name, newBrand: to.brand ?? '' })
+  try {
+    const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}${q}`)
+    return res.ok && (await res.text()).startsWith('Renamed')
+  } catch {
+    return false
+  }
+}
+
 export function rowsToFoods(rows: string[][]): Food[] {
   if (rows.length < 2) return []
   const head = rows[0].map(key)
@@ -114,7 +131,7 @@ export function rowsToFoods(rows: string[][]): Food[] {
     const g = iServ >= 0 ? Number(r[iServ]) : NaN
     const servings: Serving[] = Number.isFinite(g) && g > 0 ? [{ label: (iLabel >= 0 && r[iLabel]?.trim()) || '1 serving', grams: g }] : []
     foods.push({
-      id: `sheet:${slug(name + (brand ? '-' + brand : ''))}`,
+      id: sheetFoodId(name, brand),
       name,
       brand: brand || undefined,
       category: category || undefined,

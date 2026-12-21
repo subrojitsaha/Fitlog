@@ -215,9 +215,9 @@ export function DiaryDay({ date: start, focus }: { date: string; focus?: MealSlo
 
 /** Opens the iPhone Shortcut that sends today's steps to the sheet; the app re-pulls when you come back. */
 async function runStepsShortcut() {
-  const name = await getSetting<string>('stepsShortcut', 'MyPal steps')
+  const name = await getSetting<string>('stepsShortcut', 'Fitlog steps')
   sessionStorage.setItem('stepsSyncAt', String(Date.now()))
-  window.location.href = `shortcuts://run-shortcut?name=${encodeURIComponent(name || 'MyPal steps')}`
+  window.location.href = `shortcuts://run-shortcut?name=${encodeURIComponent(name || 'Fitlog steps')}`
 }
 
 function StreakFlame() {
