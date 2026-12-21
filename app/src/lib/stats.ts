@@ -29,10 +29,16 @@ export function useActive(date: string): number | undefined {
   }, [date])
 }
 
+/** Typical walking burn for an adult of about 70 kg. */
+export const KCAL_PER_STEP = 0.04
+
 /** Calorie target for a day: base goal plus the chosen share of active calories burned. */
 export function useDayKcal(date: string): { goal: number; base: number; active: number; added: number } {
   const goals = useGoals()
-  const active = useActive(date) ?? 0
+  const health = useActive(date)
+  const steps = useSteps(date) ?? 0
+  // Apple Health's active energy when the Shortcut sends it; otherwise estimated from steps (about 0.04 cal a step).
+  const active = health ?? Math.round(steps * KCAL_PER_STEP)
   const pct = goals.activePct ?? 100
   const added = Math.round((active * pct) / 100)
   return { goal: goals.kcal + added, base: goals.kcal, active, added }

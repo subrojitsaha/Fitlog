@@ -101,12 +101,12 @@ export function Today({ date, setDate }: { date: string; setDate: (d: string) =>
             Sync
           </button>
         </div>
-        <div className="steps-widget active-widget" aria-label="Active calories">
+        <div className="steps-widget active-widget" aria-label="Burned calories">
           <span className="aw-icon" aria-hidden="true">
             <StreakFlame />
           </span>
           <div className="sw-text">
-            <span className="sw-label">Active calories</span>
+            <span className="sw-label">Burned calories</span>
             <b>
               {Math.round(day.active).toLocaleString()}
               <small> cal</small>
