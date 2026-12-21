@@ -3313,3 +3313,22 @@ body:has(.tray) .toast {
   .active-widget .aw-icon { background: rgba(255, 140, 60, 0.16); }
   .aw-added { background: rgba(255, 140, 60, 0.16); color: #FFB27A; }
 }
+
+/* Add screen v2: sync in header, quick add beside search */
+.sync-head { margin-left: auto; }
+.sync-head.spinning svg { animation: sync-spin 0.9s linear infinite; }
+@keyframes sync-spin { to { transform: rotate(360deg); } }
+.panel-header-right { align-items: center; gap: 8px; }
+.search-row { display: flex; gap: 10px; align-items: stretch; }
+.search-row .search { flex: 1; min-width: 0; }
+.quick-btn {
+  display: flex; align-items: center; gap: 6px;
+  height: 52px; padding: 0 16px; border-radius: 26px;
+  background: var(--surface); color: var(--ink); border: 0;
+  font: inherit; font-size: 15px; white-space: nowrap;
+}
+.quick-btn b { font-weight: 650; }
+.quick-btn:active { transform: scale(0.97); }
+.search-row + .segmented, .search-row ~ .seg { margin-top: 0; }
+.panel-body > .list:not(:has(.list-title)) { margin-top: 6px; }
+.quick-btn { padding: 0 14px; font-size: 14px; }

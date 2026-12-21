@@ -6,7 +6,7 @@ import { fmt, withKcal, type Nutrients } from '../lib/nutrients'
 import { matchScore, searchIfct, searchOFF, searchUSDA } from '../lib/search'
 import { maybeSyncSheet, syncSheet } from '../lib/sheet'
 import { defaultUnit, FoodDetail, logFood } from './FoodDetail'
-import { FoodEditor, NutrientForm } from './FoodEditor'
+import { NutrientForm } from './FoodEditor'
 import { LabelScan } from './LabelScan'
 import { RecipeLog } from './RecipeLog'
 import { Icon, PanelHeader, Segmented, toast, useNav } from './ui'
@@ -120,27 +120,47 @@ export function AddFood({ date, meal: initialMeal }: { date: string; meal: MealS
             <Icon name="chevron-down" size={14} />
           </label>
         }
-        right={date !== today() ? <span className="muted small">{friendlyDate(date)}</span> : null}
+        right={
+          <>
+            {date !== today() && <span className="muted small head-date">{friendlyDate(date)}</span>}
+            {!hasKey && (
+              <button
+                className={`back-btn sync-head${pulling ? ' spinning' : ''}`}
+                aria-label={sheetUrl ? 'Pull new foods from your sheet' : 'Connect your food sheet'}
+                disabled={pulling}
+                onClick={() => (sheetUrl ? void pullSheet() : nav.push(<ConnectSheet onSave={(u) => { nav.pop(); void connectSheet(u) }} />, { sheet: true }))}
+              >
+                <Icon name="sync" size={20} />
+              </button>
+            )}
+          </>
+        }
       />
       <div className="panel-body tight has-tray">
-        <form
-          className="search"
-          onSubmit={(e) => {
-            e.preventDefault()
-            void searchOnline()
-          }}
-        >
-          <Icon name="search" size={18} />
-          <input autoFocus placeholder="Search paneer, atta, oats" value={q} onChange={(e) => setQ(e.target.value)} enterKeyHint="search" />
-          {q && (
-            <button type="button" className="icon-btn" aria-label="Clear" onClick={() => setQ('')}>
-              <Icon name="close" size={16} />
-            </button>
-          )}
-        </form>
+        <div className="search-row">
+          <form
+            className="search"
+            onSubmit={(e) => {
+              e.preventDefault()
+              void searchOnline()
+            }}
+          >
+            <Icon name="search" size={18} />
+            <input autoFocus placeholder="Search foods" value={q} onChange={(e) => setQ(e.target.value)} enterKeyHint="search" />
+            {q && (
+              <button type="button" className="icon-btn" aria-label="Clear" onClick={() => setQ('')}>
+                <Icon name="close" size={16} />
+              </button>
+            )}
+          </form>
+          <button className="quick-btn" onClick={() => nav.push(<QuickAdd date={date} meal={meal} />)}>
+            <Icon name="bolt" size={18} />
+            <b>Quick add</b>
+          </button>
+        </div>
 
-        <div className="actions">
-          {hasKey ? (
+        {hasKey && (
+          <div className="actions">
             <button className="action scan" onClick={() => nav.push(<LabelScan date={date} meal={meal} />)}>
               <Icon name="camera" size={20} />
               <span>
@@ -148,32 +168,8 @@ export function AddFood({ date, meal: initialMeal }: { date: string; meal: MealS
                 <small>Photo plus grams, AI does the maths</small>
               </span>
             </button>
-          ) : sheetUrl ? (
-            <button className="action scan" disabled={pulling} onClick={pullSheet}>
-              <Icon name="sync" size={20} />
-              <span>
-                <b>{pulling ? 'Pulling your sheet' : 'Pull new foods from your sheet'}</b>
-                <small>Foods you send to Claude show up here</small>
-              </span>
-            </button>
-          ) : (
-            <button className="action scan" onClick={() => nav.push(<ConnectSheet onSave={(u) => { nav.pop(); void connectSheet(u) }} />, { sheet: true })}>
-              <Icon name="sync" size={20} />
-              <span>
-                <b>Connect your food sheet</b>
-                <small>Paste the Google Sheet link once, foods load from it</small>
-              </span>
-            </button>
-          )}
-          <button className="action" onClick={() => nav.push(<QuickAdd date={date} meal={meal} />)}>
-            <Icon name="bolt" size={18} />
-            <b>Quick add</b>
-          </button>
-          <button className="action" onClick={() => nav.push(<FoodEditor onSaved={(f) => { nav.pop(); open(f) }} />)}>
-            <Icon name="leaf" size={18} />
-            <b>New food</b>
-          </button>
-        </div>
+          </div>
+        )}
 
         <Segmented
           options={[
@@ -187,11 +183,10 @@ export function AddFood({ date, meal: initialMeal }: { date: string; meal: MealS
 
         {tab === 'all' && (
           <>
-            {!q && !recent.length && !mine.length && <p className="hint">What you log shows up here, ready for one-tap adding.</p>}
-            {!q && mine.some((f) => !f.lastUsed) && <FoodList title="My foods" foods={mine.filter((f) => !f.lastUsed).sort((a, b) => a.name.localeCompare(b.name))} onPick={open} onQuick={quick} justAdded={justAdded} />}
+            {!q && !recent.length && <p className="hint">What you log shows up here, ready for one-tap adding.</p>}
             {q && myMatches.length > 0 && <FoodList title="My foods" foods={myMatches.slice(0, 8)} onPick={open} onQuick={quick} justAdded={justAdded} />}
             {q && recipeMatches.length > 0 && <RecipeList recipes={recipeMatches.slice(0, 5)} onPick={openRecipe} />}
-            {recentMatches.length > 0 && <FoodList title={q ? 'Recent' : 'Recently logged'} foods={recentMatches.slice(0, q ? 6 : 25)} onPick={open} onQuick={quick} justAdded={justAdded} />}
+            {recentMatches.length > 0 && <FoodList title={q ? 'Recent' : undefined} foods={recentMatches.slice(0, q ? 6 : 25)} onPick={open} onQuick={quick} justAdded={justAdded} />}
             {q.trim().length >= 2 && <FoodList title="Indian ingredients (IFCT)" foods={ifct.filter((f) => !recentMatches.some((r) => r.id === f.id) && !myMatches.some((r) => r.id === f.id))} onPick={open} onQuick={quick} justAdded={justAdded} empty="No match in IFCT." />}
             {q.trim().length >= 2 && !online && (
               <button className="ghost-btn wide" disabled={loading} onClick={searchOnline}>
