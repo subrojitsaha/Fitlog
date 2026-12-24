@@ -179,7 +179,7 @@ export function FoodBrowser({ onAdd, onOpen, onQuick, meals }: { onAdd: (f: Food
       {body}
       {/* What was searched for becomes the name, so a food nobody lists is still two taps away. */}
       <button className="quick-fab" onClick={() => onQuick(term)}>
-        <Icon name="edit" size={20} /> Quick add
+        <Icon name="plus" size={22} /> Quick add
       </button>
     </>
   )

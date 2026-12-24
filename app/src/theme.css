@@ -385,7 +385,7 @@
 .panel-body { padding-top: 12px; }
 .panel-body.nutrients { padding-top: 12px; }
 /* Over the sky the header repeats the sky's own fade, then melts away below, so rows slide under it without a hard edge. */
-.panel:has(> .sky-glow) .panel-header { --sky-low: color-mix(in srgb, var(--sky-top) 74%, var(--bg)); background: linear-gradient(var(--sky-top), var(--sky-low)); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.panel:has(> .sky-glow) .panel-header { --sky-low: color-mix(in srgb, var(--sky-top) 74%, var(--bg)); background: linear-gradient(var(--sky-top), var(--sky-low)); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .panel:has(> .sky-glow) .panel-header::after { content: ''; position: absolute; inset: 100% 0 auto; height: 28px; background: linear-gradient(var(--sky-low), transparent); pointer-events: none; }
 
 /* Diary: Home's glass cards, Saved's rows. */
@@ -524,7 +524,7 @@ h2.label { margin: 0 20px 12px; font-family: var(--text); font-size: 14px; font-
 .fe-more .fe-line { min-height: 56px; }
 
 /* Plain pages: rows pass under the title without showing through it. */
-.panel:not(:has(> .sky-glow)) .panel-header { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.panel:not(:has(> .sky-glow)) .panel-header { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .panel:not(:has(> .sky-glow)) .panel-header::after { content: ''; position: absolute; inset: 100% 0 auto; height: 20px; background: linear-gradient(var(--bg), transparent); pointer-events: none; }
 
 /*
@@ -662,8 +662,13 @@ h2.label { margin: 0 20px 12px; font-family: var(--text); font-size: 14px; font-
 .browse .search input { padding: 0; font-family: var(--text); font-size: 16px; font-weight: 500; letter-spacing: normal; }
 .browse .search input::placeholder { font-weight: 500; }
 
-/* Floats over the list, and steps up when the tray is there. */
-.quick-fab { position: fixed; z-index: 5; right: max(16px, calc(50% - 254px)); bottom: calc(var(--safe-bottom) + 20px); display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 22px 0 18px; border-radius: 28px; font-size: 16px; font-weight: 600; color: var(--on-primary); background: var(--primary); box-shadow: 0 8px 24px rgba(10, 6, 24, 0.35); transition: transform 0.3s var(--glide); }
-.panel:has(> .tray) .quick-fab { transform: translateY(-72px); }
+/* Floats at the bottom centre in the navigation bar's glass, and steps up when the tray is there. */
+.quick-fab { position: fixed; z-index: 5; left: 50%; bottom: calc(var(--safe-bottom) + 12px); display: flex; align-items: center; gap: 8px; height: 60px; padding: 0 26px 0 20px; border: 0.5px solid rgba(255, 255, 255, 0.75); border-radius: 30px; font-size: 16px; font-weight: 600; white-space: nowrap; color: var(--on-tint); background: rgba(236, 231, 255, 0.55); -webkit-backdrop-filter: blur(22px) saturate(2) brightness(1.04); backdrop-filter: blur(22px) saturate(2) brightness(1.04); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.95), inset 0 -1px 1px rgba(255, 255, 255, 0.35), 0 1px 2px rgba(20, 16, 40, 0.08), 0 8px 24px rgba(20, 16, 40, 0.16); transform: translateX(-50%); transition: transform 0.3s var(--glide); }
+.quick-fab:active { transform: translateX(-50%) scale(0.96); }
+.panel:has(> .tray) .quick-fab { transform: translate(-50%, -72px); }
+.panel:has(> .tray) .quick-fab:active { transform: translate(-50%, -72px) scale(0.96); }
+@media (prefers-color-scheme: dark) {
+  .quick-fab { color: #fff; border-color: rgba(255, 255, 255, 0.16); background: rgba(112, 88, 214, 0.42); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22), inset 0 0 0 0.5px rgba(198, 184, 255, 0.2), 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 28px rgba(0, 0, 0, 0.45); }
+}
 .browse.has-tray { padding-bottom: calc(var(--safe-bottom) + 168px); }
 .qa-name { margin-bottom: 20px; border-block: 1px solid var(--hair); }
