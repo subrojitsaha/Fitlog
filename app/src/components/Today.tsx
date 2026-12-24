@@ -75,8 +75,8 @@ export function Today({ date, setDate }: { date: string; setDate: (d: string) =>
         More nutrients <Icon name="chevron-right" size={16} />
       </button>
 
-      <section className="meals-section">
-        <div className="section-head">
+      <section className="meals-section meals-widget">
+        <div className="section-head meals-top">
           <h2>Meals</h2>
           <button className="home-link" onClick={() => nav.push(<DiaryDay date={date} />)}>
             View diary <Icon name="chevron-right" size={16} />
@@ -89,8 +89,10 @@ export function Today({ date, setDate }: { date: string; setDate: (d: string) =>
         </div>
       </section>
       <section className="meals-section">
-        <div className="section-head">
+        <div className="section-head ornate">
+          <Flourish />
           <h2>Tracker</h2>
+          <Flourish />
         </div>
         <div className="tracker-tiles">
           <div className="track-tile steps" aria-label="Steps">
@@ -364,6 +366,22 @@ function StreakBolt() {
       </defs>
       <path d="M13.8 2.6 4.6 15.2a1.2 1.2 0 0 0 1 1.9h4.9l-1.7 7.7c-.3 1.3 1.3 2.1 2.1 1.1l9.2-12.5a1.2 1.2 0 0 0-1-1.9h-4.8l1.6-7.8c.3-1.3-1.3-2.1-2.1-1.1z" fill="url(#sb-body)" stroke="url(#sb-body)" strokeWidth="1" strokeLinejoin="round" />
       <path d="M12.2 7.2 7.7 13.5" stroke="#fff" strokeOpacity=".75" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+/** Tapering line with a sparkle, one on each side of a centred heading. CSS mirrors the second one. */
+function Flourish() {
+  return (
+    <svg className="flourish" viewBox="0 0 96 16" width="96" height="16" aria-hidden="true">
+      <defs>
+        <linearGradient id="fl-line" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="74" y2="0">
+          <stop offset="0" stopColor="currentColor" stopOpacity="0" />
+          <stop offset="1" stopColor="currentColor" />
+        </linearGradient>
+      </defs>
+      <path d="M0 8 74 6.9v2.2z" fill="url(#fl-line)" />
+      <path d="M87 1c.7 4.6 2.4 6.3 7 7-4.6.7-6.3 2.4-7 7-.7-4.6-2.4-6.3-7-7 4.6-.7 6.3-2.4 7-7z" fill="currentColor" />
     </svg>
   )
 }

@@ -181,10 +181,23 @@
 .home .macro-tile.fat :is(.mt-label, .mini-ring-in) { color: var(--fat-text); }
 
 /* Meals and tracker */
-/* One widget for the day's meals, split by hairlines. */
-.home .meal-cards { gap: 0; padding: 6px 20px; border-radius: 30px; background: var(--glass); box-shadow: inset 0 0 0 1px var(--glass-edge); }
+/* One widget for the day's meals: a tinted, scalloped header like a cafe awning, then rows split by hairlines. */
+.home .meals-widget { gap: 0; overflow: hidden; border-radius: 30px; background: var(--glass); box-shadow: inset 0 0 0 1px var(--glass-edge); }
+.home .meals-top {
+  padding: 18px 20px 26px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--primary) 34%, transparent), color-mix(in srgb, var(--primary) 16%, transparent));
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 9px) no-repeat, radial-gradient(ellipse 9px 8.5px at 50% 0, #000 94%, transparent) left bottom / 18px 9px round no-repeat;
+  mask: linear-gradient(#000 0 0) top / 100% calc(100% - 9px) no-repeat, radial-gradient(ellipse 9px 8.5px at 50% 0, #000 94%, transparent) left bottom / 18px 9px round no-repeat;
+}
+.home .meals-top .home-link { color: var(--ink); }
+.home .meal-cards { gap: 0; padding: 2px 20px 6px; }
 .home .meal-card { padding: 22px 0; border-radius: 0; background: none; box-shadow: none; }
 .home .meal-card + .meal-card { border-top: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); }
+/* Centred heading between two flourishes. */
+.home .section-head.ornate { justify-content: center; gap: 12px; }
+.flourish { flex: none; color: var(--primary); }
+.ornate h2 + .flourish { transform: scaleX(-1); }
+
 /* Tracker: two tinted tiles side by side, so it never reads as more meals. */
 .tracker-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .track-tile {
