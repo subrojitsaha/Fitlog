@@ -133,7 +133,7 @@ export function Today({ date, setDate }: { date: string; setDate: (d: string) =>
 /** Illustrated bowl for the calorie card, drawn in the same glossy style as the streak flame. */
 function FoodBowl() {
   return (
-    <svg viewBox="0 0 36 36" width="42" height="42" aria-hidden="true">
+    <svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true">
       <defs>
         <linearGradient id="fb-bowl" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#B7A3FF" />

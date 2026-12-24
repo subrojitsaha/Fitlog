@@ -169,10 +169,11 @@
   background: var(--glass);
   box-shadow: inset 0 0 0 1px var(--glass-edge);
 }
-.macro-tile .mini-ring,
-.macro-tile .mini-ring > svg { width: 56px; height: 56px; }
-.macro-tile .mini-ring em:empty { display: none; }
-.macro-tile .mini-ring-in svg { width: 30px; height: 30px; }
+/* Every ring on Home: same size, same line width, same icon size. */
+.home .mini-ring,
+.home .mini-ring > svg { width: 52px; height: 52px; }
+.home .mini-ring em:empty { display: none; }
+.home .mini-ring-in svg { width: 24px; height: 24px; }
 .mt-label { margin-top: 12px; }
 .mt-val { margin-top: 4px; }
 .home .mt-val.over { color: var(--over); }
@@ -184,7 +185,7 @@
 /* One widget for the day's meals: a tinted, scalloped header like a cafe awning, then rows split by hairlines. */
 .home .meals-widget { gap: 0; overflow: hidden; border-radius: 30px; background: var(--glass); box-shadow: inset 0 0 0 1px var(--glass-edge); }
 .home .meals-top {
-  padding: 18px 20px 26px;
+  padding: 12px 20px 20px;
   background: linear-gradient(90deg, color-mix(in srgb, var(--primary) 34%, transparent), color-mix(in srgb, var(--primary) 16%, transparent));
   -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 9px) no-repeat, radial-gradient(ellipse 9px 8.5px at 50% 0, #000 94%, transparent) left bottom / 18px 9px round no-repeat;
   mask: linear-gradient(#000 0 0) top / 100% calc(100% - 9px) no-repeat, radial-gradient(ellipse 9px 8.5px at 50% 0, #000 94%, transparent) left bottom / 18px 9px round no-repeat;
@@ -194,11 +195,12 @@
 .home .meal-card { padding: 22px 0; border-radius: 0; background: none; box-shadow: none; }
 .home .meal-card + .meal-card { border-top: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); }
 /* Centred heading between two flourishes. */
-.home .section-head.ornate { justify-content: center; gap: 12px; }
-.flourish { flex: none; color: var(--primary); }
+.home .section-head.ornate { justify-content: center; gap: 10px; }
+.home .ornate h2 { font-size: 17px; font-weight: 600; color: var(--ink-2); }
+.flourish { flex: none; width: 72px; height: 12px; color: var(--primary); opacity: 0.5; }
 .ornate h2 + .flourish { transform: scaleX(-1); }
 
-/* Tracker: two tinted tiles side by side, so it never reads as more meals. */
+/* Tracker: two faintly tinted, flat tiles side by side, so it never reads as more meals. */
 .tracker-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .track-tile {
   display: flex;
@@ -206,19 +208,14 @@
   min-width: 0;
   padding: 18px;
   border-radius: 30px;
-  background: linear-gradient(160deg, color-mix(in srgb, var(--tt) 24%, transparent), color-mix(in srgb, var(--tt) 9%, transparent)), var(--glass);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tt) 20%, transparent);
+  background: color-mix(in srgb, var(--tt) 9%, var(--glass));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tt) 9%, transparent);
 }
 .track-tile.steps { --tt: #2ba9df; }
 .track-tile.burned { --tt: #ff8a3c; }
 .tt-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; }
-.tt-top .mini-ring,
-.tt-top .mini-ring > svg { width: 56px; height: 56px; }
-.tt-top .mini-ring em:empty { display: none; }
-.tt-top .mini-ring-in svg { width: 30px; height: 30px; }
-.tt-top .mini-ring circle:first-child { stroke: color-mix(in srgb, var(--tt) 24%, transparent); }
-.tt-top .aw-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: color-mix(in srgb, var(--tt) 24%, transparent); }
-.tt-top .aw-icon svg { width: 28px; height: 32px; }
+.tt-top .aw-icon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: color-mix(in srgb, var(--tt) 14%, transparent); }
+.tt-top .aw-icon svg { width: 22px; height: 26px; }
 .tt-val { margin-top: 4px; }
 .home .meal-add { background: var(--surface-2); box-shadow: none; }
 
