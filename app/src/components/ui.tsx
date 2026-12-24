@@ -309,6 +309,7 @@ const PATHS: Record<string, string> = {
   'chevron-left': 'M15 5l-7 7 7 7',
   'chevron-right': 'M9 5l7 7-7 7',
   plus: 'M12 5v14M5 12h14',
+  minus: 'M5 12h14',
   close: 'M6 6l12 12M18 6L6 18',
   search: 'M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM20 20l-4-4',
   camera: 'M4 8h3l2-3h6l2 3h3v11H4zM12 11a3 3 0 1 1 0 6 3 3 0 0 1 0-6z',
@@ -355,7 +356,7 @@ export function Bar({ value, max, color, limit }: { value: number; max: number; 
 
 // ---------- Inputs ----------
 
-export function NumberInput({ value, onChange, placeholder, autoFocus, step = 'any', className }: { value: number | undefined; onChange: (v: number | undefined) => void; placeholder?: string; autoFocus?: boolean; step?: string; className?: string }) {
+export function NumberInput({ value, onChange, placeholder, autoFocus, step = 'any', className, label }: { label?: string; value: number | undefined; onChange: (v: number | undefined) => void; placeholder?: string; autoFocus?: boolean; step?: string; className?: string }) {
   const [text, setText] = useState(value == null ? '' : String(round(value)))
   const last = useRef(value)
   useEffect(() => {
@@ -367,6 +368,7 @@ export function NumberInput({ value, onChange, placeholder, autoFocus, step = 'a
   return (
     <input
       className={className ?? 'input'}
+      aria-label={label}
       type="text"
       inputMode="decimal"
       step={step}

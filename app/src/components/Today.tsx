@@ -6,6 +6,7 @@ import { type Nutrients } from '../lib/nutrients'
 import { totals, useDayKcal, useEntries, useGoals, useSteps, useStreaks } from '../lib/stats'
 import { AddFood } from './AddFood'
 import { EntryEditor } from './EntryEditor'
+import { MealMacros } from './MealMacros'
 import { NutrientsDay } from './NutrientsDay'
 import { Icon, DayHeader, SwipeAction, SwipeRow, toast, useNav } from './ui'
 import { SkyGlow } from './SkyGlow'
@@ -438,12 +439,6 @@ export function MiniRing({ value, max, color, label, children }: { value: number
   )
 }
 
-const MEAL_MACROS = [
-  ['protein', 'P', 'Protein'],
-  ['carbs', 'C', 'Carbs'],
-  ['fat', 'F', 'Fat'],
-] as const
-
 function MealSection({ date, meal, label, entries }: { date: string; meal: MealSlot; label: string; entries: Entry[] }) {
   const nav = useNav()
   const [busy, setBusy] = useState(false)
@@ -477,16 +472,7 @@ function MealSection({ date, meal, label, entries }: { date: string; meal: MealS
           <h2>
             {label} {entries.length > 0 && <small>({Math.round(t.kcal ?? 0)} cal)</small>}
           </h2>
-          {entries.length > 0 && (
-            <p className="mh-pcf">
-              {MEAL_MACROS.map(([key, short, name]) => (
-                <span key={key} className={key}>
-                  <b aria-hidden="true">{short}</b>
-                  <span className="sr-only">{name}</span> {Math.round(t[key] ?? 0)}g
-                </span>
-              ))}
-            </p>
-          )}
+          {entries.length > 0 && <MealMacros t={t} />}
         </div>
         <button className="meal-add" aria-label={`Add to ${label}`} onClick={() => nav.push(<AddFood date={date} meal={meal} />)}>
           <Icon name="plus" size={20} />

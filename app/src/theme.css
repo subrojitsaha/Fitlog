@@ -406,11 +406,11 @@
 /* Only the letter carries the macro's colour, softened so it sits quietly on the purple band. */
 .diary-meals .mh-text { min-width: 0; }
 .diary-meals .mh-text:has(.mh-pcf) h2 { line-height: 24px; }
-.diary-meals .mh-pcf { display: flex; gap: 14px; margin: 4px 0 0; font-size: 14px; font-weight: 500; line-height: 20px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-.diary-meals .mh-pcf b { margin-right: 1px; font-weight: 600; }
-.diary-meals .mh-pcf .protein b { color: color-mix(in srgb, var(--protein-text) 75%, var(--ink-2)); }
-.diary-meals .mh-pcf .carbs b { color: color-mix(in srgb, var(--carbs-text) 75%, var(--ink-2)); }
-.diary-meals .mh-pcf .fat b { color: color-mix(in srgb, var(--fat-text) 75%, var(--ink-2)); }
+.mh-pcf { display: flex; gap: 14px; margin: 4px 0 0; font-size: 14px; font-weight: 500; line-height: 20px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.mh-pcf b { margin-right: 1px; font-weight: 600; }
+.mh-pcf .protein b { color: color-mix(in srgb, var(--protein-text) 75%, var(--ink-2)); }
+.mh-pcf .carbs b { color: color-mix(in srgb, var(--carbs-text) 75%, var(--ink-2)); }
+.mh-pcf .fat b { color: color-mix(in srgb, var(--fat-text) 75%, var(--ink-2)); }
 .diary-meals .meal-add { position: relative; width: 36px; height: 36px; border-radius: 18px; color: var(--on-tint); background: color-mix(in srgb, var(--primary) 20%, transparent); }
 .diary-meals .meal-add::after { content: ''; position: absolute; inset: -5px; }
 .diary-meals .meal-head ~ .swipe:not(.swipe-act) { margin: 0 20px; border: 0; }
@@ -438,3 +438,26 @@
   .panel-header h1 { font-size: 27px; }
   .panel-header .day-switch h1 { min-width: 113px; font-size: 24px; }
 }
+
+/* A logged food: one job first (how much), then what it adds up to. */
+.entry-sheet { display: flex; flex-direction: column; gap: 0; }
+.entry-sheet .sheet-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin: 0; }
+.entry-sheet .sheet-title > div { min-width: 0; }
+.entry-sheet .sheet-title h2 { font-size: 22px; line-height: 28px; }
+.entry-sheet .sheet-title p { margin: 2px 0 0; font-size: 15px; color: var(--ink-2); }
+.es-del { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -6px -10px 0 0; color: var(--ink-2); }
+.es-amount { display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; gap: 12px; margin: 32px 0; }
+.es-step { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 28px; color: var(--on-tint); background: color-mix(in srgb, var(--primary) 20%, transparent); transition: opacity 0.15s; }
+.es-step:disabled { opacity: 0.35; }
+.es-value { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.es-input { width: 100%; height: 56px; padding: 0; border: 0; background: none; text-align: center; font-family: var(--display); font-size: 52px; font-weight: 700; line-height: 56px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.es-pick { position: relative; display: inline-flex; align-items: center; gap: 4px; max-width: 100%; height: 44px; font-size: 16px; font-weight: 500; color: var(--on-tint); }
+.es-pick span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.es-pick svg { flex: none; }
+.es-pick select { position: absolute; inset: 0; width: 100%; opacity: 0; font-size: 16px; }
+.es-pick:focus-within { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 8px; }
+.es-unit { height: 44px; line-height: 44px; font-size: 16px; font-weight: 500; color: var(--ink-2); }
+.es-rows { margin-bottom: 24px; }
+.es-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; font-size: 16px; font-weight: 500; border-top: 1px solid var(--hair); }
+.es-row > b { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.es-row .mh-pcf { margin: 0; font-size: 15px; }
