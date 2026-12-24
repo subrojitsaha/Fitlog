@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { today } from './lib/dates'
 import { Library } from './components/Library'
 import { Settings } from './components/Settings'
+import { SkyGlow } from './components/SkyGlow'
 import { Today } from './components/Today'
 import { AddFood } from './components/AddFood'
 import { Icon, NavContext, Panel, Sheet, ToastHost, useNavStack } from './components/ui'
@@ -23,6 +24,23 @@ const TABS: { key: Tab; label: string; icon: string }[] = [
   { key: 'library', label: 'Saved', icon: 'bowl' },
   { key: 'settings', label: 'Settings', icon: 'gear' },
 ]
+
+/**
+ * Colours the iPhone status bar. iOS 26+ copies the background colour of a full-width fixed element at the top
+ * of the page; older versions read theme-color. The page can't draw behind the bar without
+ * "black-translucent", which iOS reads only when the icon is added, and adding it again wipes the app's data.
+ */
+const BAR = { sky: { light: '#DDD5FB', dark: '#2A2150' }, page: { light: '#F3F1FA', dark: '#0A0810' } }
+
+function StatusBarTint({ sky }: { sky: boolean }) {
+  useEffect(() => {
+    const c = sky ? BAR.sky : BAR.page
+    document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => {
+      m.content = m.media.includes('dark') ? c.dark : c.light
+    })
+  }, [sky])
+  return <div className={`status-tint${sky ? ' sky' : ''}`} aria-hidden="true" />
+}
 
 export default function App() {
   const [tab, setTabRaw] = useState<Tab>('today')
@@ -81,6 +99,7 @@ export default function App() {
   return (
     <NavContext.Provider value={api}>
       <div className="app" aria-hidden={stack.length > 0 && !stack[stack.length - 1].closing}>
+        {tab === 'today' && <SkyGlow date={date} />}
         <main className="tab-content">
           <div key={tab} className={`tab-pane from-${dir}`}>
             {tab === 'today' && <Today date={date} setDate={setDate} />}
@@ -128,6 +147,7 @@ export default function App() {
           </Panel>
         ),
       )}
+      <StatusBarTint sky={tab === 'today' && !stack.some((p) => !p.sheet && !p.closing)} />
       <ToastHost />
     </NavContext.Provider>
   )

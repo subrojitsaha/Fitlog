@@ -8,7 +8,9 @@
   --surface-2: #f7f5fc;
   --ink: #1a1528;
   --ink-2: #443d57;
-  --muted: #6d6680;
+  --muted: #5f5878;
+  --sky-top: #ddd5fb;
+  --sky-strength: 0.55;
   --line: #e6e1f1;
   --track: #ebe7f4;
   --edge: rgba(60, 40, 120, 0.07);
@@ -26,8 +28,10 @@
     --surface: #16131f;
     --surface-2: #1e1a2a;
     --ink: #f5f2fc;
-    --ink-2: #cfc9de;
-    --muted: #9a93ad;
+    --ink-2: #ddd8ea;
+    --muted: #b0a9c2;
+    --sky-top: #2a2150;
+    --sky-strength: 0.62;
     --line: #272235;
     --track: #262133;
     --edge: rgba(255, 255, 255, 0.09);
@@ -52,28 +56,90 @@
 .home .week-day.sel .wd { color: var(--ink); }
 .home .week-day.sel .tick-empty { border-color: var(--primary); }
 
-/* Light from above the screen. The source sits past the top edge, so only the falloff shows. */
-.home { position: relative; isolation: isolate; }
-.sky-glow {
-  position: absolute;
-  z-index: -1;
-  inset: calc(-1 * var(--safe-top) - 24px) -16px auto;
-  height: calc(var(--safe-top) + 280px);
-  background-image: radial-gradient(ellipse 80% 90% at 50% 0%, var(--primary), transparent);
-  opacity: 0.5;
-  -webkit-mask-image: linear-gradient(#000, transparent);
-  mask-image: linear-gradient(#000, transparent);
+/* Read by iOS for the status bar colour; clipped to text, so it never paints over the page. */
+.status-tint {
+  position: fixed;
+  z-index: 90;
+  inset: 0 0 auto;
+  height: 12px;
+  background-color: var(--bg);
+  -webkit-background-clip: text;
+  background-clip: text;
   pointer-events: none;
 }
+.status-tint.sky { background-color: var(--sky-top); }
+
+.app { isolation: isolate; }
+.sky-glow {
+  position: fixed;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: calc(var(--safe-top) + 320px);
+  overflow: hidden;
+  background: linear-gradient(var(--sky-top), color-mix(in srgb, var(--sky-top) 62%, var(--bg)) 32%, color-mix(in srgb, var(--sky-top) 18%, var(--bg)) 70%, var(--bg));
+  pointer-events: none;
+}
+/* The lights fade out before the top edge, so the edge stays one colour. */
+.sky-lights {
+  position: absolute;
+  inset: 0;
+  opacity: var(--sky-strength);
+  -webkit-mask-image: linear-gradient(transparent, #000 30%, transparent 96%);
+  mask-image: linear-gradient(transparent, #000 30%, transparent 96%);
+}
+.sky-lights i {
+  position: absolute;
+  top: -20px;
+  width: 300px;
+  height: 280px;
+  background: radial-gradient(closest-side, var(--c), transparent);
+  transition: opacity 0.6s var(--ease);
+  will-change: transform;
+}
+.sky-lights .protein { --c: var(--glow-protein); left: -110px; animation: drift-a 38s ease-in-out infinite alternate; }
+.sky-lights .carbs { --c: var(--glow-carbs); right: -110px; animation: drift-b 46s ease-in-out infinite alternate; }
+.sky-lights .fat { --c: var(--glow-fat); left: calc(50% - 150px); animation: drift-c 54s ease-in-out infinite alternate; }
+@keyframes drift-a { to { transform: translate(130px, 24px) scale(1.15); } }
+@keyframes drift-b { to { transform: translate(-150px, 10px) scale(0.9); } }
+@keyframes drift-c { from { transform: translate(-70px, 16px); } to { transform: translate(90px, -14px) scale(1.2); } }
+
+/*
+  Home type scale: 40 hero, 34 page, 22 value, 20 section, 18 card title, 15 everything else.
+  Bricolage is for headings only. Every number uses the system font, which reads better small.
+*/
+.home { gap: 32px; }
+.home :is(.dc-main b, .mt-val, .sw-text b, .sw-text b small, .mc-kcal, .streak-pill b) { font-family: var(--text); letter-spacing: normal; font-variant-numeric: tabular-nums; }
+.home .week { margin: -4px -6px; }
+.home .week-day .wd { font-size: 15px; color: var(--ink-2); }
+.home .week-day.sel .wd { color: var(--ink); }
+.home .week-day:not(.sel) .tick-empty { border-color: color-mix(in srgb, var(--ink) 38%, transparent); }
+.home .streak-pill b { font-size: 18px; font-weight: 700; }
+.home .section-head h2 { font-size: 20px; font-weight: 700; }
+.home .meals-section { gap: 16px; margin-top: 8px; }
+.home .mc-main { gap: 6px; }
+.home .mc-kcal { font-size: 18px; font-weight: 650; }
+.home .mc-items { font-size: 15px; }
+.home .meal-card { padding: 20px 16px 20px 20px; }
+.home .steps-widget { gap: 14px; padding: 20px; }
+.home .steps-widget + .steps-widget { margin-top: -4px; }
+.home .sw-label { white-space: nowrap; }
+.home .aw-added { padding: 8px 10px; }
+.home .sw-text { gap: 4px; }
+.home :is(.sw-label, .dc-label) { font-size: 15px; font-weight: 500; color: var(--ink-2); }
+.home .sw-text b { font-weight: 700; line-height: 1.15; }
+.home .sw-text b small { font-size: 15px; font-weight: 500; }
+.home :is(.sw-sync, .aw-added) { font-size: 15px; font-weight: 600; }
+.home-link { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; font-size: 15px; font-weight: 600; color: var(--primary); }
+.home-link.more { align-self: center; margin-top: -12px; }
 
 /* Calorie card */
 .day-card {
-  padding: 20px;
+  padding: 24px 20px;
   border-radius: 30px;
   background: var(--surface);
   box-shadow: inset 0 0 0 1px var(--edge);
 }
-.dc-top { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+.dc-top { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
 .dc-icon {
   display: grid;
   place-items: center;
@@ -85,29 +151,27 @@
   background: color-mix(in srgb, var(--primary) 16%, transparent);
 }
 .dc-main { flex: 1; }
-.dc-label { display: block; font-size: 14px; font-weight: 500; color: var(--muted); }
+.dc-label { display: block; }
 .dc-main b {
   display: block;
-  margin-top: 2px;
-  font-family: var(--display);
-  font-size: 36px;
+  margin-top: 4px;
+  font-size: 40px;
   font-weight: 700;
   line-height: 1;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
 }
 .dc-main b.over { color: var(--over); }
-.dc-eaten { align-self: flex-end; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.dc-foot { display: flex; justify-content: space-between; margin-top: 12px; font-size: 15px; font-weight: 500; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.dc-foot b { font-weight: 700; color: var(--ink); }
 .meter { height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; }
 .meter i { display: block; height: 100%; border-radius: 4px; transition: transform 0.5s var(--ease); }
 
 /* Macros: three tiles. */
-.macro-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: -12px; }
+.macro-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: -20px; }
 .macro-tile {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 16px 6px 15px;
+  padding: 20px 8px;
   border-radius: 26px;
   background: var(--surface);
   box-shadow: inset 0 0 0 1px var(--edge);
@@ -116,9 +180,9 @@
 .macro-tile .mini-ring > svg { width: 56px; height: 56px; }
 .macro-tile .mini-ring em:empty { display: none; }
 .macro-tile .mini-ring-in svg { width: 22px; height: 22px; }
-.mt-label { margin-top: 10px; font-size: 14px; font-weight: 600; }
-.mt-val { margin-top: 2px; font-family: var(--display); font-size: 20px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.mt-val small { font-family: var(--text); font-size: 13px; font-weight: 500; color: var(--muted); }
+.mt-label { margin-top: 12px; font-size: 15px; font-weight: 600; }
+.mt-val { margin-top: 4px; font-size: 22px; font-weight: 700; white-space: nowrap; }
+.mt-val small { font-size: 15px; font-weight: 500; color: var(--muted); }
 .mt-val.over { color: var(--over); }
 .macro-tile.protein :is(.mt-label, .mini-ring-in) { color: var(--protein-text); }
 .macro-tile.carbs :is(.mt-label, .mini-ring-in) { color: var(--carbs-text); }
@@ -137,6 +201,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .meter i { transition: none; }
+  .sky-lights i { animation: none !important; }
 }
 
 /* Tabs slide in from the side; without this the page briefly widens and the dock drifts on phones. */

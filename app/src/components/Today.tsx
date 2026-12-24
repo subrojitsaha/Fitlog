@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { db, getSetting, MEAL_SLOTS, entryTotal, save, uid, type Entry, type MealSlot } from '../lib/db'
 import { friendlyDate, shiftDate, today } from '../lib/dates'
-import { fmt, type Nutrients } from '../lib/nutrients'
+import { fmt } from '../lib/nutrients'
 import { totals, useDayKcal, useEntries, useGoals, useSteps, useStreaks } from '../lib/stats'
 import { AddFood } from './AddFood'
 import { EntryEditor } from './EntryEditor'
@@ -25,7 +25,6 @@ export function Today({ date, setDate }: { date: string; setDate: (d: string) =>
 
   return (
     <div className="screen home">
-      <SkyGlow t={t} />
       <header className="today-head">
         <button
           className="today-title"
@@ -55,11 +54,16 @@ export function Today({ date, setDate }: { date: string; setDate: (d: string) =>
             <span className="dc-label">Calories {left >= 0 ? 'left' : 'over'}</span>
             <b className={left < 0 ? 'over' : undefined}>{Math.round(Math.abs(left)).toLocaleString()}</b>
           </div>
-          <span className="dc-eaten">
-            {Math.round(eaten).toLocaleString()} of {day.goal.toLocaleString()} eaten
-          </span>
         </div>
         <Meter value={eaten} max={day.goal} color={left < 0 ? 'var(--over)' : 'var(--primary)'} />
+        <div className="dc-foot">
+          <span>
+            <b>{Math.round(eaten).toLocaleString()}</b> eaten
+          </span>
+          <span>
+            <b>{day.goal.toLocaleString()}</b> target
+          </span>
+        </div>
       </section>
 
       <section className="macro-tiles" aria-label="Macros">
@@ -67,15 +71,15 @@ export function Today({ date, setDate }: { date: string; setDate: (d: string) =>
         <Macro label="Carbs" kind="carbs" icon="wheat" value={t.carbs ?? 0} goal={goals.carbs} />
         <Macro label="Fat" kind="fat" icon="drop" value={t.fat ?? 0} goal={goals.fat} />
       </section>
-      <button className="more-link" onClick={() => nav.push(<NutrientsDay date={date} />)}>
-        More nutrients <Icon name="chevron-right" size={14} />
+      <button className="home-link more" onClick={() => nav.push(<NutrientsDay date={date} />)}>
+        More nutrients <Icon name="chevron-right" size={16} />
       </button>
 
       <section className="meals-section">
         <div className="section-head">
           <h2>Meals</h2>
-          <button className="link-btn strong" onClick={() => nav.push(<DiaryDay date={date} />)}>
-            View diary
+          <button className="home-link" onClick={() => nav.push(<DiaryDay date={date} />)}>
+            View diary <Icon name="chevron-right" size={16} />
           </button>
         </div>
         <div className="meal-cards">
@@ -124,17 +128,6 @@ export function Today({ date, setDate }: { date: string; setDate: (d: string) =>
   )
 }
 
-/** Light spilling in from above the screen, coloured by where the day's calories came from. Violet until something is logged. */
-function SkyGlow({ t }: { t: Nutrients }) {
-  const cals = [(t.fat ?? 0) * 9, (t.protein ?? 0) * 4, (t.carbs ?? 0) * 4]
-  const sum = cals[0] + cals[1] + cals[2]
-  const lights = ['fat', 'protein', 'carbs']
-    .map((k, i) => ({ k, at: [50, 8, 92][i], share: sum > 0 ? cals[i] / sum : 0 }))
-    .filter((l) => l.share > 0)
-    .map((l) => `radial-gradient(ellipse ${Math.round(42 + l.share * 40)}% ${Math.round(64 + l.share * 36)}% at ${l.at}% 0%, var(--glow-${l.k}), transparent)`)
-  return <div className="sky-glow" aria-hidden="true" style={lights.length ? { backgroundImage: lights.join(', ') } : undefined} />
-}
-
 function Meter({ value, max, color }: { value: number; max: number; color: string }) {
   const p = max > 0 ? Math.min(1, value / max) : 0
   return (
@@ -181,7 +174,7 @@ function MealCard({ date, meal, label, entries }: { date: string; meal: MealSlot
           <p className="mc-items muted">Nothing yet</p>
         )}
       </div>
-      {entries.length > 0 && <span className="mc-kcal">{Math.round(t.kcal ?? 0)} cal</span>}
+      {entries.length > 0 && <span className="mc-kcal">{Math.round(t.kcal ?? 0).toLocaleString()} cal</span>}
       <button
         className="meal-add"
         aria-label={`Add to ${label}`}
