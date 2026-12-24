@@ -403,6 +403,14 @@
 .diary-meals .meal-head { padding: 12px 20px; background: color-mix(in srgb, var(--primary) 13%, transparent); }
 .diary-meals .meal-head h2 { font-size: 18px; font-weight: 700; line-height: 36px; }
 .diary-meals .meal-head small { margin-left: 2px; font-family: var(--text); font-size: 15px; font-weight: 500; letter-spacing: normal; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+/* Only the letter carries the macro's colour, softened so it sits quietly on the purple band. */
+.diary-meals .mh-text { min-width: 0; }
+.diary-meals .mh-text:has(.mh-pcf) h2 { line-height: 24px; }
+.diary-meals .mh-pcf { display: flex; gap: 14px; margin: 4px 0 0; font-size: 14px; font-weight: 500; line-height: 20px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.diary-meals .mh-pcf b { margin-right: 1px; font-weight: 600; }
+.diary-meals .mh-pcf .protein b { color: color-mix(in srgb, var(--protein-text) 75%, var(--ink-2)); }
+.diary-meals .mh-pcf .carbs b { color: color-mix(in srgb, var(--carbs-text) 75%, var(--ink-2)); }
+.diary-meals .mh-pcf .fat b { color: color-mix(in srgb, var(--fat-text) 75%, var(--ink-2)); }
 .diary-meals .meal-add { position: relative; width: 36px; height: 36px; border-radius: 18px; color: var(--on-tint); background: color-mix(in srgb, var(--primary) 20%, transparent); }
 .diary-meals .meal-add::after { content: ''; position: absolute; inset: -5px; }
 .diary-meals .meal-head ~ .swipe:not(.swipe-act) { margin: 0 20px; border: 0; }
