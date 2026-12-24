@@ -1,7 +1,7 @@
-import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState, type ReactNode } from 'react'
 import { db, DEFAULT_GOALS, getSetting, save, setSetting, SYNCED_TABLES, type Goals } from '../lib/db'
 import { syncNow } from '../lib/sync'
+import { useLive, useSetting } from '../lib/live'
 import { useGoals } from '../lib/stats'
 import { syncSheet } from '../lib/sheet'
 import { AmountField } from './AmountField'
@@ -14,8 +14,9 @@ import { Icon, NumberInput, PanelHeader, toast, useNav } from './ui'
 export function Settings() {
   const nav = useNav()
   const goals = useGoals()
-  const sheet = useLiveQuery(() => getSetting('sheetUrl', ''), [])
-  const hasSteps = useLiveQuery(async () => (await db.steps.filter((s) => !s.deleted).count()) > 0, [])
+  const sheet = useSetting('sheetUrl', '')
+  const checked = useSetting('sheetLastSync', 0)
+  const hasSteps = useLive('hasSteps', async () => (await db.steps.filter((s) => !s.deleted).count()) > 0)
   const g = gramsOf(goals.kcal, splitOf(goals))
   return (
     <div className="screen saved settings">
@@ -28,7 +29,7 @@ export function Settings() {
         <Row title="Burned calories" value={`${goals.activePct ?? 100}% added`} onOpen={() => nav.push(<BurnedShare goals={goals} />, { sheet: true })} />
       </Group>
       <Group title="Connections">
-        <Row title="Food sheet" value={sheet === undefined ? '' : sheet ? 'Connected' : 'Not set up'} onOpen={() => nav.push(<SheetPage />)} />
+        <Row title="Food sheet" value={sheet === undefined ? '' : sheet ? 'Connected' : 'Not set up'} onOpen={() => nav.push(<SheetPage link={sheet ?? ''} checked={checked ?? 0} />)} />
         <Row title="Steps from Apple Health" value={hasSteps === undefined ? '' : hasSteps ? 'Connected' : 'Not set up'} onOpen={() => nav.push(<HealthPage />)} />
       </Group>
       <Group title="Your data">
@@ -177,20 +178,13 @@ function SettingSheet({ title, body, children }: { title: string; body?: string;
   )
 }
 
-function SheetPage() {
-  const [saved, setSaved] = useState<string | null>(null)
-  const [url, setUrl] = useState('')
+function SheetPage({ link, checked }: { link: string; checked: number }) {
+  const [saved, setSaved] = useState(link)
+  const [url, setUrl] = useState(link)
   const [editing, setEditing] = useState(false)
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
-  const [last, setLast] = useState(0)
-  useEffect(() => {
-    void getSetting('sheetUrl', '').then((u) => {
-      setSaved(u)
-      setUrl(u)
-    })
-    void getSetting('sheetLastSync', 0).then(setLast)
-  }, [])
+  const [last, setLast] = useState(checked)
   async function pull() {
     setBusy(true)
     setMsg('')
@@ -215,7 +209,7 @@ function SheetPage() {
       <PanelHeader title="Food sheet" />
       <div className="panel-body st-page">
         <p className="st-text">Foods in your Google Sheet show up in My foods, and its Log tab fills your diary. The app checks it by itself while it's open.</p>
-        {saved !== null && form && (
+        {form && (
           <label className="field">
             <span>Sheet link</span>
             <input className="input" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://docs.google.com/spreadsheets/d/…" inputMode="url" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
@@ -226,11 +220,9 @@ function SheetPage() {
             {msg || `Last checked ${new Date(last).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}`}
           </p>
         )}
-        {saved !== null && (
-          <button className="primary-btn" disabled={!url.trim() || busy} onClick={pull}>
-            {busy ? 'Checking' : form ? 'Save and connect' : 'Check now'}
-          </button>
-        )}
+        <button className="primary-btn" disabled={!url.trim() || busy} onClick={pull}>
+          {busy ? 'Checking' : form ? 'Save and connect' : 'Check now'}
+        </button>
         {saved && (
           <button
             className="st-quiet"

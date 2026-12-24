@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { db, getSetting, MEAL_SLOTS, entryTotal, save, uid, type Entry, type MealSlot } from '../lib/db'
 import { friendlyDate, shiftDate, today } from '../lib/dates'
 import { type Nutrients } from '../lib/nutrients'
@@ -8,7 +8,7 @@ import { AddFood } from './AddFood'
 import { EntryEditor } from './EntryEditor'
 import { MealMacros } from './MealMacros'
 import { NutrientsDay } from './NutrientsDay'
-import { Icon, DayHeader, SwipeAction, SwipeRow, toast, useNav } from './ui'
+import { Icon, DayHeader, SwipeAction, SwipeRow, toast, useDay, useNav } from './ui'
 import { SkyGlow } from './SkyGlow'
 import { WeekStrip } from './WeekStrip'
 import { MonthCalendar } from './MonthCalendar'
@@ -315,22 +315,22 @@ function MealCard({ date, meal, label, entries }: { date: string; meal: MealSlot
 
 /** Full diary for one day: every meal, every dish, in order. */
 export function DiaryDay({ date: start, focus }: { date: string; focus?: MealSlot }) {
-  const [date, setDate] = useState(start)
+  const { date, slide, setDate } = useDay(start)
   const entries = useEntries(date)
   const t = totals(entries)
   const ref = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    if (!focus) return
-    const el = ref.current?.querySelector(`[data-meal="${focus}"]`)
-    // Wait for the screen to slide in before scrolling within it.
-    const id = setTimeout(() => el?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 340)
-    return () => clearTimeout(id)
+  // Start at the tapped meal, so the page slides in already in place.
+  useLayoutEffect(() => {
+    const el = focus && ref.current?.querySelector(`[data-meal="${focus}"]`)
+    const panel = ref.current?.closest('.panel')
+    const header = panel?.querySelector('.panel-header')
+    if (el && panel && header) panel.scrollTop = el.getBoundingClientRect().top - header.getBoundingClientRect().height - 16
   }, [focus])
   return (
     <>
       <SkyGlow level="faint" />
       <DayHeader date={date} setDate={setDate} />
-      <div className="panel-body diary" ref={ref}>
+      <div key={date} className={`panel-body diary${slide}`} ref={ref}>
         <DaySum t={t} />
         <div className="diary-meals">
           {MEAL_SLOTS.map((m) => (

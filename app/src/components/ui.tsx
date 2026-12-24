@@ -21,6 +21,9 @@ export interface StackItem {
   closing?: boolean
 }
 
+/** How long a page or sheet takes to leave. Matches --leave in theme.css. */
+const LEAVE = 340
+
 export function useNavStack() {
   const [stack, setStack] = useState<StackItem[]>([])
   const seq = useRef(0)
@@ -30,24 +33,28 @@ export function useNavStack() {
     pop: () => {
       // A second tap while the page is still sliding away must not close the one below it too.
       setStack((s) => (s.at(-1)?.closing ? s : s.map((p, i) => (i === s.length - 1 ? { ...p, closing: true } : p))))
-      setTimeout(clean, 240)
+      setTimeout(clean, LEAVE)
     },
     popAll: () => {
       setStack((s) => s.map((p) => ({ ...p, closing: true })))
-      setTimeout(clean, 240)
+      setTimeout(clean, LEAVE)
     },
   }
   return { stack, api }
 }
 
-export function Panel({ children, closing }: { children: ReactNode; closing?: boolean }) {
+/** `under`: another page lies on top, so this one rests a little to the left, ready to slide back. */
+export function Panel({ children, closing, under }: { children: ReactNode; closing?: boolean; under?: boolean }) {
   useScrollLock()
   const ref = useRef<HTMLDivElement>(null)
   useSwipeBack(ref, closing)
   return (
-    <div ref={ref} className={`panel${closing ? ' closing' : ''}`}>
-      {children}
-    </div>
+    <>
+      <div className={`panel-shade${closing ? ' closing' : ''}`} aria-hidden="true" />
+      <div ref={ref} className={`panel${closing ? ' closing' : ''}${under ? ' under' : ''}`}>
+        {children}
+      </div>
+    </>
   )
 }
 
@@ -97,9 +104,10 @@ export function Sheet({ children, closing }: { children: ReactNode; closing?: bo
     if (!drag.current || !ref.current) return
     const { dy } = drag.current
     drag.current = null
+    // Leaving carries on from where the finger let go.
+    if (dy > 90) return nav.pop()
     ref.current.style.transition = ''
     ref.current.style.transform = ''
-    if (dy > 90) nav.pop()
   }
   return (
     <div className={`sheet-wrap${closing ? ' closing' : ''}`}>
@@ -125,6 +133,13 @@ export function PanelHeader({ title, onBack, right, backLabel = 'Back' }: { titl
       <div className="panel-header-right">{right}</div>
     </header>
   )
+}
+
+/** The day a page shows, and which way its content should slide in after a change. */
+export function useDay(start: string) {
+  const [day, setDay] = useState({ date: start, slide: '' })
+  const setDate = (date: string) => setDay((d) => ({ date, slide: date > d.date ? ' day-next' : ' day-prev' }))
+  return { ...day, setDate }
 }
 
 /** Header for pages that show one day: the date is centred on the same line as every other title, with an arrow on each side. */

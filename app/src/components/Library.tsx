@@ -1,6 +1,6 @@
-import { useLiveQuery } from 'dexie-react-hooks'
 import { useState, type ReactNode } from 'react'
-import { db, recipeTotal, uid } from '../lib/db'
+import { recipeTotal, uid } from '../lib/db'
+import { useFoods, useRecipes } from '../lib/live'
 import { scale } from '../lib/nutrients'
 import { FoodEditor } from './FoodEditor'
 import { RecipeEditor } from './RecipeEditor'
@@ -9,8 +9,8 @@ import { Empty, Icon, Segmented, useNav } from './ui'
 export function Library() {
   const nav = useNav()
   const [tab, setTab] = useState<'foods' | 'meals'>('foods')
-  const foods = useLiveQuery(() => db.foods.filter((f) => f.mine && !f.deleted && !f.hidden).sortBy('name'), []) ?? []
-  const recipes = useLiveQuery(() => db.recipes.filter((r) => !r.deleted).sortBy('name'), []) ?? []
+  const foods = useFoods().filter((f) => f.mine).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
+  const recipes = useRecipes()
 
   return (
     <div className="screen saved">
@@ -33,7 +33,7 @@ export function Library() {
       />
       {tab === 'foods' &&
         (foods.length ? (
-          <SavedList note="Per 100g">
+          <SavedList key="foods" note="Per 100g">
             {foods.map((f) => (
               <SavedRow key={f.id} name={f.name} sub={f.brand} kcal={f.n.kcal} protein={f.n.protein} onOpen={() => nav.push(<FoodEditor food={f} />)} />
             ))}
@@ -43,7 +43,7 @@ export function Library() {
         ))}
       {tab === 'meals' &&
         (recipes.length ? (
-          <SavedList note="Per serving">
+          <SavedList key="meals" note="Per serving">
             {recipes.map((r) => {
               const per = scale(recipeTotal(r), 1 / (r.servings || 1))
               return (

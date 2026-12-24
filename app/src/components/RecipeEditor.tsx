@@ -1,4 +1,4 @@
-import { useLiveQuery } from 'dexie-react-hooks'
+import { useFoods } from '../lib/live'
 import { useEffect, useState } from 'react'
 import { db, recipeGrams, recipeTotal, save, softDelete, type Food, type Recipe, type RecipeItem } from '../lib/db'
 import { fmt, scale } from '../lib/nutrients'
@@ -89,7 +89,7 @@ function IngredientPicker({ onPick }: { onPick: (it: RecipeItem) => void }) {
   const [ifct, setIfct] = useState<Food[]>([])
   const [picked, setPicked] = useState<Food | null>(null)
   const [grams, setGrams] = useState<number | undefined>(100)
-  const foods = useLiveQuery(() => db.foods.filter((f) => !f.deleted && !f.hidden && (f.mine || !!f.lastUsed)).toArray(), []) ?? []
+  const foods = useFoods().filter((f) => f.mine || !!f.lastUsed)
   useEffect(() => {
     if (q.trim().length < 2) return setIfct([])
     let live = true

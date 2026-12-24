@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { NUTRIENT_GROUPS, fmt, NUTRIENTS, type NutrientKey, type Nutrients } from '../lib/nutrients'
 import { totals, useDayKcal, useEntries, useGoals } from '../lib/stats'
 import { FoodBowl, MacroArt, MiniRing } from './Today'
-import { Icon, DayHeader } from './ui'
+import { Icon, DayHeader, useDay } from './ui'
 
 /** Limits sit apart from targets, because less is better there. */
 const MACROS = [
@@ -12,7 +12,7 @@ const MACROS = [
 ] as const
 
 export function NutrientsDay({ date: start }: { date: string }) {
-  const [date, setDate] = useState(start)
+  const { date, slide, setDate } = useDay(start)
   const entries = useEntries(date)
   const dayKcal = useDayKcal(date)
   const goals = useGoals()
@@ -23,7 +23,7 @@ export function NutrientsDay({ date: start }: { date: string }) {
   return (
     <>
       <DayHeader date={date} setDate={setDate} />
-      <div className="panel-body nutrients">
+      <div key={date} className={`panel-body nutrients${slide}`}>
         <h2 className="sr-only">Nutrients</h2>
         <ul className="nu-card nu-sum" aria-label="Calories and macros">
           <SumRow name="Calories" art={<FoodBowl />} value={t.kcal} target={dayKcal.goal} color="var(--primary)" unit=" cal" />

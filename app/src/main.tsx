@@ -4,6 +4,7 @@ import { registerSW } from 'virtual:pwa-register'
 import { raiseDefaultSteps } from './lib/db'
 import App from './App.tsx'
 import { initSync } from './lib/sync'
+import { warmLists } from './lib/live'
 import { maybeSyncSheet } from './lib/sheet'
 import { expandRecipeEntries } from './lib/db'
 import '@fontsource-variable/bricolage-grotesque/opsz.css'
@@ -31,6 +32,7 @@ setInterval(() => {
 }, 15 * 1000)
 
 void raiseDefaultSteps()
+void warmLists()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

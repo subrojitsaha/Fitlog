@@ -1,14 +1,14 @@
-import { useLiveQuery } from 'dexie-react-hooks'
 import { db, DEFAULT_GOALS, entryTotal, type Entry, type Goals } from './db'
+import { useLive } from './live'
 import { shiftDate, today } from './dates'
 import { sum, type Nutrients } from './nutrients'
 
 export function useGoals(): Goals {
-  return useLiveQuery(() => db.prefs.get('goals'), []) ?? DEFAULT_GOALS
+  return useLive('goals', () => db.prefs.get('goals')) ?? DEFAULT_GOALS
 }
 
 export function useEntries(date: string): Entry[] {
-  return useLiveQuery(() => db.entries.where('date').equals(date).filter((e) => !e.deleted).sortBy('createdAt'), [date]) ?? []
+  return useLive(`entries:${date}`, () => db.entries.where('date').equals(date).filter((e) => !e.deleted).sortBy('createdAt')) ?? []
 }
 
 export function totals(entries: Entry[]): Nutrients {
@@ -16,17 +16,17 @@ export function totals(entries: Entry[]): Nutrients {
 }
 
 export function useSteps(date: string): number | undefined {
-  return useLiveQuery(async () => {
+  return useLive(`steps:${date}`, async () => {
     const s = await db.steps.get(date)
     return s && !s.deleted ? s.steps : undefined
-  }, [date])
+  })
 }
 
 export function useActive(date: string): number | undefined {
-  return useLiveQuery(async () => {
+  return useLive(`active:${date}`, async () => {
     const s = await db.steps.get(date)
     return s && !s.deleted ? s.active : undefined
-  }, [date])
+  })
 }
 
 /** Typical walking burn for an adult of about 70 kg. */
@@ -83,7 +83,7 @@ export interface Streaks {
 }
 
 export function useStreaks(): Streaks | undefined {
-  return useLiveQuery(async () => {
+  return useLive('streaks', async () => {
     const goals = (await db.prefs.get('goals')) ?? DEFAULT_GOALS
     const logged = new Set<string>()
     await db.entries.each((e) => {
@@ -98,5 +98,5 @@ export function useStreaks(): Streaks | undefined {
       steps: { ...streakFrom(stepDays), best: longest(stepDays) },
       loggedDays: logged,
     }
-  }, [])
+  })
 }

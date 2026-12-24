@@ -101,7 +101,7 @@ export default function App() {
 
   return (
     <NavContext.Provider value={api}>
-      <div className="app" aria-hidden={stack.length > 0 && !stack[stack.length - 1].closing}>
+      <div className={`app${stack[0] && !stack[0].sheet && !stack[0].closing ? ' under' : ''}`} aria-hidden={stack.length > 0 && !stack[stack.length - 1].closing}>
         <SkyGlow level={tab === 'today' ? 'full' : 'soft'} />
         <main className="tab-content">
           <div key={tab} className={`tab-pane from-${dir}`}>
@@ -140,13 +140,13 @@ export default function App() {
           </button>
         </div>
       </div>
-      {stack.map((p) =>
+      {stack.map((p, i) =>
         p.sheet ? (
           <Sheet key={p.key} closing={p.closing}>
             {p.node}
           </Sheet>
         ) : (
-          <Panel key={p.key} closing={p.closing}>
+          <Panel key={p.key} closing={p.closing} under={!!stack[i + 1] && !stack[i + 1].sheet && !stack[i + 1].closing}>
             {p.node}
           </Panel>
         ),

@@ -4,6 +4,7 @@ import { entryTotal } from '../lib/db'
 import { db, getSetting, MEAL_SLOTS, save, setSetting, uid, type Food, type MealSlot, type Recipe } from '../lib/db'
 import { fmt, withKcal, type Nutrients } from '../lib/nutrients'
 import { matchScore, searchIfct, searchOFF, searchUSDA } from '../lib/search'
+import { useFoods, useRecipes } from '../lib/live'
 import { maybeSyncSheet, syncSheet } from '../lib/sheet'
 import { defaultUnit, FoodDetail, logFood } from './FoodDetail'
 import { NutrientForm } from './FoodEditor'
@@ -57,8 +58,8 @@ export function AddFood({ date, meal: initialMeal }: { date: string; meal: MealS
   const [loading, setLoading] = useState(false)
   const abort = useRef<AbortController | null>(null)
 
-  const foods = useLiveQuery(() => db.foods.filter((f) => !f.deleted && !f.hidden).toArray(), []) ?? []
-  const recipes = useLiveQuery(() => db.recipes.filter((r) => !r.deleted).toArray(), []) ?? []
+  const foods = useFoods()
+  const recipes = useRecipes()
 
   useEffect(() => {
     setOnline(null)

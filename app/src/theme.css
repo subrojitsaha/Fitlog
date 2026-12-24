@@ -473,7 +473,6 @@
 
 /* A page being swiped back casts a soft edge on the one below it. */
 .panel.swiping { box-shadow: -12px 0 40px rgba(0, 0, 0, 0.28); }
-.panel.swiping.closing { animation: panel-out 0.24s cubic-bezier(.2, .8, .2, 1) forwards; }
 
 /* Settings: a list of what is set. Each row opens the place to change it. */
 .st-group h2 { margin: 0 20px 12px; font-size: 20px; font-weight: 700; line-height: 1.3; }
@@ -532,3 +531,27 @@
 /* Plain pages: rows pass under the title without showing through it. */
 .panel:not(:has(> .sky-glow)) .panel-header { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
 .panel:not(:has(> .sky-glow)) .panel-header::after { content: ''; position: absolute; inset: 100% 0 auto; height: 20px; background: linear-gradient(var(--bg), transparent); pointer-events: none; }
+
+/*
+  Moving between pages. One curve everywhere, the iPhone's own: quick to start, long and soft to stop.
+  The new page comes in from the right while the one below drifts left and dims. Only transform and opacity move.
+*/
+:root { --glide: cubic-bezier(0.32, 0.72, 0, 1); --enter: 0.44s; --leave: 0.34s; }
+.panel { animation: panel-in var(--enter) var(--glide); }
+.panel.closing { animation: panel-out var(--leave) var(--glide) forwards; }
+/* Clear at the top, so the page never looks cut off from the status bar. */
+.panel-shade { position: fixed; z-index: 20; inset: 0; background: linear-gradient(transparent, rgba(5, 3, 10, 0.34) 160px); pointer-events: none; animation: fade-in var(--enter) var(--glide); }
+.panel-shade.closing { animation: fade-out var(--leave) var(--glide) forwards; }
+.app > :is(.tab-content, .dock), .panel > :not(.sky-glow) { transition: transform var(--enter) var(--glide); }
+.app.under > :is(.tab-content, .dock), .panel.under > :not(.sky-glow) { transform: translateX(-22%); }
+
+.sheet { animation: sheet-in var(--enter) var(--glide); transition: transform var(--leave) var(--glide); }
+.sheet-scrim { animation: fade-in 0.3s ease; }
+.sheet-wrap.closing .sheet { animation: sheet-out var(--leave) var(--glide) forwards; }
+.sheet-wrap.closing .sheet-scrim { animation: fade-out var(--leave) ease forwards; }
+
+/* Another day: the content follows the direction you went. */
+.day-next { --tab-from: 36px; animation: tab-in 0.34s var(--glide); }
+.day-prev { --tab-from: -36px; animation: tab-in 0.34s var(--glide); }
+.tab-pane { animation-duration: 0.36s; }
+.sv-group { animation: fade-in 0.28s ease; }
