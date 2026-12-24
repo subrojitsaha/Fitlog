@@ -3,17 +3,16 @@ import { recipeGrams, recipeTotal, type MealSlot, type Recipe } from '../lib/db'
 import { scale } from '../lib/nutrients'
 import { logMeal } from './AddFood'
 import { AmountField } from './AmountField'
-import { AmountRows } from './MealPick'
+import { AmountRows, mealName } from './MealPick'
 import { servingStep, tidy } from './units'
 import { Segmented, useNav } from './ui'
 
 /** Choose how much of a saved meal to add to the diary. */
-export function RecipeLog({ recipe, date, meal: initial }: { recipe: Recipe; date: string; meal: MealSlot }) {
+export function RecipeLog({ recipe, date, meal }: { recipe: Recipe; date: string; meal: MealSlot }) {
   const nav = useNav()
   const weight = recipeGrams(recipe)
   const [mode, setMode] = useState<'serving' | 'g'>('serving')
   const [value, setValue] = useState<number | undefined>(1)
-  const [meal, setMeal] = useState<MealSlot>(initial)
   const grams = mode === 'g'
   const factor = grams ? (value ?? 0) / (weight || 1) : (value ?? 0)
   return (
@@ -44,7 +43,7 @@ export function RecipeLog({ recipe, date, meal: initial }: { recipe: Recipe; dat
         label={grams ? 'Amount, Grams' : 'Amount, Serving'}
         note={grams ? 'grams' : `${Math.round(tidy(factor * weight))}g in total`}
       />
-      <AmountRows total={scale(recipeTotal(recipe), factor)} meal={meal} setMeal={setMeal} />
+      <AmountRows total={scale(recipeTotal(recipe), factor)} />
       <button
         className="primary-btn"
         disabled={factor <= 0}
@@ -53,7 +52,7 @@ export function RecipeLog({ recipe, date, meal: initial }: { recipe: Recipe; dat
           nav.pop()
         }}
       >
-        Add to diary
+        Add to {mealName(meal).toLowerCase()}
       </button>
     </div>
   )

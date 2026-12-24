@@ -505,7 +505,6 @@ h2.label { margin: 0 20px 12px; font-family: var(--text); font-size: 14px; font-
 .fab { flex: none; overflow: hidden; transition: width 0.28s var(--ease), margin 0.28s var(--ease), opacity 0.18s, transform 0.28s var(--ease); }
 .fab.away { width: 0; margin-left: -10px; opacity: 0; transform: scale(0.4); pointer-events: none; }
 
-.add-to { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; font-size: 16px; font-weight: 500; }
 
 /* Edit food: who it is, how much, then what's in that much. */
 .food-edit { gap: 24px; }
@@ -632,7 +631,6 @@ h2.label { margin: 0 20px 12px; font-family: var(--text); font-size: 14px; font-
 .browse .segmented { background: var(--solid-card); }
 .browse .search { height: 52px; }
 .browse section + section { margin-top: 8px; }
-.browse .add-to { margin: -8px 0 -4px; }
 .fl .fl-add svg { flex: none; }
 .fl-quick { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fl-add small { flex: none; font-size: 14px; font-weight: 500; color: var(--muted); }
@@ -652,3 +650,20 @@ h2.label { margin: 0 20px 12px; font-family: var(--text); font-size: 14px; font-
 .qa-name span { color: var(--ink); }
 .search .search-close { background: none; }
 @media (max-width: 350px) { .fl-add small { display: none; } }
+
+/* Add to diary: the meal is the title, and changing it is one tap. */
+.meal-header h1 { position: absolute; left: 50%; flex: none; display: flex; flex-direction: column; align-items: center; transform: translateX(-50%); font-size: 24px; overflow: visible; }
+.meal-header .es-pick { gap: 6px; font: inherit; letter-spacing: inherit; color: var(--ink); }
+.meal-header .es-pick svg { color: var(--on-tint); }
+.meal-header h1 small { position: absolute; top: 38px; font-family: var(--text); font-size: 13px; font-weight: 500; line-height: 16px; letter-spacing: normal; color: var(--muted); }
+
+.browse .search { gap: 8px; padding-left: 20px; }
+.browse .search > svg { color: color-mix(in srgb, var(--ink) 45%, transparent); }
+.browse .search input { padding: 0; font-family: var(--text); font-size: 16px; font-weight: 500; letter-spacing: normal; }
+.browse .search input::placeholder { font-weight: 500; }
+
+/* Floats over the list, and steps up when the tray is there. */
+.quick-fab { position: fixed; z-index: 5; right: max(16px, calc(50% - 254px)); bottom: calc(var(--safe-bottom) + 20px); display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 22px 0 18px; border-radius: 28px; font-size: 16px; font-weight: 600; color: var(--on-primary); background: var(--primary); box-shadow: 0 8px 24px rgba(10, 6, 24, 0.35); transition: transform 0.3s var(--glide); }
+.panel:has(> .tray) .quick-fab { transform: translateY(-72px); }
+.browse.has-tray { padding-bottom: calc(var(--safe-bottom) + 168px); }
+.qa-name { margin-bottom: 20px; border-block: 1px solid var(--hair); }

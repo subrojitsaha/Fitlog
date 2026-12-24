@@ -3101,8 +3101,6 @@ body:has(.tray) .toast {
 }
 
 /* Add screen v2: sync in header, quick add beside search */
-.sync-head { margin-left: auto; }
-.sync-head.spinning svg { animation: sync-spin 0.9s linear infinite; }
 @keyframes sync-spin { to { transform: rotate(360deg); } }
 .panel-header-right { align-items: center; gap: 8px; }
 .search-row { display: flex; gap: 10px; align-items: stretch; }
@@ -3132,14 +3130,10 @@ body:has(.tray) .toast {
 .panel-body .list .row-sub { margin-top: 5px; }
 .list-title { padding-top: 18px; padding-bottom: 8px; }
 .row-sub .sep { font-style: normal; margin: 0 7px; opacity: 0.45; }
-.sync-head { background: color-mix(in srgb, #2BA4D9 14%, transparent); color: #1A7FAE; }
 .quick-btn { background: var(--primary); color: #fff; padding: 0 18px; }
 .search { gap: 8px; padding-left: 18px; }
 
 .search > svg { color: var(--muted); flex: none; }
-@media (prefers-color-scheme: dark) {
-  .sync-head { color: #6CC8F0; }
-}
 
 /* Add screen v4 */
 .quick-btn { background: color-mix(in srgb, var(--primary) 16%, transparent); color: #3B23A8; padding: 0 14px; font-size: 14px; }

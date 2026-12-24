@@ -4,14 +4,14 @@ import { db, entryTotal, getSetting, recipeToEntries, save, uid, type MealSlot, 
 import { friendlyDate, today } from '../lib/dates'
 import { useRecipes, useSetting } from '../lib/live'
 import type { Nutrients } from '../lib/nutrients'
-import { maybeSyncSheet, syncSheet } from '../lib/sheet'
+import { maybeSyncSheet } from '../lib/sheet'
 import { FoodBrowser, Tray } from './FoodBrowser'
 import { logFood, PortionSheet } from './FoodDetail'
 import { LabelScan } from './LabelScan'
-import { MealPick } from './MealPick'
+import { mealName, MealPick } from './MealPick'
 import { QuickAdd } from './QuickAdd'
 import { RecipeLog } from './RecipeLog'
-import { Icon, PanelHeader, toast, useNav } from './ui'
+import { Icon, useNav } from './ui'
 
 export async function logMeal(recipe: Recipe, factor: number, date: string, meal: MealSlot) {
   // One diary entry per food, scaled to the amount chosen.
@@ -26,45 +26,29 @@ export function AddFood({ date, meal: initialMeal }: { date: string; meal: MealS
   const added = useLiveQuery(() => db.entries.where('date').equals(date).filter((e) => !e.deleted && e.createdAt >= opened.current).toArray(), [date]) ?? []
   const addedKcal = added.reduce((a, e) => a + (entryTotal(e).kcal ?? 0), 0)
   const recipes = useRecipes()
-  const sheetUrl = useSetting('sheetUrl', '')
+  const to = mealName(meal).toLowerCase()
   const hasKey = !!useSetting('anthropicKey', '')
-  const [pulling, setPulling] = useState(false)
   useEffect(() => {
     // Foods added to the sheet should be here by the time you look.
     void getSetting('sheetUrl', '').then((u) => u && void maybeSyncSheet(5 * 1000))
   }, [])
 
-  async function pullSheet() {
-    setPulling(true)
-    try {
-      const r = await syncSheet()
-      toast(r && (r.added || r.updated || r.logged) ? [r.added + r.updated && `${r.added + r.updated} food${r.added + r.updated === 1 ? '' : 's'}`, r.logged && `${r.logged} logged`].filter(Boolean).join(', ') + ' from your sheet' : 'Your sheet is up to date')
-    } catch (e) {
-      toast(e instanceof Error ? e.message : 'Could not read the sheet')
-    }
-    setPulling(false)
-  }
-
-  const quickAdd = (name: string, per: Nutrients, to: MealSlot) =>
-    save(db.entries, { id: uid(), date, meal: to, name, source: 'quick', amount: 1, unit: 'serving', gramsPerUnit: null, per, createdAt: Date.now(), updatedAt: 0 })
+  const quickAdd = (name: string, per: Nutrients) =>
+    save(db.entries, { id: uid(), date, meal, name, source: 'quick', amount: 1, unit: 'serving', gramsPerUnit: null, per, createdAt: Date.now(), updatedAt: 0 })
 
   return (
     <>
-      <PanelHeader
-        title="Add to diary"
-        right={
-          sheetUrl && (
-            <button className={`back-btn sync-head${pulling ? ' spinning' : ''}`} aria-label="Pull new foods from your sheet" disabled={pulling} onClick={() => void pullSheet()}>
-              <Icon name="sync" size={20} />
-            </button>
-          )
-        }
-      />
+      <header className="panel-header meal-header">
+        <button className="back-btn" onClick={nav.pop} aria-label="Back">
+          <Icon name="chevron-left" size={24} />
+        </button>
+        <h1>
+          <span className="sr-only">Add to </span>
+          <MealPick meal={meal} setMeal={setMeal} iconSize={20} />
+          {date !== today() && <small>{friendlyDate(date)}</small>}
+        </h1>
+      </header>
       <div className="panel-body st-page browse has-tray">
-        <div className="add-to">
-          <span>{date === today() ? 'Meal' : `Meal, ${friendlyDate(date).toLowerCase()}`}</span>
-          <MealPick meal={meal} setMeal={setMeal} />
-        </div>
         {hasKey && (
           <button className="ghost-btn wide" onClick={() => nav.push(<LabelScan date={date} meal={meal} />)}>
             <Icon name="camera" size={20} /> Scan a label
@@ -72,8 +56,8 @@ export function AddFood({ date, meal: initialMeal }: { date: string; meal: MealS
         )}
         <FoodBrowser
           onAdd={(f, amount, unit) => void logFood(f, date, meal, amount, unit)}
-          onOpen={(f) => nav.push(<PortionSheet food={f} meal={meal} onAdd={(amount, unit, to) => void logFood(f, date, to ?? meal, amount, unit)} />, { sheet: true })}
-          onQuick={(typed) => nav.push(<QuickAdd name={typed} meal={meal} onAdd={(name, n, to) => void quickAdd(name, n, to ?? meal)} />, { sheet: true })}
+          onOpen={(f) => nav.push(<PortionSheet food={f} to={to} onAdd={(amount, unit) => void logFood(f, date, meal, amount, unit)} />, { sheet: true })}
+          onQuick={(typed) => nav.push(<QuickAdd name={typed} to={to} onAdd={(name, n) => void quickAdd(name, n)} />, { sheet: true })}
           meals={{
             list: recipes,
             onAdd: (r) => void logMeal(r, 1, date, meal),

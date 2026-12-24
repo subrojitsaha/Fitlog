@@ -1,8 +1,6 @@
 import { useState } from 'react'
-import type { MealSlot } from '../lib/db'
 import { withKcal, type Nutrients } from '../lib/nutrients'
 import { AmountField } from './AmountField'
-import { AmountRows } from './MealPick'
 import { NumberInput, useNav } from './ui'
 
 const MACROS = [
@@ -12,11 +10,10 @@ const MACROS = [
 ] as const
 
 /** For food with no label or listing: the calories, and whatever else is known. */
-export function QuickAdd({ name: typed = '', meal: initial, onAdd }: { name?: string; meal?: MealSlot; onAdd: (name: string, n: Nutrients, meal: MealSlot | undefined) => void }) {
+export function QuickAdd({ name: typed = '', to, onAdd }: { name?: string; to: string; onAdd: (name: string, n: Nutrients) => void }) {
   const nav = useNav()
   const [name, setName] = useState(typed)
   const [n, setN] = useState<Nutrients>({})
-  const [meal, setMeal] = useState(initial)
   const set = (k: keyof Nutrients, v: number | undefined) =>
     setN((was) => {
       const next = { ...was }
@@ -47,16 +44,15 @@ export function QuickAdd({ name: typed = '', meal: initial, onAdd }: { name?: st
         <span>Name</span>
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Optional" />
       </label>
-      <AmountRows meal={meal} setMeal={setMeal} />
       <button
         className="primary-btn"
         disabled={!full.kcal}
         onClick={() => {
-          onAdd(name.trim() || 'Quick add', full, meal)
+          onAdd(name.trim() || 'Quick add', full)
           nav.pop()
         }}
       >
-        {meal ? 'Add to diary' : 'Add to meal'}
+        Add to {to}
       </button>
     </div>
   )

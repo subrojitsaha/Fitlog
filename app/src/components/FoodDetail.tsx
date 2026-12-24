@@ -42,10 +42,9 @@ export async function logFood(food: Food, date: string, meal: MealSlot, amount: 
   return entry
 }
 
-/** Choose how much of a food to add. With `meal` it also asks which meal of the day. */
-export function PortionSheet({ food, meal: initialMeal, onAdd }: { food: Food; meal?: MealSlot; onAdd: (amount: number, unit: Unit, meal: MealSlot | undefined) => void }) {
+/** Choose how much of a food to add. `to` names where it goes: dinner, or a saved meal. */
+export function PortionSheet({ food, to, onAdd }: { food: Food; to: string; onAdd: (amount: number, unit: Unit) => void }) {
   const nav = useNav()
-  const [meal, setMeal] = useState(initialMeal)
   const [kept, setKept] = useState(food.mine)
   const choices = [...food.servings, GRAMS].map(choice)
   const usual = usualPortion(food)
@@ -95,16 +94,16 @@ export function PortionSheet({ food, meal: initialMeal, onAdd }: { food: Food; m
         label={`Amount, ${name}`}
         note={unit.label === 'g' ? 'grams' : `${Math.round(amount * unit.grams)}g in total`}
       />
-      <AmountRows total={scale(food.n, (amount * unit.grams) / 100)} meal={meal} setMeal={setMeal} />
+      <AmountRows total={scale(food.n, (amount * unit.grams) / 100)} />
       <button
         className="primary-btn"
         disabled={amount <= 0}
         onClick={() => {
-          onAdd(amount, unit, meal)
+          onAdd(amount, unit)
           nav.pop()
         }}
       >
-        {meal ? 'Add to diary' : 'Add to meal'}
+        Add to {to}
       </button>
     </div>
   )

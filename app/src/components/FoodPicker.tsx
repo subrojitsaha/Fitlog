@@ -21,10 +21,10 @@ export function FoodPicker({ onAdd }: { onAdd: (it: RecipeItem) => void }) {
       <div className="panel-body st-page browse has-tray">
         <FoodBrowser
           onAdd={add}
-          onOpen={(f) => nav.push(<PortionSheet food={f} onAdd={(amount, unit) => add(f, amount, unit)} />, { sheet: true })}
+          onOpen={(f) => nav.push(<PortionSheet food={f} to="meal" onAdd={(amount, unit) => add(f, amount, unit)} />, { sheet: true })}
           // Typed values belong to this meal only. They count as one serving of 100g, so the amount can still be changed.
           onQuick={(typed) =>
-            nav.push(<QuickAdd name={typed} onAdd={(name, n) => put({ name, n, grams: 100, unit: '1 serving', servings: [{ label: '1 serving', grams: 100 }], own: true })} />, { sheet: true })
+            nav.push(<QuickAdd name={typed} to="meal" onAdd={(name, n) => put({ name, n, grams: 100, unit: '1 serving', servings: [{ label: '1 serving', grams: 100 }], own: true })} />, { sheet: true })
           }
         />
       </div>

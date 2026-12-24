@@ -104,14 +104,6 @@ export function FoodBrowser({ onAdd, onOpen, onQuick, meals }: { onAdd: (f: Food
   const mealLine = (r: Recipe) =>
     line(r.id, r.name, `${r.items.length} food${r.items.length === 1 ? '' : 's'}`, recipeTotal(r), () => meals!.onOpen(r), () => meals!.onAdd(r))
 
-  const quick = (
-    <button className="row fl-add" onClick={() => onQuick(term)}>
-      <Icon name="edit" size={20} />
-      <span className="fl-quick">{term ? `Quick add "${term}"` : 'Quick add'}</span>
-      <small>Type calories</small>
-    </button>
-  )
-
   let body: ReactNode
   if (term) {
     const myHits = best(mine, term)
@@ -138,16 +130,15 @@ export function FoodBrowser({ onAdd, onOpen, onQuick, meals }: { onAdd: (f: Food
             {online.failed ? 'The online search did not work. Try again in a moment.' : 'Nothing found online.'}
           </p>
         )}
-        <div className="card fl">
-          {term.length >= 2 && (!online || online.failed) && (
+        {term.length >= 2 && (!online || online.failed) && (
+          <div className="card fl">
             <button className="row fl-add" disabled={loading} onClick={searchOnline}>
               <Icon name="search" size={20} />
               <span className="fl-quick">{loading ? 'Searching online' : 'Search online'}</span>
               <small>Packaged foods</small>
             </button>
-          )}
-          {quick}
-        </div>
+          </div>
+        )}
       </>
     )
   } else {
@@ -161,7 +152,6 @@ export function FoodBrowser({ onAdd, onOpen, onQuick, meals }: { onAdd: (f: Food
           onChange={setPicked}
         />
         <div key={tab} className="card fl sv-group">
-          {quick}
           {rows}
           {!rows.length && <p className="fl-empty">{empty}</p>}
         </div>
@@ -178,7 +168,7 @@ export function FoodBrowser({ onAdd, onOpen, onQuick, meals }: { onAdd: (f: Food
           void searchOnline()
         }}
       >
-        <Icon name="search" size={20} />
+        <Icon name="search" size={18} />
         <input placeholder="Search any food" aria-label="Search any food" value={q} onChange={(e) => setQ(e.target.value)} enterKeyHint="search" />
         {q && (
           <button type="button" className="icon-btn search-close" aria-label="Clear search" onClick={() => setQ('')}>
@@ -187,6 +177,10 @@ export function FoodBrowser({ onAdd, onOpen, onQuick, meals }: { onAdd: (f: Food
         )}
       </form>
       {body}
+      {/* What was searched for becomes the name, so a food nobody lists is still two taps away. */}
+      <button className="quick-fab" onClick={() => onQuick(term)}>
+        <Icon name="edit" size={20} /> Quick add
+      </button>
     </>
   )
 }
