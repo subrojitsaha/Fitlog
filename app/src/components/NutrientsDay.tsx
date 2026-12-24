@@ -1,9 +1,8 @@
 import { useState, type ReactNode } from 'react'
-import { friendlyDate, shiftDate } from '../lib/dates'
 import { fmt, NUTRIENTS, type NutrientKey, type Nutrients } from '../lib/nutrients'
 import { totals, useDayKcal, useEntries, useGoals } from '../lib/stats'
 import { FoodBowl, MacroArt, MiniRing } from './Today'
-import { Icon, PanelHeader } from './ui'
+import { Icon, DayHeader } from './ui'
 
 /** Limits sit apart from targets, because less is better there. */
 const GROUPS: { title: string; goal: 'Target' | 'Limit'; keys: NutrientKey[] }[] = [
@@ -29,19 +28,7 @@ export function NutrientsDay({ date: start }: { date: string }) {
 
   return (
     <>
-      <PanelHeader
-        title={
-          <span className="day-switch">
-            <button aria-label="Previous day" onClick={() => setDate(shiftDate(date, -1))}>
-              <Icon name="chevron-left" size={20} />
-            </button>
-            <span>{friendlyDate(date)}</span>
-            <button aria-label="Next day" onClick={() => setDate(shiftDate(date, 1))}>
-              <Icon name="chevron-right" size={20} />
-            </button>
-          </span>
-        }
-      />
+      <DayHeader date={date} setDate={setDate} />
       <div className="panel-body nutrients">
         <h2 className="sr-only">Nutrients</h2>
         <ul className="nu-card nu-sum" aria-label="Calories and macros">

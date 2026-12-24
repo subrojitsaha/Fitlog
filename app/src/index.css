@@ -2423,52 +2423,6 @@ body:has(.tray) .toast {
   background: var(--track);
 }
 
-.day-mini {
-  display: grid;
-  grid-template-columns: auto 1fr 1fr 1fr;
-  column-gap: 18px;
-  align-items: center;
-  gap: 6px;
-  background: var(--surface);
-  border-radius: var(--r-md);
-  padding: 12px 12px;
-  margin-bottom: 10px;
-}
-
-.day-mini > div {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.day-mini b {
-  font-family: var(--text);
-  font-size: 15px;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
-}
-
-.day-mini small {
-  font-family: var(--text);
-  font-size: 15px;
-  font-weight: 650;
-  color: var(--ink);
-}
-
-.day-mini .dm-macro {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0;
-}
-
-.dm-macro em {
-  font-style: normal;
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--muted);
-}
-
 .mini-ring {
   position: relative;
   flex: none;
@@ -2537,46 +2491,6 @@ body:has(.tray) .toast {
   margin: 0 18px;
 }
 
-.dm-macro b,
-.dm-macro small {
-  color: inherit;
-}
-
-.day-mini .dm-cal {
-  margin-right: 20px;
-}
-
-.day-mini {
-  display: flex;
-  justify-content: space-between;
-  padding: 12px 24px 12px 12px;
-}
-
-.day-mini .dm-cal {
-  margin-right: 0;
-}
-
-/* Day card: even padding, ring + three equal macro columns. */
-.day-mini {
-  display: grid;
-  grid-template-columns: 76px repeat(3, 1fr);
-  justify-content: stretch;
-  align-items: center;
-  column-gap: 8px;
-  padding: 16px 20px;
-}
-
-.day-mini .dm-macro {
-  align-items: center;
-  text-align: center;
-}
-
-/* One spacing value between all diary cards. */
-.diary .day-mini,
-.day-mini {
-  margin: 0;
-}
-
 .panel-body.diary {
   gap: 12px;
 }
@@ -2637,10 +2551,6 @@ body:has(.tray) .toast {
 
 .kcal-of svg {
   color: var(--haldi);
-}
-
-.day-mini {
-  border-radius: var(--r-lg);
 }
 
 /* Week strip v2: weekday letter, then tick or empty circle. */

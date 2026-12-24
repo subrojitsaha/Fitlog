@@ -56,7 +56,6 @@
 
 /* Cards */
 .meal-card,
-.day-mini,
 .card {
   border: 0;
   box-shadow: inset 0 0 0 1px var(--edge);
@@ -121,9 +120,10 @@
 /* Saved: same lights, greyer and fainter, so a long list stays easy to read. */
 .sky-lights { transition: opacity 0.6s; }
 .soft .sky-lights { opacity: 0.55; }
-.soft .sky-lights .amber { --c: #dd9f50; }
-.soft .sky-lights .blue { --c: #4f88e6; }
-.soft .sky-lights .violet { --c: #9478e6; }
+.faint .sky-lights { opacity: 0.3; }
+:is(.soft, .faint) .sky-lights .amber { --c: #dd9f50; }
+:is(.soft, .faint) .sky-lights .blue { --c: #4f88e6; }
+:is(.soft, .faint) .sky-lights .violet { --c: #9478e6; }
 
 /*
   Home text: page and section headings use the display font, everything else the system one.
@@ -364,9 +364,9 @@
 .saved .list { padding: 4px 20px; border-radius: 30px; background: var(--glass); box-shadow: inset 0 0 0 1px var(--glass-edge); }
 .saved .list .row { gap: 20px; padding: 22px 0; border-radius: 0; background: none; box-shadow: none; }
 .saved .list .row + .row { border-top: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); }
-.saved .row :is(.row-title, .row-sub, .sv-kcal) { display: block; line-height: 1.3; }
-.saved .row :is(.row-title, .sv-kcal) { font-size: 16px; font-weight: 600; }
-.saved .row-sub { margin-top: 6px; font-size: 14px; font-weight: 500; }
+:is(.saved, .diary) .row :is(.row-title, .row-sub, .sv-kcal) { display: block; line-height: 1.3; }
+:is(.saved, .diary) .row :is(.row-title, .sv-kcal) { font-size: 16px; font-weight: 600; }
+:is(.saved, .diary) .row-sub { margin-top: 6px; font-size: 14px; font-weight: 500; }
 .sv-side { flex: none; text-align: right; font-variant-numeric: tabular-nums; }
 
 /* Page titles sit at the same spot on every tab. */
@@ -374,3 +374,46 @@
 .screen-title h1 { line-height: 1; }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Every pushed page: the title is the same size and height as Home's "Today", after the back button. */
+.panel-header { display: flex; align-items: center; gap: 12px; padding: calc(var(--safe-top) + 26px) 16px 12px; }
+.panel-header h1 { flex: 1; min-width: 0; font-family: var(--display); font-size: 34px; font-weight: 700; line-height: 44px; letter-spacing: -0.02em; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.back-btn { flex: none; width: 44px; height: 44px; border-radius: 22px; background: color-mix(in srgb, var(--primary) 14%, transparent); }
+.panel-header-right { flex: none; }
+.day-switch { gap: 0; margin-right: -8px; }
+.day-switch button { width: 44px; height: 44px; border-radius: 22px; }
+.panel-body { padding-top: 12px; }
+.panel-body.nutrients { padding-top: 12px; }
+/* Over the sky the header is the sky's own colour, fading out so rows slide under it. */
+.panel:has(> .sky-glow) .panel-header { background: linear-gradient(var(--sky-top) 84%, transparent); backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+/* Diary: Home's glass cards, Saved's rows. */
+.panel-body.diary, .diary-meals { gap: 16px; }
+.day-sum, .diary-meals .meal { border-radius: 30px; background: var(--glass); box-shadow: inset 0 0 0 1px var(--glass-edge); }
+.day-sum { display: grid; grid-template-columns: repeat(4, 1fr); padding: 20px 8px; text-align: center; }
+.day-sum > div { display: flex; flex-direction: column; align-items: center; }
+.day-sum svg { width: 24px; height: 24px; }
+.day-sum b { margin-top: 10px; font-size: 16px; font-weight: 600; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.day-sum span { margin-top: 4px; font-size: 14px; font-weight: 500; line-height: 1.3; color: var(--muted); }
+.diary-meals .meal { padding: 4px 0; }
+.diary-meals .meal-head { padding: 18px 20px; }
+.diary-meals .meal-head h2 { font-size: 20px; font-weight: 700; line-height: 1.2; }
+.diary-meals .meal-kcal { display: block; margin-top: 6px; font-size: 14px; font-weight: 500; line-height: 1.3; }
+.diary-meals .meal-add { position: relative; width: 36px; height: 36px; border-radius: 18px; color: var(--primary); background: color-mix(in srgb, var(--primary) 14%, transparent); }
+.diary-meals .meal-add::after { content: ''; position: absolute; inset: -5px; }
+.diary .swipe-face { background: none; }
+.swipe-del, .swipe-go { clip-path: inset(0 0 0 100%); }
+.diary-meals .meal-head ~ .swipe:not(.swipe-act) { margin: 0 20px; border-top: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); }
+.diary-meals .meal-head ~ .swipe:not(.swipe-act) .row { gap: 20px; padding: 20px 0; }
+.diary-meals .meal-head:has(+ .swipe-act) { padding-bottom: 2px; }
+.diary-meals .swipe-act .meal-empty { padding: 4px 20px 20px; font-weight: 500; line-height: 1.3; }
+.swipe-go { padding-left: 20px; }
+.swipe-del { padding-left: 12px; }
+/* Add: the meal picker reads like Home's "Today" and its caret. */
+.panel-header .meal-switch { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0; background: none; box-shadow: none; font: inherit; letter-spacing: inherit; }
+.panel-header .meal-switch span { font: inherit; }
+.panel-header .meal-switch svg { width: 18px; height: 18px; margin-top: 6px; color: var(--ink); }
+@media (max-width: 359px) {
+  .panel-header { gap: 8px; }
+  .panel-header h1 { font-size: 27px; }
+}

@@ -1,9 +1,10 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { friendlyDate, shiftDate } from '../lib/dates'
 
 // ---------- Navigation: a stack of full-screen panels and bottom sheets ----------
 
 interface NavApi {
-  push: (node: ReactNode, opts?: { sheet?: boolean }) => void
+  push: (node: ReactNode, opts?: { sheet?: boolean; sky?: boolean }) => void
   pop: () => void
   popAll: () => void
 }
@@ -14,6 +15,8 @@ export interface StackItem {
   key: number
   node: ReactNode
   sheet?: boolean
+  /** The page has the purple sky, so the status bar matches it. */
+  sky?: boolean
   closing?: boolean
 }
 
@@ -21,7 +24,7 @@ export function useNavStack() {
   const [stack, setStack] = useState<StackItem[]>([])
   const seq = useRef(0)
   const api: NavApi = {
-    push: (node, opts) => setStack((s) => [...s, { key: ++seq.current, node, sheet: opts?.sheet }]),
+    push: (node, opts) => setStack((s) => [...s, { key: ++seq.current, node, sheet: opts?.sheet, sky: opts?.sky }]),
     pop: () => {
       setStack((s) => s.map((p, i) => (i === s.length - 1 ? { ...p, closing: true } : p)))
       setTimeout(() => setStack((s) => s.slice(0, -1)), 240)
@@ -115,6 +118,25 @@ export function PanelHeader({ title, onBack, right, backLabel = 'Back' }: { titl
   )
 }
 
+/** Header for pages that show one day: the date sits where Home's does, and the arrows step a day. */
+export function DayHeader({ date, setDate }: { date: string; setDate: (d: string) => void }) {
+  return (
+    <PanelHeader
+      title={friendlyDate(date)}
+      right={
+        <span className="day-switch">
+          <button aria-label="Previous day" onClick={() => setDate(shiftDate(date, -1))}>
+            <Icon name="chevron-left" size={20} />
+          </button>
+          <button aria-label="Next day" onClick={() => setDate(shiftDate(date, 1))}>
+            <Icon name="chevron-right" size={20} />
+          </button>
+        </span>
+      }
+    />
+  )
+}
+
 /** Animate a number towards its new value, so changes read as changes. */
 export function useCountUp(target: number, ms = 450): number {
   const [v, setV] = useState(target)
@@ -153,6 +175,10 @@ export function SwipeAction({ children, label, onAction }: { children: ReactNode
     if (!ref.current) return
     ref.current.style.transition = anim ? 'transform .25s cubic-bezier(.2,.8,.2,1)' : 'none'
     ref.current.style.transform = `translateX(${x}px)`
+    // The action behind shows only where the row has moved away, so the row itself can be see-through.
+    const behind = ref.current.previousElementSibling as HTMLElement
+    behind.style.transition = anim ? 'clip-path .25s cubic-bezier(.2,.8,.2,1)' : 'none'
+    behind.style.clipPath = `inset(0 calc(100% - ${x}px) 0 0)`
   }
   return (
     <div className={`swipe swipe-act${armed ? ' armed' : ''}`}>
@@ -210,6 +236,10 @@ export function SwipeRow({ children, onDelete, onClick }: { children: ReactNode;
     if (!ref.current) return
     ref.current.style.transition = anim ? 'transform .25s cubic-bezier(.2,.8,.2,1)' : 'none'
     ref.current.style.transform = `translateX(${x}px)`
+    // The action behind shows only where the row has moved away, so the row itself can be see-through.
+    const behind = ref.current.previousElementSibling as HTMLElement
+    behind.style.transition = anim ? 'clip-path .25s cubic-bezier(.2,.8,.2,1)' : 'none'
+    behind.style.clipPath = `inset(8px 0 8px max(0px, calc(100% + ${x + 12}px)) round 16px)`
   }
   return (
     <div className="swipe">

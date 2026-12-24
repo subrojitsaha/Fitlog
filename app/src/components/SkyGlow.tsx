@@ -41,11 +41,11 @@ function randomPaths(): Keyframe[][] {
 }
 
 /**
- * The top of Home and Saved: a purple base that falls into the dark canvas, with three soft lights wandering over it.
+ * The top of Home, Saved and the Diary: a purple base that falls into the dark canvas, with three soft lights wandering over it.
  * The top edge is one flat colour, the same one the status bar takes (see StatusBarTint in App), so there is no seam.
- * `soft` keeps the base and turns the lights down, for screens that are mostly text.
+ * `soft` (Saved) and `faint` (Diary) keep the base and turn the lights down, for screens that are mostly text.
  */
-export function SkyGlow({ soft = false }: { soft?: boolean }) {
+export function SkyGlow({ level = 'full' }: { level?: 'full' | 'soft' | 'faint' }) {
   const box = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -60,7 +60,7 @@ export function SkyGlow({ soft = false }: { soft?: boolean }) {
   }, [])
 
   return (
-    <div className={`sky-glow${soft ? ' soft' : ''}`} aria-hidden="true">
+    <div className={`sky-glow ${level}`} aria-hidden="true">
       <div className="sky-lights" ref={box}>
         {LIGHTS.map((k) => (
           <i key={k} className={k} />

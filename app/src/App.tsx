@@ -85,6 +85,7 @@ export default function App() {
   }
   const [date, setDate] = useState(today())
   const { stack, api } = useNavStack()
+  const topPanel = stack.filter((p) => !p.sheet && !p.closing).pop()
 
   // Jump back to today when the app is reopened on a new day.
   useEffect(() => {
@@ -102,7 +103,7 @@ export default function App() {
   return (
     <NavContext.Provider value={api}>
       <div className="app" aria-hidden={stack.length > 0 && !stack[stack.length - 1].closing}>
-        {hasSky && <SkyGlow soft={tab === 'library'} />}
+        {hasSky && <SkyGlow level={tab === 'library' ? 'soft' : 'full'} />}
         <main className="tab-content">
           <div key={tab} className={`tab-pane from-${dir}`}>
             {tab === 'today' && <Today date={date} setDate={setDate} />}
@@ -150,7 +151,7 @@ export default function App() {
           </Panel>
         ),
       )}
-      <StatusBarTint sky={hasSky && !stack.some((p) => !p.sheet && !p.closing)} dim={stack.some((p) => p.sheet && !p.closing)} />
+      <StatusBarTint sky={topPanel ? !!topPanel.sky : hasSky} dim={stack.some((p) => p.sheet && !p.closing)} />
       <ToastHost />
     </NavContext.Provider>
   )
