@@ -9,15 +9,11 @@
   --ink: #1a1528;
   --ink-2: #443d57;
   --muted: #5f5878;
-  --sky-top: #ffd2ad;
-  --sky-sun: #ffc45c;
-  --sky-strength: 0.6;
+  --sky-top: #ddd5fb;
+  --sky-strength: 0.42;
   --line: #e6e1f1;
   --track: #ebe7f4;
   --edge: rgba(60, 40, 120, 0.07);
-  --glow-protein: #1fd68a;
-  --glow-carbs: #ffb31a;
-  --glow-fat: #2f9dff;
   --protein-text: #1f7a50;
   --carbs-text: #8a5f00;
   --fat-text: #1c6bb8;
@@ -31,9 +27,8 @@
     --ink: #f5f2fc;
     --ink-2: #ddd8ea;
     --muted: #b0a9c2;
-    --sky-top: #b8450c;
-    --sky-sun: #e8860c;
-    --sky-strength: 0.72;
+    --sky-top: #2a2150;
+    --sky-strength: 0.5;
     --line: #272235;
     --track: #262133;
     --edge: rgba(255, 255, 255, 0.09);
@@ -76,35 +71,32 @@
   position: fixed;
   z-index: -1;
   inset: 0 0 auto;
-  height: calc(var(--safe-top) + 320px);
+  height: calc(var(--safe-top) + 400px);
   overflow: hidden;
-  background: linear-gradient(var(--sky-top), color-mix(in srgb, var(--sky-top) 52%, var(--bg)) 22%, color-mix(in srgb, var(--sky-sun) 26%, var(--bg)) 52%, color-mix(in srgb, var(--sky-sun) 8%, var(--bg)) 78%, var(--bg));
+  background: linear-gradient(var(--sky-top), color-mix(in srgb, var(--sky-top) 58%, var(--bg)) 30%, color-mix(in srgb, var(--sky-top) 18%, var(--bg)) 68%, var(--bg));
   pointer-events: none;
 }
-/* The lights fade out before the top edge, so the edge stays one colour. */
+/* The lights fade out at both ends, so the top edge matches the status bar and the bottom melts into the canvas. */
 .sky-lights {
   position: absolute;
   inset: 0;
-  opacity: var(--sky-strength);
-  -webkit-mask-image: linear-gradient(transparent, #000 16%, #000 50%, transparent 98%);
-  mask-image: linear-gradient(transparent, #000 16%, #000 50%, transparent 98%);
+  -webkit-mask-image: linear-gradient(transparent, #000 24%, #000 60%, transparent);
+  mask-image: linear-gradient(transparent, #000 24%, #000 60%, transparent);
 }
-/* Long ovals, so the turning shows. Paths come from SkyGlow.tsx. */
+/* Wide, dim and soft-edged, so the base colour stays in charge. Slightly oval, so the turning shows. */
 .sky-lights i {
   position: absolute;
-  left: -170px;
-  top: -90px;
-  width: 340px;
-  height: 180px;
-  background: radial-gradient(closest-side, var(--c), transparent);
-  transition: opacity 0.6s var(--ease);
+  left: -190px;
+  top: -140px;
+  width: 380px;
+  height: 280px;
+  opacity: var(--sky-strength);
+  background: radial-gradient(closest-side, var(--c), color-mix(in srgb, var(--c) 72%, transparent) 22%, color-mix(in srgb, var(--c) 34%, transparent) 48%, color-mix(in srgb, var(--c) 10%, transparent) 74%, transparent);
   will-change: transform;
 }
-.sky-lights .orange { --c: #ff6a1f; }
-.sky-lights .sun { --c: var(--glow-carbs); }
+.sky-lights .amber { --c: #f59a1b; }
+.sky-lights .blue { --c: #1f7bff; }
 .sky-lights .violet { --c: #8b5cff; }
-.sky-lights .protein { --c: var(--glow-protein); }
-.sky-lights .fat { --c: var(--glow-fat); }
 
 /*
   Home type scale: 40 hero, 34 page, 22 value, 20 section, 18 card title, 15 everything else.
