@@ -2783,34 +2783,9 @@ body:has(.tray) .toast {
   transition: transform 0.38s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-.tab-pane {
-  animation: tab-in 0.32s cubic-bezier(0.32, 0.72, 0, 1) both;
-}
-
-.tab-pane.from-left {
-  --tab-from: -28px;
-}
-
-.tab-pane.from-right {
-  --tab-from: 28px;
-}
-
-@keyframes tab-in {
-  from {
-    opacity: 0;
-    transform: translateX(var(--tab-from, 28px));
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .tab-pill,
-  .tab-pane {
+  .tab-pill {
     transition: none;
-    animation: none;
   }
 }
 

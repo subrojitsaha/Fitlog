@@ -6,6 +6,7 @@ import { SkyGlow } from './components/SkyGlow'
 import { Today } from './components/Today'
 import { AddFood } from './components/AddFood'
 import { Icon, NavContext, Panel, Sheet, ToastHost, useNavStack } from './components/ui'
+import { Swap } from './components/motion'
 import { playIcon } from './components/icons'
 import type { MealSlot } from './lib/db'
 
@@ -47,11 +48,11 @@ function StatusBarTint({ sky, dim }: { sky: boolean; dim: boolean }) {
 
 export default function App() {
   const [tab, setTabRaw] = useState<Tab>('today')
-  const [dir, setDir] = useState<'left' | 'right'>('right')
+  const scrolled = useRef(0)
   const tabIndex = TABS.findIndex((t) => t.key === tab)
   const setTab = (next: Tab) => {
     if (next === tab) return
-    setDir(TABS.findIndex((t) => t.key === next) > tabIndex ? 'right' : 'left')
+    scrolled.current = window.scrollY
     setTabRaw(next)
     window.scrollTo(0, 0)
   }
@@ -112,11 +113,11 @@ export default function App() {
       <div className={`app${stack[0] && !stack[0].sheet && !stack[0].closing ? ' under' : ''}`} aria-hidden={stack.length > 0 && !stack[stack.length - 1].closing}>
         <SkyGlow level={tab === 'today' ? 'full' : 'soft'} />
         <main className="tab-content">
-          <div key={tab} className={`tab-pane from-${dir}`}>
+          <Swap id={tab} order={tabIndex} scrolled={scrolled}>
             {tab === 'today' && <Today date={date} setDate={setDate} />}
             {tab === 'library' && <Library />}
             {tab === 'settings' && <Settings />}
-          </div>
+          </Swap>
         </main>
         <div className="dock">
           <nav

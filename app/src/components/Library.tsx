@@ -5,6 +5,7 @@ import { scale, type Nutrients } from '../lib/nutrients'
 import { FoodEditor } from './FoodEditor'
 import { FoodFacts } from './FoodFacts'
 import { RecipeEditor } from './RecipeEditor'
+import { Swap } from './motion'
 import { Empty, Icon, Segmented, useNav } from './ui'
 
 export function Library() {
@@ -21,7 +22,7 @@ export function Library() {
           className="pill-btn"
           onClick={() => nav.push(tab === 'foods' ? <FoodEditor /> : <RecipeEditor recipe={{ id: uid(), name: '', items: [], servings: 1, updatedAt: 0 }} isNew />)}
         >
-          <Icon name="plus" size={16} /> New {tab === 'foods' ? 'food' : 'meal'}
+          <Icon name="plus" size={16} /> New <span key={tab} className="fade">{tab === 'foods' ? 'food' : 'meal'}</span>
         </button>
       </div>
       <Segmented
@@ -32,44 +33,46 @@ export function Library() {
         value={tab}
         onChange={setTab}
       />
-      {tab === 'foods' &&
-        (foods.length ? (
-          <SavedList key="foods">
-            {foods.map((f) => {
-              // One pack, bowl or slice pair, as you'd eat it. Only a food without a serving falls back to 100g, and says so.
-              const serving = f.servings[0]
-              const n = serving ? scale(f.n, serving.grams / 100) : f.n
-              const sub = [f.brand, !serving && '100g'].filter(Boolean).join(', ')
-              return <SavedRow key={f.id} name={f.name} sub={sub} n={n} onOpen={() => nav.push(<FoodEditor food={f} />)} />
-            })}
-          </SavedList>
-        ) : (
-          <Empty icon="leaf" title="Nothing saved yet" body="Create a food by hand, or scan a label while logging. It lands here for next time." />
-        ))}
-      {tab === 'meals' &&
-        (recipes.length ? (
-          <SavedList key="meals">
-            {recipes.map((r) => {
-              return (
-                <SavedRow
-                  key={r.id}
-                  name={r.name}
-                  sub={`${r.items.length} food${r.items.length === 1 ? '' : 's'}`}
-                  n={recipeTotal(r)}
-                  onOpen={() => nav.push(<RecipeEditor recipe={r} />)}
-                />
-              )
-            })}
-          </SavedList>
-        ) : (
-          <Empty icon="bowl" title="No meals yet" body="Put the foods you eat together into one meal, then log them all at once." />
-        ))}
+      <Swap id={tab} order={tab === 'foods' ? 0 : 1} className="wide">
+        {tab === 'foods' &&
+          (foods.length ? (
+            <SavedList>
+              {foods.map((f) => {
+                // One pack, bowl or slice pair, as you'd eat it. Only a food without a serving falls back to 100g, and says so.
+                const serving = f.servings[0]
+                const n = serving ? scale(f.n, serving.grams / 100) : f.n
+                const sub = [f.brand, !serving && '100g'].filter(Boolean).join(', ')
+                return <SavedRow key={f.id} name={f.name} sub={sub} n={n} onOpen={() => nav.push(<FoodEditor food={f} />)} />
+              })}
+            </SavedList>
+          ) : (
+            <Empty icon="leaf" title="Nothing saved yet" body="Create a food by hand, or scan a label while logging. It lands here for next time." />
+          ))}
+        {tab === 'meals' &&
+          (recipes.length ? (
+            <SavedList>
+              {recipes.map((r) => {
+                return (
+                  <SavedRow
+                    key={r.id}
+                    name={r.name}
+                    sub={`${r.items.length} food${r.items.length === 1 ? '' : 's'}`}
+                    n={recipeTotal(r)}
+                    onOpen={() => nav.push(<RecipeEditor recipe={r} />)}
+                  />
+                )
+              })}
+            </SavedList>
+          ) : (
+            <Empty icon="bowl" title="No meals yet" body="Put the foods you eat together into one meal, then log them all at once." />
+          ))}
+      </Swap>
     </div>
   )
 }
 
 function SavedList({ children }: { children: ReactNode }) {
-  return <div className="card list sv-group">{children}</div>
+  return <div className="card list">{children}</div>
 }
 
 function SavedRow({ onOpen, ...facts }: { name: string; sub?: string; n: Nutrients; onOpen: () => void }) {

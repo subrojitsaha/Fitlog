@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { friendlyDate, shiftDate } from '../lib/dates'
 import { Icon } from './icons'
+import { closeRow, useRowGrow } from './motion'
 import { useSwipeBack } from './useSwipeBack'
 
 export { Icon }
@@ -138,11 +139,10 @@ export function PanelHeader({ title, onBack, right, backLabel = 'Back' }: { titl
   )
 }
 
-/** The day a page shows, and which way its content should slide in after a change. */
+/** The day a page shows. */
 export function useDay(start: string) {
-  const [day, setDay] = useState({ date: start, slide: '' })
-  const setDate = (date: string) => setDay((d) => ({ date, slide: date > d.date ? ' day-next' : ' day-prev' }))
-  return { ...day, setDate }
+  const [date, setDate] = useState(start)
+  return { date, setDate }
 }
 
 /** Header for pages that show one day: the date is centred on the same line as every other title, with an arrow on each side. */
@@ -157,7 +157,11 @@ export function DayHeader({ date, setDate }: { date: string; setDate: (d: string
         <button aria-label="Previous day" onClick={() => setDate(shiftDate(date, -1))}>
           <Icon name="chevron-left" size={20} />
         </button>
-        <h1>{friendlyDate(date)}</h1>
+        <h1>
+          <span key={date} className="fade">
+            {friendlyDate(date)}
+          </span>
+        </h1>
         <button aria-label="Next day" onClick={() => setDate(shiftDate(date, 1))}>
           <Icon name="chevron-right" size={20} />
         </button>
@@ -289,9 +293,11 @@ export function SwipeAction({ children, label, onAction }: { children: ReactNode
 /** Row that reveals a delete action when swiped left. */
 export function SwipeRow({ children, onDelete, onClick }: { children: ReactNode; onDelete: () => void; onClick: () => void }) {
   const { open, settle, face } = useSwipe(-1)
+  const box = useRef<HTMLDivElement>(null)
+  useRowGrow(box)
   return (
-    <div className="swipe">
-      <button className="swipe-del" onClick={onDelete} tabIndex={open ? 0 : -1}>
+    <div className="swipe" ref={box}>
+      <button className="swipe-del" onClick={() => closeRow(box.current, onDelete)} tabIndex={open ? 0 : -1}>
         <Icon name="trash" size={18} /> Delete
       </button>
       <div {...face}>
@@ -356,8 +362,10 @@ function round(v: number) {
 }
 
 export function Segmented<T extends string>({ options, value, onChange }: { options: { key: T; label: string }[]; value: T; onChange: (v: T) => void }) {
+  const at = options.findIndex((o) => o.key === value)
   return (
     <div className="segmented" role="tablist">
+      {at >= 0 && <span className="seg-pill" aria-hidden="true" style={{ width: `calc((100% - 8px) / ${options.length})`, transform: `translateX(${at * 100}%)` }} />}
       {options.map((o) => (
         <button key={o.key} role="tab" aria-selected={o.key === value} className={o.key === value ? 'on' : ''} onClick={() => onChange(o.key)}>
           {o.label}
@@ -388,13 +396,19 @@ export function toast(text: string, action?: ToastMsg['action']) {
   toastFn?.({ text, action })
 }
 export function ToastHost() {
-  const [msg, setMsg] = useState<ToastMsg | null>(null)
+  const [msg, setMsg] = useState<(ToastMsg & { key: number; leaving?: boolean }) | null>(null)
   const t = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const leave = () => {
+    clearTimeout(t.current)
+    setMsg((m) => m && { ...m, leaving: true })
+    t.current = setTimeout(() => setMsg(null), 240)
+  }
   useEffect(() => {
+    let key = 0
     toastFn = (m) => {
-      setMsg(m)
+      setMsg({ ...m, key: ++key })
       clearTimeout(t.current)
-      t.current = setTimeout(() => setMsg(null), m.action ? 4000 : 2200)
+      t.current = setTimeout(leave, m.action ? 4000 : 2200)
     }
     return () => {
       toastFn = null
@@ -402,13 +416,13 @@ export function ToastHost() {
   }, [])
   if (!msg) return null
   return (
-    <div className="toast" role="status">
+    <div key={msg.key} className={`toast${msg.leaving ? ' leaving' : ''}`} role="status" inert={msg.leaving}>
       <span>{msg.text}</span>
       {msg.action && (
         <button
           onClick={() => {
             msg.action!.run()
-            setMsg(null)
+            leave()
           }}
         >
           {msg.action.label}

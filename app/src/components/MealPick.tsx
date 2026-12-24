@@ -1,6 +1,7 @@
 import { MEAL_SLOTS, type MealSlot } from '../lib/db'
 import type { Nutrients } from '../lib/nutrients'
 import { MealMacros } from './MealMacros'
+import { Num } from './motion'
 import { Icon } from './ui'
 
 export const mealName = (m: MealSlot) => MEAL_SLOTS.find((x) => x.key === m)!.label
@@ -16,7 +17,9 @@ export function MealPick({ meal, setMeal, iconSize = 16 }: { meal: MealSlot; set
           </option>
         ))}
       </select>
-      <span>{mealName(meal)}</span>
+      <span key={meal} className="fade">
+        {mealName(meal)}
+      </span>
       <Icon name="chevron-down" size={iconSize} />
     </label>
   )
@@ -28,7 +31,7 @@ export function AmountRows({ total, meal, setMeal }: { total?: Nutrients; meal?:
     <div className="es-rows">
       {total && (
         <div className="es-row">
-          <b>{Math.round(total.kcal ?? 0)} cal</b>
+          <b><Num value={total.kcal ?? 0} /> cal</b>
           <MealMacros t={total} />
         </div>
       )}

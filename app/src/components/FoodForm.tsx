@@ -4,6 +4,7 @@ import { NUTRIENT_GROUPS, scale, withKcal, type NutrientKey, type Nutrients } fr
 import type { LabelFood } from '../lib/ocr/label'
 import { AmountField } from './AmountField'
 import { MAIN, MoreGroup, NutrientLine } from './FoodEditor'
+import { Fold } from './motion'
 import { choice, GRAMS, isFine, servingStep, tidy, type Unit } from './units'
 import { NumberInput, PanelHeader, Segmented, useNav } from './ui'
 
@@ -116,19 +117,20 @@ export function FoodForm({ to, name: typed = '', scan, top, onAdd }: { to: strin
               setValue(v)
               setError('')
             }}
+            unit={idx}
             step={isFine(unit) ? 10 : servingStep}
             least={isFine(unit) ? 1 : 0.5}
             label={`Amount, ${choices[idx].name}`}
             note={isG ? 'grams' : serving.grams > 0 ? `${tidy(grams(0, value ?? 0))}g in total` : choices[idx].name.toLowerCase()}
           />
-          {!isG && (keep || serving.grams > 0) && (
+          <Fold open={!isG && (keep || serving.grams > 0)}>
             <div className="fe-weight">
               <input value={serving.label} onChange={(e) => setServing({ ...serving, label: e.target.value })} aria-label="Serving name" placeholder="1 serving" />
               <span>weighs</span>
               <NumberInput value={serving.grams || undefined} onChange={(v) => setServing({ ...serving, grams: v ?? 0 })} label="Serving weight in grams" placeholder="0" />
               <em>g</em>
             </div>
-          )}
+          </Fold>
         </section>
 
         <div className="card st-lines fe-values">
@@ -151,11 +153,11 @@ export function FoodForm({ to, name: typed = '', scan, top, onAdd }: { to: strin
           <input type="checkbox" role="switch" checked={keep} onChange={(e) => setKeep(e.target.checked)} />
           <i aria-hidden />
         </label>
-        {error && (
+        <Fold open={!!error} gap={20}>
           <p className="st-note bad" role="alert">
             {error}
           </p>
-        )}
+        </Fold>
         <div className="fe-end">
           <button className="primary-btn" onClick={add}>
             Add to {to}

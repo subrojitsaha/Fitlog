@@ -4,6 +4,7 @@ import { eaten, labelFood } from '../lib/ocr/label'
 import type { TextLine } from '../lib/ocr/engine'
 import { closeReader, openReader, readPhoto } from '../lib/ocr/reader'
 import { FoodForm, type AddNewFood, type Scanned } from './FoodForm'
+import { Swap } from './motion'
 import { Icon, PanelHeader } from './ui'
 
 const MOST = 3
@@ -62,30 +63,27 @@ export function ScanFood({ files, to, name, onAdd }: { files: File[]; to: string
     }
   }
 
-  if (food)
-    return (
-      <FoodForm
-        to={to}
-        scan={food}
-        onAdd={onAdd}
-        top={
-          <div className="card sc-read">
-            <span className="sc-pics">
-              {photos.map((p) => (
-                <img key={p.url} src={p.url} alt="" />
-              ))}
-            </span>
-            <p>
-              {food.doubt && <b>{food.doubt} </b>}
-              Check it against the pack.
-            </p>
-            <button onClick={() => setFood(null)}>Change</button>
-          </div>
-        }
-      />
-    )
-
-  return (
+  const page = food ? (
+    <FoodForm
+      to={to}
+      scan={food}
+      onAdd={onAdd}
+      top={
+        <div className="card sc-read">
+          <span className="sc-pics">
+            {photos.map((p) => (
+              <img key={p.url} src={p.url} alt="" />
+            ))}
+          </span>
+          <p>
+            {food.doubt && <b>{food.doubt} </b>}
+            Check it against the pack.
+          </p>
+          <button onClick={() => setFood(null)}>Change</button>
+        </div>
+      }
+    />
+  ) : (
     <>
       <PanelHeader title="Scan" />
       <div className="panel-body st-page scan">
@@ -124,12 +122,20 @@ export function ScanFood({ files, to, name, onAdd }: { files: File[]; to: string
           <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} placeholder="How much? 40g, half a pack" aria-label="How much did you have" disabled={!!busy} />
         </div>
         <p className="st-note" role="status">
-          {busy || error || 'One photo of the nutrition table, one of the front for the name.'}
+          <span key={busy || error} className="fade">
+            {busy || error || 'One photo of the nutrition table, one of the front for the name.'}
+          </span>
         </p>
         <button className="primary-btn" onClick={read} disabled={!!busy || !photos.length} aria-busy={!!busy}>
           {busy ? 'Reading' : 'Fill in the details'}
         </button>
       </div>
     </>
+  )
+
+  return (
+    <Swap id={food ? 'form' : 'photos'} order={food ? 1 : 0} className="days">
+      {page}
+    </Swap>
   )
 }

@@ -4,6 +4,7 @@ import { renameInSheet, sheetFoodId } from '../lib/sheet'
 import { NUTRIENT_GROUPS, NUTRIENTS, scale, withKcal, type NutrientKey, type Nutrients } from '../lib/nutrients'
 import { AmountField } from './AmountField'
 import { choice, GRAMS, isFine, many, servingStep, tidy } from './units'
+import { Fold } from './motion'
 import { Icon, NumberInput, PanelHeader, Segmented, toast, useNav } from './ui'
 
 export const MAIN: NutrientKey[] = ['kcal', 'protein', 'carbs', 'fat']
@@ -158,19 +159,20 @@ export function FoodEditor({ food, onSaved, inMeal }: { food?: Food; onSaved?: (
           <AmountField
             value={value}
             onChange={setValue}
+            unit={idx}
             step={isFine(unit) ? 10 : servingStep}
             least={isFine(unit) ? 1 : 0.5}
             label={`Amount, ${choices[idx].name}`}
             note={isG ? 'grams' : basis > 0 ? `${Math.round(basis)}g in total` : choices[idx].name.toLowerCase()}
           />
-          {!isG && (
+          <Fold open={!isG}>
             <div className="fe-weight">
               <input value={unit.label} onChange={(e) => patchServing({ label: e.target.value })} aria-label="Serving name" placeholder="1 pack" />
               <span>weighs</span>
               <NumberInput value={unit.grams || undefined} onChange={(v) => patchServing({ grams: v ?? 0 })} label="Serving weight in grams" placeholder="0" />
               <em>g</em>
             </div>
-          )}
+          </Fold>
         </section>
 
         {food && !(basis > 0) ? (
@@ -189,11 +191,11 @@ export function FoodEditor({ food, onSaved, inMeal }: { food?: Food; onSaved?: (
             </div>
           </>
         )}
-        {error && (
+        <Fold open={!!error} gap={20}>
           <p className="st-note bad" role="alert">
             {error}
           </p>
-        )}
+        </Fold>
         <div className="fe-end">
           {inMeal && <p className="st-note">Changes here stay in this meal.</p>}
           <button className="primary-btn" onClick={submit} disabled={saving} aria-busy={saving}>
@@ -220,7 +222,9 @@ export function MoreGroup({ title, filled, of, children }: { title: string; fill
         <span>{filled ? `${filled} of ${of}` : 'Empty'}</span>
         <Icon name="chevron-down" size={18} />
       </button>
-      {open && <div className="fe-more">{children}</div>}
+      <Fold open={open}>
+        <div className="fe-more">{children}</div>
+      </Fold>
     </section>
   )
 }

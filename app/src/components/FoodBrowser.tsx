@@ -7,6 +7,7 @@ import { onePortion, usualPortion } from './FoodDetail'
 import { FoodFacts } from './FoodFacts'
 import { FoodForm, type AddNewFood } from './FoodForm'
 import { ScanFood } from './ScanFood'
+import { Num, Swap } from './motion'
 import { choice, many, tidy, type Unit } from './units'
 import { Icon, Segmented, useNav } from './ui'
 
@@ -95,7 +96,9 @@ export function FoodBrowser({ onAdd, onOpen, onNew, to, meals }: { onAdd: (f: Fo
           added(id)
         }}
       >
-        <Icon name={flash === id ? 'check' : 'plus'} size={20} />
+        <span key={flash === id ? 'done' : 'add'} className="turn">
+          <Icon name={flash === id ? 'check' : 'plus'} size={20} />
+        </span>
       </button>
     </div>
   )
@@ -154,10 +157,12 @@ export function FoodBrowser({ onAdd, onOpen, onNew, to, meals }: { onAdd: (f: Fo
           value={tab}
           onChange={setPicked}
         />
-        <div key={tab} className="card fl sv-group">
-          {rows}
-          {!rows.length && <p className="fl-empty">{empty}</p>}
-        </div>
+        <Swap id={tab} order={['recent', 'foods', 'meals'].indexOf(tab)} className="wide">
+          <div className="card fl">
+            {rows}
+            {!rows.length && <p className="fl-empty">{empty}</p>}
+          </div>
+        </Swap>
       </>
     )
   }
@@ -204,12 +209,14 @@ export function FoodBrowser({ onAdd, onOpen, onNew, to, meals }: { onAdd: (f: Fo
 }
 
 /** What has been added so far, with the way out. */
-export function Tray({ title, names, onDone }: { title: string; names: string[]; onDone: () => void }) {
+export function Tray({ kcal, names, onDone }: { kcal?: number; names: string[]; onDone: () => void }) {
   if (!names.length) return null
   return (
     <div className="tray">
       <div className="tray-info">
-        <b>{title}</b>
+        <b>
+          {names.length} added{kcal != null && <>, <Num value={kcal} /> cal</>}
+        </b>
         <span>{names.join(', ')}</span>
       </div>
       <button className="tray-done" onClick={onDone}>

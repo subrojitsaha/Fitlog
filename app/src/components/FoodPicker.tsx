@@ -26,7 +26,7 @@ export function FoodPicker({ onAdd }: { onAdd: (it: RecipeItem) => void }) {
           onNew={({ food: f, amount, unit }) => put({ foodId: f.mine ? f.id : undefined, name: f.name, brand: f.brand, n: f.n, grams: Math.round(amount * unit.grams * 100) / 100, unit: unit.label, servings: f.servings, own: !f.mine || undefined })}
         />
       </div>
-      <Tray title={`${names.length} added`} names={names} onDone={nav.pop} />
+      <Tray names={names} onDone={nav.pop} />
     </>
   )
 }

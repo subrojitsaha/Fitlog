@@ -1,4 +1,5 @@
 import type { Nutrients } from '../lib/nutrients'
+import { Num } from './motion'
 
 const MACROS = [
   ['protein', 'P', 'Protein'],
@@ -13,7 +14,7 @@ export function MealMacros({ t }: { t: Nutrients }) {
       {MACROS.map(([key, short, name]) => (
         <span key={key} className={key}>
           <b aria-hidden="true">{short}</b>
-          <span className="sr-only">{name}</span> {Math.round(t[key] ?? 0)}g
+          <span className="sr-only">{name}</span> <Num value={t[key] ?? 0} />g
         </span>
       ))}
     </p>

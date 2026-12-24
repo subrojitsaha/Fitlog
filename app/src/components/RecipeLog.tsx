@@ -38,6 +38,7 @@ export function RecipeLog({ recipe, date, meal }: { recipe: Recipe; date: string
       <AmountField
         value={value}
         onChange={setValue}
+        unit={mode}
         step={grams ? 10 : servingStep}
         least={grams ? 1 : 0.5}
         label={grams ? 'Amount, Grams' : 'Amount, Serving'}

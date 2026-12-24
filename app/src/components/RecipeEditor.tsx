@@ -1,11 +1,23 @@
 import { useState } from 'react'
-import { db, recipeTotal, save, type Recipe, type RecipeItem } from '../lib/db'
+import { db, recipeTotal, save, uid, type Recipe, type RecipeItem } from '../lib/db'
 import { scale } from '../lib/nutrients'
 import { FoodEditor } from './FoodEditor'
 import { FoodFacts } from './FoodFacts'
 import { FoodPicker } from './FoodPicker'
+import { Fold, watchList } from './motion'
 import { DaySum } from './Today'
 import { Icon, PanelHeader, SwipeRow, toast, useNav } from './ui'
+
+/** Each row keeps its own key, also when its food is edited, so only a row that really comes or goes moves. */
+const keys = new WeakMap<RecipeItem, string>()
+function rowKey(it: RecipeItem) {
+  if (!keys.has(it)) keys.set(it, uid())
+  return keys.get(it)!
+}
+function sameRow(was: RecipeItem, now: RecipeItem) {
+  keys.set(now, rowKey(was))
+  return now
+}
 
 /** A meal is a name and the foods in one serving of it. Its foods are copies: changing one here leaves My foods alone. */
 export function RecipeEditor({ recipe, isNew }: { recipe: Recipe; isNew?: boolean }) {
@@ -38,7 +50,7 @@ export function RecipeEditor({ recipe, isNew }: { recipe: Recipe; isNew?: boolea
     nav.push(
       <FoodEditor
         food={{ id: it.foodId ?? '', name: it.name, brand: it.brand, source: 'custom', n: it.n, servings: it.servings ?? [], mine: false, updatedAt: 0 }}
-        inMeal={{ item: it, onDone: (next) => setItems((s) => s.map((x) => (x === it ? next : x))) }}
+        inMeal={{ item: it, onDone: (next) => setItems((s) => s.map((x) => (x === it ? sameRow(it, next) : x))) }}
       />,
     )
 
@@ -66,9 +78,9 @@ export function RecipeEditor({ recipe, isNew }: { recipe: Recipe; isNew?: boolea
         </section>
         <section className="fl-group">
           <h2 className="label">Food</h2>
-          <div className="card fl">
+          <div className="card fl" ref={watchList}>
             {items.map((it, i) => (
-              <SwipeRow key={`${i}${it.foodId ?? it.name}`} onClick={() => edit(it)} onDelete={() => removeItem(i)}>
+              <SwipeRow key={rowKey(it)} onClick={() => edit(it)} onDelete={() => removeItem(i)}>
                 <FoodFacts name={it.name} sub={it.brand} n={scale(it.n, it.grams / 100)} />
               </SwipeRow>
             ))}
@@ -83,11 +95,11 @@ export function RecipeEditor({ recipe, isNew }: { recipe: Recipe; isNew?: boolea
             </button>
           </div>
         </section>
-        {error && (
+        <Fold open={!!error} gap={28}>
           <p className="st-note bad" role="alert">
             {error}
           </p>
-        )}
+        </Fold>
         <div className="fe-end">
           <button className="primary-btn" onClick={submit}>
             Save

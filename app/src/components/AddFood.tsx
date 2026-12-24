@@ -62,7 +62,7 @@ export function AddFood({ date, meal: initialMeal }: { date: string; meal: MealS
           }}
         />
       </div>
-      <Tray title={`${added.length} added, ${Math.round(addedKcal)} cal`} names={added.map((e) => e.name)} onDone={nav.pop} />
+      <Tray kcal={addedKcal} names={added.map((e) => e.name)} onDone={nav.pop} />
     </>
   )
 }

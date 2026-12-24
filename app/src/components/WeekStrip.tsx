@@ -73,6 +73,7 @@ export function WeekStrip({ date, setDate, logged }: { date: string; setDate: (d
         <div className={`week-track${anim ? ' anim' : ''}`} style={{ transform: `translateX(calc(-100% - ${WEEK_GAP}px + ${dx}px))` }}>
           {weeks.map(({ offset, start, picked }) => (
             <div key={start} className="week-page" inert={offset !== 0}>
+              <span className="week-pill" aria-hidden="true" style={{ transform: `translateX(calc(${parseISODate(picked).getDay()} * (100% + ${WEEK_GAP}px)))` }} />
               {Array.from({ length: 7 }, (_, i) => shiftDate(start, i)).map((day) => {
                 const dd = parseISODate(day)
                 const cls = ['week-day', day === picked ? 'sel' : '', day === t ? 'today' : '', day > t ? 'future' : ''].join(' ')

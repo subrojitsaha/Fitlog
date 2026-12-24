@@ -62,7 +62,11 @@
 }
 
 /* Week: the chosen day is outlined in light. */
-.home .week-day.sel { background: color-mix(in srgb, var(--primary) 20%, transparent); box-shadow: inset 0 0 0 1.5px var(--primary); }
+.home .week-day { position: relative; transition: none; }
+.home .week-day.sel { background: none; box-shadow: none; }
+.home .week-day :is(.wd, .tick-empty) { transition: color 0.3s, border-color 0.3s; }
+.week-page { position: relative; }
+.week-pill { position: absolute; top: 0; left: 0; width: calc((100% - 12px) / 7); height: 100%; border-radius: 20px; background: color-mix(in srgb, var(--primary) 20%, transparent); box-shadow: inset 0 0 0 1.5px var(--primary); transition: transform 0.4s var(--glide); }
 .home .week-day.sel .wd { color: var(--ink); }
 .home .week-day.sel .tick-empty { border-color: var(--primary); }
 
@@ -257,7 +261,6 @@
 
 @media (prefers-color-scheme: dark) {
   .segmented { background: var(--surface); }
-  .segmented button.on { background: #352d4d; }
   .sw-sync { background: rgba(43, 164, 217, 0.18); color: #74ccf2; }
 }
 
@@ -335,7 +338,7 @@
 .nu-toggle h3 { flex: 1; }
 .nu-toggle span { font-size: 14px; font-weight: 500; color: var(--muted); }
 .nu-toggle span.over { font-weight: 600; color: var(--over-text); }
-.nu-toggle svg { flex: none; color: var(--muted); transition: transform 0.2s var(--ease); }
+.nu-toggle svg { flex: none; color: var(--muted); transition: transform 0.36s var(--glide); }
 .nu-toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
 
 .nu-table { width: 100%; margin-bottom: 14px; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
@@ -358,7 +361,7 @@
 .saved .pill-btn { height: 44px; padding: 0 18px; border-radius: 22px; font-size: 15px; font-weight: 600; color: var(--on-tint); background: color-mix(in srgb, var(--primary) 14%, transparent); box-shadow: none; }
 .saved .segmented { padding: 4px; border-radius: 26px; background: var(--glass); box-shadow: inset 0 0 0 1px var(--glass-edge); }
 .saved .segmented button { height: 44px; border-radius: 22px; font-size: 15px; }
-.saved .segmented button.on { color: var(--ink); background: color-mix(in srgb, var(--primary) 24%, transparent); box-shadow: none; }
+.saved .segmented button.on { color: var(--ink); }
 .saved .list { padding: 4px 20px; border-radius: 30px; background: var(--glass); box-shadow: inset 0 0 0 1px var(--glass-edge); }
 .saved .list .row { gap: 20px; padding: 22px 0; border-radius: 0; background: none; box-shadow: none; }
 .saved .list .row + .row { border-top: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); }
@@ -403,7 +406,8 @@
 .diary-meals .meal-head small { margin-left: 2px; font-family: var(--text); font-size: 15px; font-weight: 500; letter-spacing: normal; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 /* Only the letter carries the macro's colour, softened so it sits quietly on the purple band. */
 .diary-meals .mh-text { min-width: 0; }
-.diary-meals .mh-text:has(.mh-pcf) h2 { line-height: 24px; }
+.diary-meals .mh-text h2 { transition: line-height 0.36s var(--glide); }
+.diary-meals .mh-text:has(.fold.open) h2 { line-height: 24px; }
 .mh-pcf { display: flex; gap: 14px; margin: 4px 0 0; font-size: 14px; font-weight: 500; line-height: 20px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .mh-pcf b { margin-right: 1px; font-weight: 600; }
 .mh-pcf .protein b { color: color-mix(in srgb, var(--protein-text) 75%, var(--ink-2)); }
@@ -447,7 +451,7 @@
 .entry-sheet .sheet-title p { margin: 2px 0 0; font-size: 15px; color: var(--ink-2); }
 :is(.entry-sheet, .fe-amount, .browse) .segmented { margin-top: 24px; border-radius: 26px; background: color-mix(in srgb, var(--primary) 9%, transparent); }
 :is(.entry-sheet, .fe-amount, .browse) .segmented button { min-width: 0; height: 44px; padding: 0 8px; border-radius: 22px; font-size: 15px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; }
-:is(.entry-sheet, .fe-amount, .browse) .segmented button.on { color: var(--ink); background: color-mix(in srgb, var(--primary) 28%, transparent); box-shadow: none; }
+:is(.entry-sheet, .fe-amount, .browse) .segmented button.on { color: var(--ink); }
 :is(.entry-sheet, .fe-amount) .segmented + .es-amount { margin-top: 24px; }
 .es-amount { display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; gap: 12px; margin: 32px 0; }
 .es-step { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 28px; color: var(--on-tint); background: var(--plus); transition: opacity 0.15s; }
@@ -493,9 +497,8 @@ h2.label { margin: 0 20px 12px; font-family: var(--text); font-size: 14px; font-
 .st-note.bad { color: var(--over-text); }
 .st-quiet { display: grid; place-items: center; min-height: 44px; font-size: 15px; font-weight: 600; color: var(--on-tint); cursor: pointer; }
 .st-steps { padding: 8px 20px; border-radius: 30px; background: var(--solid-card); box-shadow: none; }
-.st-steps details.raw + details.raw { border-top: 1px solid var(--hair); }
-.st-steps details.raw summary { padding: 16px 0; font-size: 16px; color: var(--ink); }
-.st-steps details.raw p { margin: 0 0 16px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+.st-steps section + section { border-top: 1px solid var(--hair); }
+.st-steps section p { margin: 0 0 16px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
 .st-steps .ghost-btn { width: 100%; margin-bottom: 16px; }
 .st-sheet { gap: 12px; padding-bottom: 8px; }
 .st-sheet h2 { font-size: 22px; line-height: 28px; }
@@ -546,11 +549,38 @@ h2.label { margin: 0 20px 12px; font-family: var(--text); font-size: 14px; font-
 .sheet-wrap.closing .sheet { animation: sheet-out var(--leave) var(--glide) forwards; }
 .sheet-wrap.closing .sheet-scrim { animation: fade-out var(--leave) ease forwards; }
 
-/* Another day: the content follows the direction you went. */
-.day-next { --tab-from: 36px; animation: tab-in 0.34s var(--glide); }
-.day-prev { --tab-from: -36px; animation: tab-in 0.34s var(--glide); }
-.tab-pane { animation-duration: 0.36s; }
-.sv-group { animation: fade-in 0.28s ease; }
+/* Swap in motion.tsx: the content picked pushes the old one out. `wide` runs to the screen's edge from inside its padding. */
+.swap { position: relative; }
+.swap:is(.wide, .days) { overflow-x: clip; }
+.swap.wide { margin-inline: -16px; padding-inline: 16px; }
+.swap-pane.gone { position: absolute; top: 0; left: 0; right: 0; pointer-events: none; }
+.swap.wide > .swap-pane.gone { left: 16px; right: 16px; }
+
+/* Fold in motion.tsx: opens and closes by height. */
+.fold { display: grid; grid-template-rows: 0fr; visibility: hidden; opacity: 0; transition: grid-template-rows 0.36s var(--glide), margin-top 0.36s var(--glide), opacity 0.2s ease, visibility 0s 0.36s; }
+.fold.open { grid-template-rows: 1fr; visibility: visible; opacity: 1; transition-delay: 0s; }
+.fold > div { min-width: 0; min-height: 0; overflow: hidden; }
+
+/* One highlight glides between the options of a tab control. */
+.segmented { position: relative; }
+.segmented button { position: relative; transition: color 0.3s; }
+.segmented button.on { background: none; box-shadow: none; }
+.seg-pill { position: absolute; top: 4px; bottom: 4px; left: 4px; border-radius: 22px; background: color-mix(in srgb, var(--primary) 26%, transparent); transition: transform 0.4s var(--glide), width 0.4s var(--glide); }
+
+/* Words, numbers and icons that change in place. */
+.fade { animation: fade-in 0.3s ease; }
+.turn { display: grid; animation: turn-in 0.3s var(--glide); }
+@keyframes turn-in { from { opacity: 0; transform: scale(0.5) rotate(-45deg); } }
+.browse > :is(section, .search + *), .sc-photo, .search-close { animation: fade-in 0.28s ease; }
+.mini-ring circle { transition: stroke-dasharray 0.6s var(--glide), opacity 0.25s; }
+.toast { animation-duration: 0.36s; animation-timing-function: var(--glide); transition: opacity 0.22s ease, transform 0.22s ease; }
+.toast.leaving { opacity: 0; transform: translate(-50%, 10px); }
+
+/* A press answers at once and lets go softly. */
+:is(.row, .nu-toggle, .home-link, .pill-btn, .st-quiet, .danger-btn, .sc-read > button, .fl-plus, .es-step, .cal-day, .today-title, .streak-pill) { transition: opacity 0.35s ease, background-color 0.35s ease; }
+:is(.nu-toggle, .home-link, .pill-btn, .st-quiet, .danger-btn, .sc-read > button, .fl-plus, .es-step, .cal-day, .today-title, .streak-pill):active { opacity: 0.6; }
+:is(.row, .nu-toggle, .home-link, .pill-btn, .st-quiet, .danger-btn, .sc-read > button, .fl-plus, .es-step, .cal-day, .today-title, .streak-pill):active { transition-duration: 0.05s; }
+.primary-btn { transition: transform 0.3s var(--glide), opacity 0.25s ease; }
 
 /* A list of foods inside a page: Edit meal, Add food. */
 .fl { padding: 4px 20px; border-radius: 30px; background: var(--solid-card); box-shadow: none; }

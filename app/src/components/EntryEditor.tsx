@@ -60,6 +60,7 @@ export function EntryEditor({ entry }: { entry: Entry }) {
       <AmountField
         value={value}
         onChange={setValue}
+        unit={idx}
         step={fine ? 10 : servingStep}
         least={least}
         label={`Amount, ${choices[idx].name}`}

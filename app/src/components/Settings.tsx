@@ -5,6 +5,7 @@ import { useLive, useSetting } from '../lib/live'
 import { useGoals } from '../lib/stats'
 import { syncSheet } from '../lib/sheet'
 import { AmountField } from './AmountField'
+import { Fold } from './motion'
 import { Icon, NumberInput, PanelHeader, toast, useNav } from './ui'
 
 /**
@@ -209,12 +210,12 @@ function SheetPage({ link, checked }: { link: string; checked: number }) {
       <PanelHeader title="Food sheet" />
       <div className="panel-body st-page">
         <p className="st-text">Foods in your Google Sheet show up in My foods, and its Log tab fills your diary. The app checks it by itself while it's open.</p>
-        {form && (
+        <Fold open={form} gap={20}>
           <label className="field">
             <span>Sheet link</span>
             <input className="input" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://docs.google.com/spreadsheets/d/…" inputMode="url" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
           </label>
-        )}
+        </Fold>
         {(msg || (last > 0 && !form)) && (
           <p className="st-note" role="status">
             {msg || `Last checked ${new Date(last).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}`}
@@ -309,19 +310,17 @@ function HealthPage() {
       <div className="panel-body st-page">
         <p className="st-text">An iPhone Shortcut sends your steps to your food sheet, and the app reads them from there. You set it up once, in about 10 minutes.</p>
         <div className="card st-steps">
-          <details className="raw">
-            <summary>1. Add the script to your sheet</summary>
+          <Guide title="1. Add the script to your sheet">
             <p className="muted small">In the sheet on a computer: Extensions, Apps Script. Replace everything with this, save, then Deploy, New deployment, type Web app, Execute as Me, Who has access Anyone. Copy the Web app URL.</p>
             <button className="ghost-btn wide" onClick={() => copy(STEPS_SCRIPT, 'Script')}>
               <Icon name="copy" size={16} /> Copy script
             </button>
-          </details>
-          <details className="raw">
-            <summary>2. Make the Shortcut</summary>
+          </Guide>
+          <Guide title="2. Make the Shortcut">
             <p className="muted small">
               New shortcut named Fitlog steps: Find Health Samples (Type is Steps, Start Date is today), Calculate Statistics (Sum). Then Find Health Samples again (Type is Active Energy, Start Date is today), Calculate Statistics (Sum). Then URL: your Web app URL, then ?steps= and the first Sum, then &active= and the second Sum. Then Get Contents of URL. To also fix yesterday after midnight, add a second block: Date (Current Date), Adjust Date (Get Start of Day) as Today start, Adjust Date (Subtract 1 day from Today start) as Yesterday start, the same two Find Health Samples with Start Date is between Yesterday start and Today start, each with Calculate Statistics (Sum), Format Date (Yesterday start, custom yyyy-MM-dd), then Get Contents of URL with ?steps=, &active=, and &date= the formatted date. Then in Automation, add Time of Day automations (for example 1 PM, 6 PM and 10 PM) with Automation on.
             </p>
-          </details>
+          </Guide>
         </div>
         <label className="field">
           <span>Shortcut name, used by Sync on Home</span>
@@ -344,6 +343,19 @@ function HealthPage() {
         </button>
       </div>
     </>
+  )
+}
+
+function Guide({ title, children }: { title: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <section>
+      <button className="nu-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <h3>{title}</h3>
+        <Icon name="chevron-down" size={18} />
+      </button>
+      <Fold open={open}>{children}</Fold>
+    </section>
   )
 }
 

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { parseISODate, toISODate, today } from '../lib/dates'
 import { DoneTick } from './WeekStrip'
+import { Swap } from './motion'
 import { Icon, useNav } from './ui'
 
 /** Month view opened from the Home title. Tap a date to jump to it. */
@@ -22,7 +23,7 @@ export function MonthCalendar({ date, logged, onPick }: { date: string; logged: 
         <button className="cal-arrow" aria-label="Previous month" onClick={() => shift(-1)}>
           <Icon name="chevron-left" size={20} />
         </button>
-        <h2>{month.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</h2>
+        <h2 key={month.getTime()} className="fade">{month.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</h2>
         <button className="cal-arrow" aria-label="Next month" onClick={() => shift(1)}>
           <Icon name="chevron-right" size={20} />
         </button>
@@ -34,26 +35,30 @@ export function MonthCalendar({ date, logged, onPick }: { date: string; logged: 
         {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((w, i) => (
           <span key={i} className="cal-wd">{w}</span>
         ))}
-        {cells.map((d, i) =>
-          d ? (
-            <button
-              key={d}
-              aria-label={parseISODate(d).toDateString() + (logged.has(d) ? ', logged' : '')}
-              aria-pressed={d === date}
-              className={['cal-day', d === date ? 'sel' : '', d === t ? 'today' : '', d > t ? 'future' : ''].join(' ')}
-              onClick={() => {
-                onPick(d)
-                nav.pop()
-              }}
-            >
-              <span>{parseISODate(d).getDate()}</span>
-              {logged.has(d) ? <DoneTick /> : <i className="tick-empty" />}
-            </button>
-          ) : (
-            <span key={'b' + i} />
-          ),
-        )}
       </div>
+      <Swap id={toISODate(month)} order={month.getTime()} className="wide cal-month" fit>
+        <div className="cal-grid">
+          {cells.map((d, i) =>
+            d ? (
+              <button
+                key={d}
+                aria-label={parseISODate(d).toDateString() + (logged.has(d) ? ', logged' : '')}
+                aria-pressed={d === date}
+                className={['cal-day', d === date ? 'sel' : '', d === t ? 'today' : '', d > t ? 'future' : ''].join(' ')}
+                onClick={() => {
+                  onPick(d)
+                  nav.pop()
+                }}
+              >
+                <span>{parseISODate(d).getDate()}</span>
+                {logged.has(d) ? <DoneTick /> : <i className="tick-empty" />}
+              </button>
+            ) : (
+              <span key={'b' + i} />
+            ),
+          )}
+        </div>
+      </Swap>
     </div>
   )
 }

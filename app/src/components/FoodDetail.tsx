@@ -89,6 +89,7 @@ export function PortionSheet({ food, to, onAdd }: { food: Food; to: string; onAd
       <AmountField
         value={value}
         onChange={setValue}
+        unit={idx}
         step={fine ? 10 : servingStep}
         least={fine ? 1 : 0.5}
         label={`Amount, ${name}`}
