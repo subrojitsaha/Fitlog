@@ -10,7 +10,7 @@ Fitlog is a food, macro and step tracker that runs as a web app on your iPhone H
 | 2. Add it to your iPhone | An app icon on your Home Screen |
 | 3. Scan your first food | Foods without typing out the label |
 | 4. Make your food sheet (optional) | Foods, meals and diary entries you can add from a spreadsheet |
-| 5. Connect your steps (optional) | Steps from Apple Health. Needs the sheet from step 4 |
+| 5. Connect steps and backup (optional) | Steps from Apple Health, and a copy of your data in your Google Drive. Needs the sheet from step 4 |
 
 Fitlog is ready to use after step 3.
 
@@ -29,7 +29,7 @@ Decide on the repo name before step 2. The link comes from that name, and your i
 2. Tap **Share > Add to Home Screen > Add**.
 3. From now on, open Fitlog from that icon. The icon and Safari keep separate data.
 
-What you type into the app is stored on your phone only. Use **Settings > Backup > Save a backup** now and then, and always before you delete the icon or change the link.
+What you type into the app is stored on your phone only, unless you connect the backup in step 5. Use **Settings > Backup > Save a file** now and then, and always before you delete the icon or change the link.
 
 ## 3. Scan your first food
 
@@ -88,9 +88,9 @@ Use "1 pack" as the serving label, the pack weight as Serving g, and Yes for My 
 
 Paste the row into the next empty line of the **Foods** tab and check the numbers against the label. If your AI chat is connected to Google Sheets, it can add the row for you.
 
-## 5. Connect your steps (optional)
+## 5. Connect steps and backup (optional)
 
-A web app can't read Apple Health. A small script in your sheet receives the steps, and an iPhone Shortcut sends them.
+A web app can't read Apple Health. A small script in your sheet receives the steps, and an iPhone Shortcut sends them. The same script saves the app's backup.
 
 **The script, on a computer:**
 
@@ -100,7 +100,18 @@ A web app can't read Apple Health. A small script in your sheet receives the ste
 4. Click **Deploy > New deployment**, then the gear icon, then **Web app**. Set Execute as to **Me** and Who has access to **Anyone**. Deploy, allow access, and copy the Web app URL. It ends in `/exec`.
 5. Open that URL in a browser with `?steps=123` added to the end. It should say "Added". Then delete that row from the Steps tab.
 
-Keep this URL private too. Anyone who has it can write steps to your sheet.
+Keep this URL private too. Anyone who has it can write steps to your sheet and read your backup.
+
+**The backup, in Fitlog:**
+
+1. Open **Settings > Backup**, paste the `/exec` URL and tap **Connect**.
+2. Wait for "Everything is saved". A new sheet called **Fitlog backup** appears in your Google Drive. Only you can open it, and you don't need to edit it.
+
+From then on, changes are sent there a few seconds after you make them. On a new phone or a fresh install, paste the same URL in the same place to bring your data back.
+
+The backup is new, so keep saving a file now and then as well.
+
+If you set up the script before the backup existed, Fitlog shows **Update script** next to Backup. Open it and follow the steps there. Your URL stays the same.
 
 **The Shortcut, in the iPhone Shortcuts app:**
 
@@ -124,7 +135,8 @@ Fitlog estimates burned calories from your steps. To send the real number from A
 | "Got a sign-in page instead of data" | Set the sheet to **Anyone with the link** |
 | A Log row doesn't show up | Check that the food's name and brand match the Foods tab, and that the date is `YYYY-MM-DD` |
 | Steps don't arrive | Open the script URL with `?steps=123`. If it asks you to sign in, set access to **Anyone** and deploy again |
-| The app is empty after a change | You're probably on a new icon or link. Use **Settings > Backup > Restore from a file** |
+| The app is empty after a change | You're probably on a new icon or link. In **Settings > Backup**, paste your `/exec` URL or use **Restore from a file** |
+| Backup says "Not saving" | Check that the URL ends in `/exec` and that access is set to **Anyone** |
 
 ## Food data
 
