@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { registerSW } from 'virtual:pwa-register'
+import { raiseDefaultSteps } from './lib/db'
 import App from './App.tsx'
 import { initSync } from './lib/sync'
 import { maybeSyncSheet } from './lib/sheet'
@@ -28,6 +29,8 @@ document.addEventListener('visibilitychange', () => {
 setInterval(() => {
   if (document.visibilityState === 'visible') void maybeSyncSheet(12 * 1000)
 }, 15 * 1000)
+
+void raiseDefaultSteps()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

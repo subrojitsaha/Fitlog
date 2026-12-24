@@ -111,7 +111,7 @@
 .home .section-head h2 { font-size: 20px; font-weight: 700; }
 .home :is(.dc-label, .mt-label, .mc-head h2, .sw-label) { font-size: 16px; font-weight: 600; line-height: 1.3; color: var(--ink); white-space: nowrap; }
 .home :is(.mt-val, .mc-kcal, .tt-val) { font-size: 22px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.home :is(.dc-foot, .mc-items, .mc-more, .mt-val small, .mc-kcal small, .tt-val small, .tt-sub) { font-size: 15px; font-weight: 500; line-height: 1.3; color: var(--ink-2); }
+.home :is(.dc-foot, .mc-items, .mc-more, .mt-val small, .mc-kcal small, .tt-val small) { font-size: 15px; font-weight: 500; line-height: 1.3; color: var(--ink-2); }
 
 .home .week { margin: -4px -6px; }
 .home .week-day .wd { font-size: 15px; color: var(--ink-2); }
@@ -206,7 +206,6 @@
 .tt-top .aw-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: color-mix(in srgb, var(--tt) 24%, transparent); }
 .tt-top .aw-icon svg { width: 28px; height: 32px; }
 .tt-val { margin-top: 4px; }
-.tt-sub { margin-top: 2px; white-space: nowrap; }
 .home .meal-add { background: var(--surface-2); box-shadow: none; }
 
 @media (prefers-color-scheme: dark) {

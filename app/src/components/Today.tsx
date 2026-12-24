@@ -38,7 +38,7 @@ export function Today({ date, setDate }: { date: string; setDate: (d: string) =>
         </button>
         {streaks && (
           <div className={`streak-pill${streaks.log.alive ? ' alive' : ''}`} aria-label={`${streaks.log.current} day logging streak`}>
-            <StreakFlame />
+            <StreakBolt />
             <b>{streaks.log.current}</b>
           </div>
         )}
@@ -103,20 +103,21 @@ export function Today({ date, setDate }: { date: string; setDate: (d: string) =>
               </button>
             </div>
             <span className="sw-label">Steps</span>
-            <b className="tt-val">{(steps ?? 0).toLocaleString()}</b>
-            <span className="tt-sub">of {goals.steps.toLocaleString()}</span>
+            <b className="tt-val">
+              {(steps ?? 0).toLocaleString()}
+              <small>/{goals.steps.toLocaleString()}</small>
+            </b>
           </div>
           <div className="track-tile burned" aria-label="Burned calories">
             <div className="tt-top">
               <span className="aw-icon" aria-hidden="true">
-                <StreakFlame />
+                <Flame />
               </span>
             </div>
             <span className="sw-label">Burned calories</span>
             <b className="tt-val">
               {Math.round(day.active)} <small>cal</small>
             </b>
-            <span className="tt-sub">{day.added > 0 ? `+${day.added} to target` : 'Nothing yet'}</span>
           </div>
         </div>
       </section>
@@ -351,6 +352,22 @@ async function runStepsShortcut() {
   window.location.href = `shortcuts://run-shortcut?name=${encodeURIComponent(name || 'Fitlog steps')}`
 }
 
+/** Streak icon: a gold bolt, so the flame belongs to burned calories alone. */
+function StreakBolt() {
+  return (
+    <svg className="streak-icon" viewBox="0 0 24 28" width="20" height="24" aria-hidden="true">
+      <defs>
+        <linearGradient id="sb-body" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#FFE98A" />
+          <stop offset="1" stopColor="#FFA412" />
+        </linearGradient>
+      </defs>
+      <path d="M13.8 2.6 4.6 15.2a1.2 1.2 0 0 0 1 1.9h4.9l-1.7 7.7c-.3 1.3 1.3 2.1 2.1 1.1l9.2-12.5a1.2 1.2 0 0 0-1-1.9h-4.8l1.6-7.8c.3-1.3-1.3-2.1-2.1-1.1z" fill="url(#sb-body)" stroke="url(#sb-body)" strokeWidth="1" strokeLinejoin="round" />
+      <path d="M12.2 7.2 7.7 13.5" stroke="#fff" strokeOpacity=".75" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  )
+}
+
 /** Illustrated running shoe for the steps tile. */
 function Shoe() {
   return (
@@ -371,9 +388,9 @@ function Shoe() {
   )
 }
 
-function StreakFlame() {
+function Flame() {
   return (
-    <svg className="streak-flame" viewBox="0 0 24 28" width="20" height="24" aria-hidden="true">
+    <svg viewBox="0 0 24 28" width="20" height="24" aria-hidden="true">
       <defs>
         <linearGradient id="flame-out" x1="0" y1="1" x2="0" y2="0">
           <stop offset="0" stopColor="#F2542D" />

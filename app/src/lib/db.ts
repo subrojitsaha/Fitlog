@@ -111,7 +111,7 @@ export interface Setting {
   value: unknown
 }
 
-export const DEFAULT_GOALS: Goals = { id: 'goals', kcal: 2000, protein: 120, carbs: 220, fat: 65, steps: 8000, updatedAt: 0 }
+export const DEFAULT_GOALS: Goals = { id: 'goals', kcal: 2000, protein: 120, carbs: 220, fat: 65, steps: 10000, updatedAt: 0 }
 
 class FitlogDB extends Dexie {
   foods!: Table<Food, string>
@@ -243,4 +243,12 @@ export async function expandRecipeEntries(): Promise<number> {
     n++
   }
   return n
+}
+
+/** The default step goal went from 8,000 to 10,000. Goals saved with the old default move once; later edits are kept. */
+export async function raiseDefaultSteps() {
+  if (await getSetting('steps10k', false)) return
+  const goals = await db.prefs.get('goals')
+  if (goals?.steps === 8000) await save(db.prefs, { ...goals, steps: 10000 })
+  await setSetting('steps10k', true)
 }

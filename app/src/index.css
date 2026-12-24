@@ -2608,7 +2608,7 @@ body:has(.tray) .toast {
   color: var(--ink);
 }
 
-.streak-pill:not(.alive) .streak-flame {
+.streak-pill:not(.alive) .streak-icon {
   filter: grayscale(1);
   opacity: 0.55;
 }
