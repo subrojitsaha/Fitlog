@@ -46,14 +46,14 @@ export function Today({ date, setDate }: { date: string; setDate: (d: string) =>
 
       <Plate t={t} goal={day.goal} />
 
-      <section className="macro-card">
-        <Macro label="Protein" kind="protein" value={t.protein ?? 0} goal={goals.protein} />
-        <Macro label="Carbs" kind="carbs" value={t.carbs ?? 0} goal={goals.carbs} />
-        <Macro label="Fat" kind="fat" value={t.fat ?? 0} goal={goals.fat} />
-        <button className="glass-btn" onClick={() => nav.push(<NutrientsDay date={date} />)}>
-          More nutrients
-        </button>
+      <section className="macro-tiles" aria-label="Macros">
+        <Macro label="Protein" kind="protein" icon="dumbbell" value={t.protein ?? 0} goal={goals.protein} />
+        <Macro label="Carbs" kind="carbs" icon="wheat" value={t.carbs ?? 0} goal={goals.carbs} />
+        <Macro label="Fat" kind="fat" icon="drop" value={t.fat ?? 0} goal={goals.fat} />
       </section>
+      <button className="more-link" onClick={() => nav.push(<NutrientsDay date={date} />)}>
+        More nutrients <Icon name="chevron-right" size={14} />
+      </button>
 
       <section className="meals-section">
         <div className="section-head">
@@ -108,16 +108,15 @@ export function Today({ date, setDate }: { date: string; setDate: (d: string) =>
   )
 }
 
-function Macro({ label, kind, value, goal }: { label: string; kind: 'protein' | 'carbs' | 'fat'; value: number; goal: number }) {
+function Macro({ label, kind, icon, value, goal }: { label: string; kind: 'protein' | 'carbs' | 'fat'; icon: string; value: number; goal: number }) {
   const left = goal - value
-  const pct = goal > 0 ? Math.min(1, value / goal) * 100 : 0
   return (
-    <div className={`macro-row ${kind}`}>
-      <span className="mr-label">{label}</span>
-      <span className="mr-bar">
-        <i style={{ width: `${pct}%` }} />
-      </span>
-      <span className={`mr-val${left < 0 ? ' over' : ''}`}>
+    <div className={`macro-tile ${kind}`}>
+      <MiniRing value={value} max={goal} color={`var(--${kind})`} label="">
+        <Icon name={icon} size={22} />
+      </MiniRing>
+      <span className="mt-label">{label}</span>
+      <span className={`mt-val${left < 0 ? ' over' : ''}`}>
         {Math.round(Math.abs(left))}g <small>{left >= 0 ? 'left' : 'over'}</small>
       </span>
     </div>

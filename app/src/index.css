@@ -1,7 +1,7 @@
 /*
   Fitlog design tokens
   Porcelain with a jamun purple primary. One deep-violet instrument (the calorie dial),
-  everything else quiet. Macro colours: curry leaf for protein, haldi for carbs, rose for fat.
+  everything else quiet. Macro colours: curry leaf for protein, haldi for carbs, blue for fat.
 */
 :root {
   --bg: #eceeed;
@@ -21,7 +21,7 @@
   --primary-soft: #ebe6fd;
   --protein: #2f9e6a;
   --carbs: #e0a312;
-  --fat: #e0628a;
+  --fat: #2f8fe8;
   --steps: #3a7be0;
   --over: #e2483a;
   --haldi: #c6b8ff;
@@ -53,7 +53,7 @@
     --primary-soft: #2a2248;
     --protein: #45b882;
     --carbs: #f0b42a;
-    --fat: #f07ba0;
+    --fat: #58b0ff;
   }
 }
 

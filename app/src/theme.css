@@ -13,15 +13,12 @@
   --track: #ebe7f4;
   --edge: rgba(60, 40, 120, 0.07);
   --sky: rgba(107, 78, 240, 0.16);
-  --protein-fill: linear-gradient(90deg, #2f9e6a, #63cf98);
-  --carbs-fill: linear-gradient(90deg, #e39a0c, #f7c94b);
-  --fat-fill: linear-gradient(90deg, #d94f7d, #f58fae);
   --glow-protein: #1fd68a;
   --glow-carbs: #ff9f0a;
-  --glow-fat: #ff2f78;
+  --glow-fat: #2f9dff;
   --protein-text: #1f7a50;
   --carbs-text: #8a5f00;
-  --fat-text: #b83a66;
+  --fat-text: #1c6bb8;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -38,7 +35,7 @@
     --sky: rgba(112, 82, 245, 0.34);
     --protein-text: #62d29b;
     --carbs-text: #f7c04a;
-    --fat-text: #ff8fb0;
+    --fat-text: #7cc3ff;
   }
 }
 
@@ -49,7 +46,7 @@
   position: absolute;
   z-index: -1;
   inset: calc(-1 * var(--safe-top) - 24px) -16px auto;
-  height: 640px;
+  height: 540px;
   background: radial-gradient(ellipse 78% 58% at 50% 50%, var(--sky), transparent 100%);
   pointer-events: none;
 }
@@ -57,7 +54,6 @@
 /* Cards */
 .meal-card,
 .steps-widget,
-.macro-card,
 .nut-section,
 .day-mini,
 .card {
@@ -65,15 +61,7 @@
   box-shadow: inset 0 0 0 1px var(--edge);
 }
 
-/* Week: a single capsule, the chosen day outlined in light. */
-.home .week {
-  background: color-mix(in srgb, var(--surface) 72%, transparent);
-  box-shadow: inset 0 0 0 1px var(--edge);
-  border-radius: 26px;
-  padding: 8px 6px;
-  margin-left: 0;
-  margin-right: 0;
-}
+/* Week: the chosen day is outlined in light. */
 .home .week-day.sel { background: color-mix(in srgb, var(--primary) 20%, transparent); box-shadow: inset 0 0 0 1.5px var(--primary); }
 .home .week-day.sel .wd { color: var(--ink); }
 .home .week-day.sel .tick-empty { border-color: var(--primary); }
@@ -81,7 +69,7 @@
 /* Plate */
 .plate {
   position: relative;
-  width: min(272px, 74vw);
+  width: min(212px, 58vw);
   aspect-ratio: 1;
   margin: 4px auto 2px;
   color: #fff;
@@ -116,47 +104,37 @@
 }
 .plate-text b {
   font-family: var(--display);
-  font-size: 58px;
+  font-size: 46px;
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.035em;
   font-variant-numeric: tabular-nums;
 }
-.plate-text span { font-size: 17px; font-weight: 600; margin-top: 4px; }
-.plate-text small { font-size: 13px; margin-top: 10px; color: rgba(255, 255, 255, 0.82); font-variant-numeric: tabular-nums; }
+.plate-text span { font-size: 15px; font-weight: 600; margin-top: 2px; }
+.plate-text small { font-size: 12px; margin-top: 7px; color: rgba(255, 255, 255, 0.82); font-variant-numeric: tabular-nums; }
 
-/* Macros: the name wears the colour, the bar carries the amount. */
-.macro-card {
+/* Macros: three tiles, each a small echo of the plate. */
+.macro-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.macro-tile {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 22px 20px 16px;
-  border-radius: 32px;
+  align-items: center;
+  padding: 16px 6px 15px;
+  border-radius: 26px;
   background: var(--surface);
-}
-.macro-row { display: grid; grid-template-columns: 58px 1fr 76px; align-items: center; gap: 12px; }
-.mr-label { font-size: 15px; font-weight: 600; }
-.mr-bar { height: 16px; border-radius: 8px; background: var(--track); overflow: hidden; }
-.mr-bar i { display: block; height: 100%; border-radius: 8px; transition: width 0.6s var(--ease); }
-.mr-val { text-align: right; font-family: var(--display); font-size: 18px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.mr-val small { font-family: var(--text); font-size: 13px; font-weight: 500; color: var(--muted); }
-.mr-val.over { color: var(--over); }
-.macro-row.protein .mr-label { color: var(--protein-text); }
-.macro-row.carbs .mr-label { color: var(--carbs-text); }
-.macro-row.fat .mr-label { color: var(--fat-text); }
-.macro-row.protein i { background: var(--protein-fill); }
-.macro-row.carbs i { background: var(--carbs-fill); }
-.macro-row.fat i { background: var(--fat-fill); }
-.glass-btn {
-  height: 48px;
-  margin-top: 6px;
-  border-radius: 24px;
-  background: var(--surface-2);
   box-shadow: inset 0 0 0 1px var(--edge);
-  font-size: 15px;
-  font-weight: 600;
 }
-.glass-btn:active { transform: scale(0.98); }
+.macro-tile .mini-ring,
+.macro-tile .mini-ring > svg { width: 56px; height: 56px; }
+.macro-tile .mini-ring em:empty { display: none; }
+.macro-tile .mini-ring-in svg { width: 22px; height: 22px; }
+.mt-label { margin-top: 10px; font-size: 14px; font-weight: 600; }
+.mt-val { margin-top: 2px; font-family: var(--display); font-size: 20px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mt-val small { font-family: var(--text); font-size: 13px; font-weight: 500; color: var(--muted); }
+.mt-val.over { color: var(--over); }
+.macro-tile.protein :is(.mt-label, .mini-ring-in) { color: var(--protein-text); }
+.macro-tile.carbs :is(.mt-label, .mini-ring-in) { color: var(--carbs-text); }
+.macro-tile.fat :is(.mt-label, .mini-ring-in) { color: var(--fat-text); }
 
 /* Meals and tracker */
 .meal-card,
@@ -170,7 +148,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .plate-glow, .plate-arc, .mr-bar i { transition: none; }
+  .plate-glow, .plate-arc { transition: none; }
 }
 
 /* Tabs slide in from the side; without this the page briefly widens and the dock drifts on phones. */
