@@ -22,6 +22,7 @@ export function Today({ date, setDate }: { date: string; setDate: (d: string) =>
   const eaten = t.kcal ?? 0
   const left = day.goal - eaten
   const isToday = date === today()
+  const openCalendar = () => nav.push(<MonthCalendar date={date} logged={streaks?.loggedDays ?? new Set()} onPick={setDate} />, { sheet: true })
 
   return (
     <div className="screen home">
@@ -29,7 +30,7 @@ export function Today({ date, setDate }: { date: string; setDate: (d: string) =>
         <button
           className="today-title"
           aria-label="Open calendar"
-          onClick={() => nav.push(<MonthCalendar date={date} logged={streaks?.loggedDays ?? new Set()} onPick={setDate} />, { sheet: true })}
+          onClick={openCalendar}
         >
           <h1>{friendlyDate(date)}</h1>
           <svg className="title-caret" viewBox="0 0 12 8" width="14" height="10" aria-hidden="true">
@@ -37,10 +38,16 @@ export function Today({ date, setDate }: { date: string; setDate: (d: string) =>
           </svg>
         </button>
         {streaks && (
-          <div className={`streak-pill${streaks.log.alive ? ' alive' : ''}`} aria-label={`${streaks.log.current} day logging streak`}>
+          <button
+            className={`streak-pill${streaks.log.alive ? ' alive' : ''}`}
+            aria-label={`${streaks.log.current}-day logging streak. Open calendar`}
+            onClick={openCalendar}
+          >
             <StreakBolt />
-            <b>{streaks.log.current}</b>
-          </div>
+            <b>
+              {streaks.log.current} {streaks.log.current === 1 ? 'day' : 'days'}
+            </b>
+          </button>
         )}
       </header>
       <WeekStrip date={date} setDate={setDate} logged={streaks?.loggedDays ?? new Set()} />
@@ -60,8 +67,15 @@ export function Today({ date, setDate }: { date: string; setDate: (d: string) =>
           <span>
             <b>{Math.round(eaten)}</b> eaten
           </span>
-          <span>
-            <b>{Math.round(day.goal)}</b> target
+          <span className="dc-target">
+            <span>
+              <b>{Math.round(day.goal)}</b> target
+            </span>
+            {day.added > 0 && (
+              <span>
+                {Math.round(day.base)} + {day.added} burned
+              </span>
+            )}
           </span>
         </div>
       </section>
@@ -271,15 +285,16 @@ function MealCard({ date, meal, label, entries }: { date: string; meal: MealSlot
   const t = totals(entries)
   const open = () => nav.push(<DiaryDay date={date} focus={meal} />)
   return (
-    <section className="meal-card" onClick={open} role="button" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && open()}>
+    <section className="meal-card">
+      <button className="mc-open" aria-label={`Open ${label} in diary`} onClick={open} />
       <div className="mc-main">
         <div className="mc-head">
-          <h2>{label}</h2>
+          <h3>{label}</h3>
         </div>
         {entries.length ? (
           <>
             <p className="mc-items">
-              <span className="mc-first">{clip(entries[0].name, 10)}</span>
+              <span className="mc-first">{entries[0].name}</span>
               {entries.length > 1 && <span className="mc-more">and {entries.length - 1} more</span>}
             </p>
           </>
@@ -295,10 +310,7 @@ function MealCard({ date, meal, label, entries }: { date: string; meal: MealSlot
       <button
         className="meal-add"
         aria-label={`Add to ${label}`}
-        onClick={(e) => {
-          e.stopPropagation()
-          nav.push(<AddFood date={date} meal={meal} />)
-        }}
+        onClick={() => nav.push(<AddFood date={date} meal={meal} />)}
       >
         <Icon name="plus" size={20} />
       </button>
@@ -509,11 +521,6 @@ function MealSection({ date, meal, label, entries }: { date: string; meal: MealS
   )
 }
 
-/** Cut text to n characters, adding an ellipsis when it was longer. */
-function clip(s: string, n: number) {
-  const a = Array.from(s.trim())
-  return a.length > n ? a.slice(0, n).join('').trimEnd() + '…' : s.trim()
-}
 
 /** Day summary: calorie ring plus protein, carbs and fats values. Used on Diary and Nutrients. */
 export function DayMini({ t, kcalGoal }: { t: Partial<Record<string, number>>; kcalGoal: number }) {

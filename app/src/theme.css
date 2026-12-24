@@ -107,13 +107,16 @@
   Page 34, section 20, card name 16/600, value 22/700 (40 for calories left), subtext 15/500.
 */
 .home { gap: 32px; }
-.home :is(.mc-head h2, b, small, .mc-kcal) { font-family: var(--text); letter-spacing: normal; }
+.home :is(.mc-head h3, b, small, .mc-kcal) { font-family: var(--text); letter-spacing: normal; }
 .home .section-head h2 { font-size: 20px; font-weight: 700; }
-.home :is(.dc-label, .mt-label, .mc-head h2, .sw-label) { font-size: 16px; font-weight: 600; line-height: 1.3; color: var(--ink); white-space: nowrap; }
+.home :is(.dc-label, .mt-label, .mc-head h3, .sw-label) { font-size: 16px; font-weight: 600; line-height: 1.3; color: var(--ink); white-space: nowrap; }
 .home :is(.mt-val, .mc-kcal, .tt-val) { font-size: 22px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .home :is(.dc-foot, .mc-items, .mc-more, .mt-val small, .mc-kcal small, .tt-val small) { font-size: 15px; font-weight: 500; line-height: 1.3; color: var(--ink-2); }
 
-.home .week { margin: -4px -6px; }
+.home .week { grid-template-columns: 28px minmax(0, 1fr) 28px; margin: -4px -12px; }
+.home .week-day.future { opacity: 1; }
+.home .week-day.future .wd { font-weight: 500; }
+.home .week-day.future .tick-empty { opacity: 0.45; }
 .home .week-day .wd { font-size: 15px; color: var(--ink-2); }
 .home .week-day.sel .wd { color: var(--ink); }
 .home .week-day:not(.sel) .tick-empty { border-color: color-mix(in srgb, var(--ink) 38%, transparent); }
@@ -154,12 +157,13 @@
 }
 .dc-main b.over { color: var(--over); }
 .dc-foot { display: flex; justify-content: space-between; margin-top: 12px; font-variant-numeric: tabular-nums; }
+.dc-target { display: grid; gap: 4px; text-align: right; }
 .dc-foot b { font-weight: 700; color: var(--ink); }
 .meter { height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; }
 .meter i { display: block; height: 100%; border-radius: 4px; transition: transform 0.5s var(--ease); }
 
 /* Macros: three tiles. */
-.macro-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: -20px; }
+.macro-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: -20px; }
 .macro-tile {
   display: flex;
   flex-direction: column;
@@ -181,6 +185,12 @@
 .home .macro-tile.carbs :is(.mt-label, .mini-ring-in) { color: var(--carbs-text); }
 .home .macro-tile.fat :is(.mt-label, .mini-ring-in) { color: var(--fat-text); }
 
+/* Small-looking controls still get a 44px tap area. */
+.home :is(.home-link, .week-arrow, .streak-pill, .today-title, .sw-sync, .meal-add) { position: relative; }
+.home :is(.home-link, .week-arrow, .streak-pill, .today-title, .sw-sync, .meal-add)::after { content: ''; position: absolute; inset: -5px -4px; }
+.home .home-link::after { inset: -10px; }
+.home .week-arrow::after { inset: 0 -8px; }
+
 /* Meals and tracker */
 /* One widget for the day's meals: a tinted, scalloped header like a cafe awning, then rows split by hairlines. */
 .home .meals-widget { gap: 0; overflow: hidden; border-radius: 30px; background: var(--glass); box-shadow: inset 0 0 0 1px var(--glass-edge); }
@@ -192,6 +202,9 @@
 }
 .home .meals-top .home-link { color: var(--ink); }
 .home .meal-cards { gap: 0; padding: 2px 20px 6px; }
+.home .meal-card { position: relative; }
+.mc-open { position: absolute; inset: 0; border-radius: 12px; }
+.home .meal-card > :not(button) { pointer-events: none; }
 .home .meal-card { padding: 22px 0; border-radius: 0; background: none; box-shadow: none; }
 .home .meal-card + .meal-card { border-top: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); }
 /* Centred heading between two flourishes. */
@@ -201,7 +214,7 @@
 .ornate h2 + .flourish { transform: scaleX(-1); }
 
 /* Tracker: two faintly tinted, flat tiles side by side, so it never reads as more meals. */
-.tracker-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tracker-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .track-tile {
   display: flex;
   flex-direction: column;
@@ -234,3 +247,14 @@
 
 /* Empty-state messages aren't headings, so they stay in the system font. */
 .empty h3 { font-family: var(--text); letter-spacing: normal; }
+
+/* Narrow phones */
+@media (max-width: 392px) {
+  .track-tile { padding: 16px 14px; }
+}
+@media (max-width: 350px) {
+  .home .macro-tile { padding: 16px 4px; }
+  .home .mt-val { font-size: 18px; }
+  .home .mt-val small { font-size: 13px; }
+  .tracker-tiles { grid-template-columns: minmax(0, 1fr); }
+}

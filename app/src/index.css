@@ -2174,7 +2174,7 @@ body:has(.tray) .toast {
   gap: 8px;
 }
 
-.mc-head h2 {
+.mc-head h3 {
   font-size: 18px;
   font-weight: 650;
 }
@@ -3092,7 +3092,7 @@ body:has(.tray) .toast {
   padding: 0 14px;
   border-radius: 18px;
   background: color-mix(in srgb, #2BA4D9 14%, transparent);
-  color: #1A7FAE;
+  color: #0E5F87;
   font-size: 14px;
   font-weight: 650;
 }
