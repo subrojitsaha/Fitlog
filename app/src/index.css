@@ -2351,26 +2351,17 @@ body:has(.tray) .toast {
 
 .swipe-go {
   position: absolute;
-  inset: 0;
+  inset: 0 auto 0 0;
+  width: 88px;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding-left: 18px;
-  background: var(--primary-soft);
-  color: var(--primary);
+  justify-content: center;
+  gap: 2px;
   font-weight: 650;
-  font-size: 14px;
-  transition: background 0.15s, color 0.15s;
-}
-
-.swipe-act.armed .swipe-go {
+  font-size: 13px;
   background: var(--primary);
   color: var(--on-primary);
-}
-
-.swipe-act .meal-empty {
-  padding: 10px 18px 8px;
-  margin: 0;
 }
 
 .diary-date {

@@ -455,8 +455,12 @@ function MealSection({ date, meal, label, entries }: { date: string; meal: MealS
     const prev = await db.entries.where('date').equals(shiftDate(date, -1)).filter((e) => !e.deleted && e.meal === meal).toArray()
     if (!prev.length) toast(`No ${label.toLowerCase()} logged ${before}`)
     else {
-      for (const e of prev) await save(db.entries, { ...e, id: uid(), date, createdAt: Date.now() })
-      toast(`Copied ${prev.length} item${prev.length === 1 ? '' : 's'}`)
+      const copies = prev.map((e) => ({ ...e, id: uid(), date, createdAt: Date.now() }))
+      for (const e of copies) await save(db.entries, e)
+      toast(`Copied ${prev.length} item${prev.length === 1 ? '' : 's'}`, {
+        label: 'Undo',
+        run: () => copies.forEach((e) => void save(db.entries, { ...e, deleted: true })),
+      })
     }
     setBusy(false)
   }
@@ -505,7 +509,7 @@ function MealSection({ date, meal, label, entries }: { date: string; meal: MealS
       })}
       {entries.length === 0 ? (
         <SwipeAction label={`Copy ${label.toLowerCase()} from ${before}`} onAction={() => !busy && void copyYesterday()}>
-          <p className="meal-empty">Swipe right to copy {before}</p>
+          Swipe right to copy {before}
         </SwipeAction>
       ) : null}
     </section>

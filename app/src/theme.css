@@ -416,13 +416,17 @@
 .diary-meals .meal-head ~ .swipe:not(.swipe-act) { margin: 0 20px; border: 0; }
 .diary-meals .meal-head ~ .swipe:not(.swipe-act) + .swipe:not(.swipe-act) { border-top: 1px solid var(--hair); }
 .diary-meals .meal-head ~ .swipe:not(.swipe-act) .row { gap: 20px; padding: 20px 0; }
-.diary-meals .swipe-act .meal-empty { padding: 20px; font-weight: 500; line-height: 1.3; }
+.diary-meals .swipe-act { margin: 0 20px; }
+.diary-meals .swipe-act .meal-empty { display: block; width: 100%; min-height: 66px; margin: 0; padding: 0; text-align: left; font-weight: 500; line-height: 1.3; }
+/* Past the line, letting go copies straight away: the icon grows to say so. */
+.swipe-go svg { transition: transform 0.15s; }
+.swipe-act.armed .swipe-go svg { transform: scale(1.25); }
 .diary .swipe-face, .diary .row:active { background: none; }
 .diary .row:active { opacity: 0.6; }
 /* The action behind a row exists on screen only while the row is being moved. */
 .swipe:not(.moving) { overflow: visible; }
 .swipe:not(.moving) > :is(.swipe-del, .swipe-go) { visibility: hidden; }
-.swipe-go { padding-left: 20px; }
+.swipe-go { padding-right: 12px; }
 .swipe-del { padding-left: 12px; }
 
 /* Add: the meal picker reads like Home's "Today" and its caret. */
