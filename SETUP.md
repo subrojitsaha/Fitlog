@@ -21,7 +21,7 @@ App code: `app/`. Built site: `docs/` (served by GitHub Pages).
 Use your own Google Sheet, with one food per row, values per 100 g.
 
 1. Open the sheet, tap **Share**, set General access to **Anyone with the link**, role **Viewer**. (The app reads it without signing in, so it needs this. Anyone who has the link can see it, so never put the link in this repo.)
-2. In Fitlog: Settings > Food sheet, paste the sheet link, tap **Pull foods now**.
+2. In Fitlog: Settings > Food sheet, paste the sheet link, tap **Save and connect**.
 3. From then on the app pulls the sheet every time you open it (at most every 10 minutes). Rows you delete from the sheet disappear from the app.
 
 To add a packaged food: send a photo of its nutrition label to Claude in the project chat. Claude reads it and adds a row. You can also type rows in yourself.
@@ -58,7 +58,7 @@ A web app can't read Apple Health, so a Shortcut sends today's steps to the shee
 5. Get Contents of URL: `<your /exec URL>?steps=` then insert the Statistics variable, then `&date=` then the Formatted Date variable.
 6. Run it once and allow Health access.
 
-**Active calories (optional, adds to your calorie target):** after step 3, add Find Health Samples (Type is Active Energy, Start Date is Today) and Calculate Statistics (Sum). In the URL, after the steps Sum add `&active=` and this second Sum. Update the Apps Script with the latest Copy script, then Deploy > Manage deployments > edit > Version: New version > Deploy (the URL stays the same). Settings > Daily goals > "Active calories added" sets how much counts (default 100%).
+**Active calories (optional, adds to your calorie target):** after step 3, add Find Health Samples (Type is Active Energy, Start Date is Today) and Calculate Statistics (Sum). In the URL, after the steps Sum add `&active=` and this second Sum. Update the Apps Script with the latest Copy script, then Deploy > Manage deployments > edit > Version: New version > Deploy (the URL stays the same). Settings > Burned calories sets how much counts (default 100%).
 
 **Yesterday too (so a sync after midnight fixes the day that just ended):** at the end of the same shortcut add:
 1. Date: Current Date. Adjust Date: Get Start of Day (rename the result "Today start").

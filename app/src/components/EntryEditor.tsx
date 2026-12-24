@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { db, MEAL_SLOTS, save, type Entry, type MealSlot } from '../lib/db'
 import { scale } from '../lib/nutrients'
+import { AmountField } from './AmountField'
 import type { Unit } from './FoodDetail'
 import { MealMacros } from './MealMacros'
-import { Icon, NumberInput, Segmented, toast, useNav } from './ui'
+import { Icon, Segmented, toast, useNav } from './ui'
 
 interface Choice {
   unit: Unit
@@ -40,12 +41,7 @@ export function EntryEditor({ entry }: { entry: Entry }) {
   const fine = unit.label === 'g' || unit.label === 'ml'
   const least = fine ? 1 : 0.5
 
-  function step(dir: 1 | -1) {
-    const v = value ?? 0
-    if (fine) setValue(tidy(Math.max(least, v + dir * 10)))
-    else if (dir > 0) setValue(v < 1 ? 1 : tidy(v + 1))
-    else setValue(Math.max(least, tidy(v - 1)))
-  }
+  const step = (dir: 1 | -1, v: number) => (fine ? v + dir * 10 : dir > 0 && v < 1 ? 1 : v + dir)
 
   function changeUnit(i: number) {
     if (i === idx) return
@@ -88,20 +84,14 @@ export function EntryEditor({ entry }: { entry: Entry }) {
         <Segmented options={choices.map((c, i) => ({ key: String(i), label: c.name }))} value={String(idx)} onChange={(k) => changeUnit(Number(k))} />
       )}
 
-      <div className="es-amount">
-        <button className="es-step" aria-label="Less" disabled={(value ?? 0) <= least} onClick={() => step(-1)}>
-          <Icon name="minus" size={22} />
-        </button>
-        <div className="es-value">
-          <NumberInput value={value} onChange={setValue} className="es-input" label={`Amount, ${choices[idx].name}`} />
-          <span className="es-unit">
-            {unit.label === 'g' || choices.length === 1 || !unit.grams ? choices[idx].name.toLowerCase() : `${Math.round(amount * unit.grams)}g in total`}
-          </span>
-        </div>
-        <button className="es-step" aria-label="More" onClick={() => step(1)}>
-          <Icon name="plus" size={22} />
-        </button>
-      </div>
+      <AmountField
+        value={value}
+        onChange={setValue}
+        step={step}
+        least={least}
+        label={`Amount, ${choices[idx].name}`}
+        note={unit.label === 'g' || choices.length === 1 || !unit.grams ? choices[idx].name.toLowerCase() : `${Math.round(amount * unit.grams)}g in total`}
+      />
 
       <div className="es-rows">
         <div className="es-row">

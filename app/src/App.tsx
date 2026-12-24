@@ -48,7 +48,6 @@ export default function App() {
   const [tab, setTabRaw] = useState<Tab>('today')
   const [dir, setDir] = useState<'left' | 'right'>('right')
   const tabIndex = TABS.findIndex((t) => t.key === tab)
-  const hasSky = tab !== 'settings'
   const setTab = (next: Tab) => {
     if (next === tab) return
     setDir(TABS.findIndex((t) => t.key === next) > tabIndex ? 'right' : 'left')
@@ -103,7 +102,7 @@ export default function App() {
   return (
     <NavContext.Provider value={api}>
       <div className="app" aria-hidden={stack.length > 0 && !stack[stack.length - 1].closing}>
-        {hasSky && <SkyGlow level={tab === 'library' ? 'soft' : 'full'} />}
+        <SkyGlow level={tab === 'today' ? 'full' : 'soft'} />
         <main className="tab-content">
           <div key={tab} className={`tab-pane from-${dir}`}>
             {tab === 'today' && <Today date={date} setDate={setDate} />}
@@ -135,7 +134,8 @@ export default function App() {
               </button>
             ))}
           </nav>
-          <button className="fab" aria-label="Log food" onClick={() => api.push(<AddFood date={date} meal={mealNow()} />)}>
+          {/* Plus always means "add to the diary". Saved has its own New food button, so it only shows on Home. */}
+          <button className={`fab${tab === 'today' ? '' : ' away'}`} aria-label="Add to diary" disabled={tab !== 'today'} onClick={() => api.push(<AddFood date={date} meal={mealNow()} />)}>
             <Icon name="plus" size={26} />
           </button>
         </div>
@@ -151,7 +151,7 @@ export default function App() {
           </Panel>
         ),
       )}
-      <StatusBarTint sky={topPanel ? !!topPanel.sky : hasSky} dim={stack.some((p) => p.sheet && !p.closing)} />
+      <StatusBarTint sky={topPanel ? !!topPanel.sky : true} dim={stack.some((p) => p.sheet && !p.closing)} />
       <ToastHost />
     </NavContext.Provider>
   )

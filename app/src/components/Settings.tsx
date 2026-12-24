@@ -1,27 +1,63 @@
-import { useEffect, useState } from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useEffect, useState, type ReactNode } from 'react'
 import { db, DEFAULT_GOALS, getSetting, save, setSetting, SYNCED_TABLES, type Goals } from '../lib/db'
 import { syncNow } from '../lib/sync'
 import { useGoals } from '../lib/stats'
 import { syncSheet } from '../lib/sheet'
-import { Icon, NumberInput, toast } from './ui'
+import { AmountField } from './AmountField'
+import { Icon, NumberInput, PanelHeader, toast, useNav } from './ui'
 
+/**
+ * Settings only shows what is set. Every change happens one step in, on its own page with a Save button,
+ * so scrolling past can't alter anything.
+ */
 export function Settings() {
+  const nav = useNav()
+  const goals = useGoals()
+  const sheet = useLiveQuery(() => getSetting('sheetUrl', ''), [])
+  const hasSteps = useLiveQuery(async () => (await db.steps.filter((s) => !s.deleted).count()) > 0, [])
+  const g = gramsOf(goals.kcal, splitOf(goals))
   return (
-    <div className="screen">
+    <div className="screen saved settings">
       <div className="screen-title">
         <h1>Settings</h1>
       </div>
-      <GoalsCard />
-      <SheetCard />
-      <StepsCard />
-      <BackupCard />
-      <section className="card about">
-        <h2 className="card-title">Food data</h2>
-        <p className="muted small">
-          Your own foods come first. Indian ingredients come from IFCT 2017 (National Institute of Nutrition), bundled in the app and available offline. Packaged products come from Open Food Facts and generic foods from USDA FoodData Central, both searched online.
-        </p>
-      </section>
+      <Group title="Daily goals">
+        <Row title="Calories and macros" sub={`P ${g.protein}g, C ${g.carbs}g, F ${g.fat}g`} value={`${goals.kcal} cal`} onOpen={() => nav.push(<GoalsPage goals={goals} />)} />
+        <Row title="Steps" value={goals.steps.toLocaleString('en-IN')} onOpen={() => nav.push(<StepsGoal goals={goals} />, { sheet: true })} />
+        <Row title="Burned calories" value={`${goals.activePct ?? 100}% added`} onOpen={() => nav.push(<BurnedShare goals={goals} />, { sheet: true })} />
+      </Group>
+      <Group title="Connections">
+        <Row title="Food sheet" value={sheet === undefined ? '' : sheet ? 'Connected' : 'Not set up'} onOpen={() => nav.push(<SheetPage />)} />
+        <Row title="Steps from Apple Health" value={hasSteps === undefined ? '' : hasSteps ? 'Connected' : 'Not set up'} onOpen={() => nav.push(<HealthPage />)} />
+      </Group>
+      <Group title="Your data">
+        <Row title="Backup" onOpen={() => nav.push(<BackupSheet />, { sheet: true })} />
+        <Row title="Where food data comes from" onOpen={() => nav.push(<AboutData />, { sheet: true })} />
+      </Group>
     </div>
+  )
+}
+
+function Group({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="st-group">
+      <h2>{title}</h2>
+      <div className="card list">{children}</div>
+    </section>
+  )
+}
+
+function Row({ title, sub, value, onOpen }: { title: string; sub?: string; value?: string; onOpen: () => void }) {
+  return (
+    <button className="row" onClick={onOpen}>
+      <span className="row-main">
+        <span className="row-title">{title}</span>
+        {sub && <span className="row-sub">{sub}</span>}
+      </span>
+      {value && <span className="st-value">{value}</span>}
+      <Icon name="chevron-right" size={18} />
+    </button>
   )
 }
 
@@ -44,81 +80,123 @@ function gramsOf(kcal: number, s: Split) {
   }
 }
 
-function GoalsCard() {
-  const goals = useGoals()
-  const [kcal, setKcal] = useState(goals.kcal)
+const saveGoals = (goals: Goals, change: Partial<Goals>) => save(db.prefs, { ...DEFAULT_GOALS, ...goals, ...change, id: 'goals' })
+
+function GoalsPage({ goals }: { goals: Goals }) {
+  const nav = useNav()
+  const [kcal, setKcal] = useState<number | undefined>(goals.kcal)
   const [split, setSplit] = useState<Split>(splitOf(goals))
-  const [steps, setSteps] = useState(goals.steps)
-  const [activePct, setActivePct] = useState(goals.activePct ?? 100)
-  useEffect(() => {
-    setKcal(goals.kcal)
-    setSplit(splitOf(goals))
-    setSteps(goals.steps)
-    setActivePct(goals.activePct ?? 100)
-  }, [goals])
-  const grams = gramsOf(kcal, split)
+  const grams = gramsOf(kcal ?? 0, split)
   const total = split.protein + split.carbs + split.fat
   const row = (k: keyof Split, label: string) => (
-    <label className="nline">
+    <label className="st-line">
       <span>{label}</span>
       <NumberInput value={split[k]} onChange={(v) => setSplit({ ...split, [k]: v ?? 0 })} />
       <em>%</em>
-      <strong className="grams">{grams[k]}g</strong>
+      <strong>{grams[k]}g</strong>
     </label>
   )
   return (
-    <section className="card">
-      <h2 className="card-title">Daily goals</h2>
-      <label className="nline">
-        <span>Calories</span>
-        <NumberInput value={kcal} onChange={(v) => setKcal(v ?? 0)} />
-        <em>cal</em>
-      </label>
-      <p className="muted small">Split your calories between macros. Grams are worked out for you.</p>
-      {row('protein', 'Protein')}
-      {row('carbs', 'Carbs')}
-      {row('fat', 'Fat')}
-      <p className={`split-total${total === 100 ? '' : ' bad'}`}>
-        {total === 100 ? 'Adds up to 100%' : `Adds up to ${total}%. Make it 100% to save.`}
-      </p>
-      <label className="nline">
-        <span>Steps</span>
-        <NumberInput value={steps} onChange={(v) => setSteps(v ?? 0)} />
-        <em>steps</em>
-      </label>
-      <label className="nline">
-        <span>Active calories added</span>
-        <NumberInput value={activePct} onChange={(v) => setActivePct(Math.max(0, Math.min(100, v ?? 0)))} />
-        <em>%</em>
-      </label>
-      <p className="muted small">Share of the active calories you burn (from Apple Health) added to that day's calorie target. 100% adds all of it, 0% keeps the target fixed.</p>
-      <button
-        className="primary-btn"
-        disabled={total !== 100 || !kcal}
-        onClick={async () => {
-          await save(db.prefs, { ...DEFAULT_GOALS, ...goals, id: 'goals', kcal, steps, activePct, pct: split, ...grams })
-          toast('Goals saved')
-        }}
-      >
-        Save goals
-      </button>
-    </section>
+    <>
+      <PanelHeader title="Daily goals" />
+      <div className="panel-body st-page">
+        <AmountField value={kcal} onChange={setKcal} step={50} least={50} label="Calories a day" note="calories a day" />
+        <div className="card st-lines">
+          {row('protein', 'Protein')}
+          {row('carbs', 'Carbs')}
+          {row('fat', 'Fat')}
+        </div>
+        <p className={`st-note${total === 100 ? '' : ' bad'}`} role="status">
+          {total === 100 ? 'Share of your calories. The grams follow.' : `These add up to ${total}%. Make it 100% to save.`}
+        </p>
+        <button
+          className="primary-btn"
+          disabled={total !== 100 || !kcal}
+          onClick={async () => {
+            await saveGoals(goals, { kcal: kcal!, pct: split, ...grams })
+            toast('Goals saved')
+            nav.pop()
+          }}
+        >
+          Save
+        </button>
+      </div>
+    </>
   )
 }
 
-function SheetCard() {
+function StepsGoal({ goals }: { goals: Goals }) {
+  const nav = useNav()
+  const [steps, setSteps] = useState<number | undefined>(goals.steps)
+  return (
+    <SettingSheet title="Steps">
+      <AmountField value={steps} onChange={setSteps} step={500} least={500} label="Steps a day" note="steps a day" />
+      <button
+        className="primary-btn"
+        disabled={!steps}
+        onClick={async () => {
+          await saveGoals(goals, { steps: steps! })
+          toast('Steps goal saved')
+          nav.pop()
+        }}
+      >
+        Save
+      </button>
+    </SettingSheet>
+  )
+}
+
+function BurnedShare({ goals }: { goals: Goals }) {
+  const nav = useNav()
+  const [pct, setPct] = useState<number | undefined>(goals.activePct ?? 100)
+  return (
+    <SettingSheet title="Burned calories" body="How much of what you burn is added to that day's calories. At 0% your goal never changes.">
+      <AmountField value={pct} onChange={(v) => setPct(v == null ? v : Math.min(100, v))} step={10} least={0} most={100} label="Percent added" note="% added" />
+      <button
+        className="primary-btn"
+        disabled={pct == null}
+        onClick={async () => {
+          await saveGoals(goals, { activePct: pct! })
+          toast('Saved')
+          nav.pop()
+        }}
+      >
+        Save
+      </button>
+    </SettingSheet>
+  )
+}
+
+function SettingSheet({ title, body, children }: { title: string; body?: string; children?: ReactNode }) {
+  return (
+    <div className="sheet-body st-sheet">
+      <h2>{title}</h2>
+      {body && <p>{body}</p>}
+      {children}
+    </div>
+  )
+}
+
+function SheetPage() {
+  const [saved, setSaved] = useState<string | null>(null)
   const [url, setUrl] = useState('')
+  const [editing, setEditing] = useState(false)
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
   const [last, setLast] = useState(0)
   useEffect(() => {
-    void getSetting('sheetUrl', '').then(setUrl)
+    void getSetting('sheetUrl', '').then((u) => {
+      setSaved(u)
+      setUrl(u)
+    })
     void getSetting('sheetLastSync', 0).then(setLast)
   }, [])
   async function pull() {
     setBusy(true)
     setMsg('')
     await setSetting('sheetUrl', url.trim())
+    setSaved(url.trim())
+    setEditing(false)
     try {
       const r = await syncSheet()
       if (r) {
@@ -131,22 +209,41 @@ function SheetCard() {
     }
     setBusy(false)
   }
+  const form = editing || saved === ''
   return (
-    <section className="card">
-      <h2 className="card-title">Food sheet</h2>
-      <p className="muted small">
-        Foods in your food Google Sheet show up in My foods, and the Log tab fills your diary. The app checks the sheet every 15 seconds while it's open.
-      </p>
-      <label className="field">
-        <span>Sheet link</span>
-        <input className="input" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://docs.google.com/spreadsheets/d/…" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
-      </label>
-      <button className="primary-btn" disabled={!url.trim() || busy} onClick={pull}>
-        {busy ? 'Pulling foods' : 'Pull foods now'}
-      </button>
-      {msg && <p className="hint">{msg}</p>}
-      {last > 0 && !msg && <p className="hint">Last pulled {new Date(last).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</p>}
-    </section>
+    <>
+      <PanelHeader title="Food sheet" />
+      <div className="panel-body st-page">
+        <p className="st-text">Foods in your Google Sheet show up in My foods, and its Log tab fills your diary. The app checks it by itself while it's open.</p>
+        {saved !== null && form && (
+          <label className="field">
+            <span>Sheet link</span>
+            <input className="input" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://docs.google.com/spreadsheets/d/…" inputMode="url" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
+          </label>
+        )}
+        {(msg || (last > 0 && !form)) && (
+          <p className="st-note" role="status">
+            {msg || `Last checked ${new Date(last).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}`}
+          </p>
+        )}
+        {saved !== null && (
+          <button className="primary-btn" disabled={!url.trim() || busy} onClick={pull}>
+            {busy ? 'Checking' : form ? 'Save and connect' : 'Check now'}
+          </button>
+        )}
+        {saved && (
+          <button
+            className="st-quiet"
+            onClick={() => {
+              setUrl(saved)
+              setEditing(!editing)
+            }}
+          >
+            {editing ? 'Cancel' : 'Change sheet link'}
+          </button>
+        )}
+      </div>
+    </>
   )
 }
 
@@ -206,69 +303,55 @@ function doGet(e) {
   return ContentService.createTextOutput('Added ' + msg);
 }`
 
-function StepsCard() {
-  return (
-    <section className="card">
-      <h2 className="card-title">Steps from Apple Health</h2>
-      <p className="muted small">
-        A web app can't read Apple Health directly, so an iPhone Shortcut reads today's steps and puts them in your food sheet's Steps tab. The app picks them up from there. One-time setup, about 10 minutes; full steps are in the setup guide.
-      </p>
-      <details className="raw">
-        <summary>1. Add the script to your sheet</summary>
-        <p className="muted small">In the sheet on a computer: Extensions, Apps Script. Replace everything with this, save, then Deploy, New deployment, type Web app, Execute as Me, Who has access Anyone. Copy the Web app URL.</p>
-        <button className="ghost-btn wide" onClick={() => copy(STEPS_SCRIPT, 'Script')}>
-          <Icon name="copy" size={16} /> Copy script
-        </button>
-      </details>
-      <details className="raw">
-        <summary>2. Make the Shortcut</summary>
-        <p className="muted small">
-          New shortcut named Fitlog steps: Find Health Samples (Type is Steps, Start Date is today), Calculate Statistics (Sum). Then Find Health Samples again (Type is Active Energy, Start Date is today), Calculate Statistics (Sum). Then URL: your Web app URL, then ?steps= and the first Sum, then &active= and the second Sum. Then Get Contents of URL. To also fix yesterday after midnight, add a second block: Date (Current Date), Adjust Date (Get Start of Day) as Today start, Adjust Date (Subtract 1 day from Today start) as Yesterday start, the same two Find Health Samples with Start Date is between Yesterday start and Today start, each with Calculate Statistics (Sum), Format Date (Yesterday start, custom yyyy-MM-dd), then Get Contents of URL with ?steps=, &active=, and &date= the formatted date. Then in Automation, add Time of Day automations (for example 1 PM, 6 PM and 10 PM) with Automation on.
-        </p>
-      </details>
-      <ShortcutName />
-      <ScriptUrl />
-    </section>
-  )
-}
-
-function ShortcutName() {
+function HealthPage() {
+  const nav = useNav()
   const [name, setName] = useState('')
-  useEffect(() => {
-    void getSetting<string>('stepsShortcut', 'Fitlog steps').then(setName)
-  }, [])
-  return (
-    <label className="field">
-      <span>Shortcut name (used by the Sync button on Home)</span>
-      <input
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        onBlur={() => void setSetting('stepsShortcut', name.trim() || 'Fitlog steps')}
-        placeholder="Fitlog steps"
-      />
-    </label>
-  )
-}
-
-function ScriptUrl() {
   const [url, setUrl] = useState('')
   useEffect(() => {
+    void getSetting<string>('stepsShortcut', 'Fitlog steps').then(setName)
     void getSetting<string>('scriptUrl', '').then(setUrl)
   }, [])
   return (
-    <label className="field">
-      <span>Web app URL (lets renames in the app update your sheet)</span>
-      <input
-        value={url}
-        onChange={(e) => setUrl(e.target.value)}
-        onBlur={() => void setSetting('scriptUrl', url.trim())}
-        placeholder="https://script.google.com/macros/s/…/exec"
-        inputMode="url"
-        autoCapitalize="off"
-        autoCorrect="off"
-        spellCheck={false}
-      />
-    </label>
+    <>
+      <PanelHeader title="Apple Health" />
+      <div className="panel-body st-page">
+        <p className="st-text">An iPhone Shortcut sends your steps to your food sheet, and the app reads them from there. You set it up once, in about 10 minutes.</p>
+        <div className="card st-steps">
+          <details className="raw">
+            <summary>1. Add the script to your sheet</summary>
+            <p className="muted small">In the sheet on a computer: Extensions, Apps Script. Replace everything with this, save, then Deploy, New deployment, type Web app, Execute as Me, Who has access Anyone. Copy the Web app URL.</p>
+            <button className="ghost-btn wide" onClick={() => copy(STEPS_SCRIPT, 'Script')}>
+              <Icon name="copy" size={16} /> Copy script
+            </button>
+          </details>
+          <details className="raw">
+            <summary>2. Make the Shortcut</summary>
+            <p className="muted small">
+              New shortcut named Fitlog steps: Find Health Samples (Type is Steps, Start Date is today), Calculate Statistics (Sum). Then Find Health Samples again (Type is Active Energy, Start Date is today), Calculate Statistics (Sum). Then URL: your Web app URL, then ?steps= and the first Sum, then &active= and the second Sum. Then Get Contents of URL. To also fix yesterday after midnight, add a second block: Date (Current Date), Adjust Date (Get Start of Day) as Today start, Adjust Date (Subtract 1 day from Today start) as Yesterday start, the same two Find Health Samples with Start Date is between Yesterday start and Today start, each with Calculate Statistics (Sum), Format Date (Yesterday start, custom yyyy-MM-dd), then Get Contents of URL with ?steps=, &active=, and &date= the formatted date. Then in Automation, add Time of Day automations (for example 1 PM, 6 PM and 10 PM) with Automation on.
+            </p>
+          </details>
+        </div>
+        <label className="field">
+          <span>Shortcut name, used by Sync on Home</span>
+          <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Fitlog steps" />
+        </label>
+        <label className="field">
+          <span>Web app URL, so renames update your sheet</span>
+          <input className="input" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://script.google.com/macros/s/…/exec" inputMode="url" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
+        </label>
+        <button
+          className="primary-btn"
+          onClick={async () => {
+            await setSetting('stepsShortcut', name.trim() || 'Fitlog steps')
+            await setSetting('scriptUrl', url.trim())
+            toast('Saved')
+            nav.pop()
+          }}
+        >
+          Save
+        </button>
+      </div>
+    </>
   )
 }
 
@@ -279,7 +362,8 @@ function copy(text: string, what: string) {
   )
 }
 
-function BackupCard() {
+function BackupSheet() {
+  const nav = useNav()
   async function exportAll() {
     const out: Record<string, unknown[]> = {}
     for (const t of SYNCED_TABLES) out[t] = await db.table(t).toArray()
@@ -305,23 +389,29 @@ function BackupCard() {
       }
       toast('Backup restored')
       void syncNow()
+      nav.pop()
     } catch (e) {
       toast(e instanceof Error ? e.message : 'Import failed')
     }
   }
   return (
-    <section className="card">
-      <h2 className="card-title">Backup</h2>
-      <p className="muted small">Export everything as a file, for example to iCloud Drive.</p>
-      <div className="two">
-        <button className="ghost-btn wide" onClick={exportAll}>
-          Export
-        </button>
-        <label className="ghost-btn wide">
-          Import
-          <input type="file" accept="application/json,.json" hidden onChange={(e) => void importFile(e.target.files?.[0])} />
-        </label>
-      </div>
-    </section>
+    <SettingSheet title="Backup" body="Save everything as a file, for example to iCloud Drive. Restoring adds a backup's contents to this phone and replaces matching items.">
+      <button className="primary-btn" onClick={exportAll}>
+        Save a backup
+      </button>
+      <label className="st-quiet">
+        Restore from a file
+        <input type="file" accept="application/json,.json" className="sr-only" onChange={(e) => void importFile(e.target.files?.[0])} />
+      </label>
+    </SettingSheet>
+  )
+}
+
+function AboutData() {
+  return (
+    <SettingSheet
+      title="Where food data comes from"
+      body="Your own foods come first. Indian ingredients come from IFCT 2017 (National Institute of Nutrition) and work offline. Packaged products come from Open Food Facts and generic foods from USDA FoodData Central, both searched online."
+    />
   )
 }
