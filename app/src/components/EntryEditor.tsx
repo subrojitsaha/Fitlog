@@ -3,43 +3,64 @@ import { db, MEAL_SLOTS, save, type Entry, type MealSlot } from '../lib/db'
 import { scale } from '../lib/nutrients'
 import type { Unit } from './FoodDetail'
 import { MealMacros } from './MealMacros'
-import { Icon, NumberInput, toast, useNav } from './ui'
+import { Icon, NumberInput, Segmented, toast, useNav } from './ui'
 
-/** "1 cup" reads as "cup" under the number. */
-const unitName = (label: string) => (label === 'g' ? 'grams' : label.replace(/^1\s+/, ''))
+interface Choice {
+  unit: Unit
+  name: string
+  /** Pieces in one serving: "2 slices" is entered as slices, so 2 on screen is 1 serving. */
+  count: number
+}
+
+function choice(unit: Unit): Choice {
+  if (unit.label === 'g') return { unit, name: 'Grams', count: 1 }
+  const [, n, rest] = unit.label.match(/^(\d+(?:\.\d+)?)\s+(\D.*)$/) ?? [, '1', unit.label]
+  const name = rest === 'ml' ? rest : rest[0].toUpperCase() + rest.slice(1)
+  return { unit, name, count: Number(n) || 1 }
+}
+
+const tidy = (v: number) => Math.round(v * 100) / 100
 
 /** A logged food: change how much was eaten or which meal it belongs to, or take it out of the diary. */
 export function EntryEditor({ entry }: { entry: Entry }) {
   const nav = useNav()
-  const [amount, setAmount] = useState<number | undefined>(entry.amount)
   const [meal, setMeal] = useState<MealSlot>(entry.meal)
-  const units: Unit[] | null = entry.per100
-    ? [...(entry.servings ?? []).map((s) => ({ label: s.label, grams: s.grams })), { label: 'g', grams: 1 }]
-    : null
-  const [unitIdx, setUnitIdx] = useState(() => {
-    if (!units) return 0
-    const i = units.findIndex((u) => u.label === entry.unit)
-    return i < 0 ? units.length - 1 : i
-  })
-  const unit = units?.[unitIdx]
-  const unitLabel = unit?.label ?? entry.unit
-  const per = unit && entry.per100 ? scale(entry.per100, unit.grams / 100) : entry.per
-  const total = scale(per, amount ?? 0)
-  const stepBy = unitLabel === 'g' || unitLabel === 'ml' ? 10 : 0.5
-  const step = (d: number) => setAmount(Math.round(((amount ?? 0) + d) * 100) / 100)
+  const choices: Choice[] = entry.per100
+    ? [...(entry.servings ?? []).map((s) => ({ label: s.label, grams: s.grams })), { label: 'g', grams: 1 }].map(choice)
+    : [choice({ label: entry.unit, grams: entry.gramsPerUnit ?? 0 })]
+  const found = choices.findIndex((c) => c.unit.label === entry.unit)
+  const first = found < 0 ? choices.length - 1 : found
+  const [idx, setIdx] = useState(first)
+  const { unit, count } = choices[idx]
+  // What the field shows, in the chosen unit.
+  const [value, setValue] = useState<number | undefined>(() => tidy((entry.amount * (found < 0 ? entry.gramsPerUnit ?? 1 : 1)) * choices[first].count))
+  const amount = (value ?? 0) / count
+  const per = entry.per100 ? scale(entry.per100, unit.grams / 100) : entry.per
+  const total = scale(per, amount)
+  const fine = unit.label === 'g' || unit.label === 'ml'
+  const least = fine ? 1 : 0.5
+
+  function step(dir: 1 | -1) {
+    const v = value ?? 0
+    if (fine) setValue(tidy(Math.max(least, v + dir * 10)))
+    else if (dir > 0) setValue(v < 1 ? 1 : tidy(v + 1))
+    else setValue(Math.max(least, tidy(v - 1)))
+  }
 
   function changeUnit(i: number) {
-    if (!units) return
-    // Keep the same weight when switching unit.
-    const grams = (amount ?? 0) * units[unitIdx].grams
-    setUnitIdx(i)
-    setAmount(Math.round((grams / units[i].grams) * 10) / 10 || (units[i].label === 'g' ? 100 : 1))
+    if (i === idx) return
+    setIdx(i)
+    // Start from a round amount: 100g, or one serving. Going back to the logged unit brings the logged amount back.
+    if (i === found) setValue(tidy(entry.amount * choices[i].count))
+    else setValue(choices[i].unit.label === 'g' || choices[i].unit.label === 'ml' ? 100 : choices[i].count)
   }
 
   async function update() {
-    if (!amount || amount <= 0) return
-    if (amount !== entry.amount || meal !== entry.meal || unitLabel !== entry.unit) {
-      await save(db.entries, { ...entry, meal, amount, unit: unitLabel, gramsPerUnit: unit ? unit.grams : entry.gramsPerUnit, per })
+    if (amount <= 0) return
+    const changed = Math.abs(amount - entry.amount) > 0.005 || unit.label !== entry.unit
+    if (changed || meal !== entry.meal) {
+      const portion = changed ? { amount, unit: unit.label, gramsPerUnit: entry.per100 ? unit.grams : entry.gramsPerUnit, per } : {}
+      await save(db.entries, { ...entry, meal, ...portion })
       toast('Updated')
     }
     nav.pop()
@@ -63,30 +84,21 @@ export function EntryEditor({ entry }: { entry: Entry }) {
         </button>
       </div>
 
+      {choices.length > 1 && (
+        <Segmented options={choices.map((c, i) => ({ key: String(i), label: c.name }))} value={String(idx)} onChange={(k) => changeUnit(Number(k))} />
+      )}
+
       <div className="es-amount">
-        <button className="es-step" aria-label="Less" disabled={(amount ?? 0) - stepBy <= 0} onClick={() => step(-stepBy)}>
+        <button className="es-step" aria-label="Less" disabled={(value ?? 0) <= least} onClick={() => step(-1)}>
           <Icon name="minus" size={22} />
         </button>
         <div className="es-value">
-          <NumberInput value={amount} onChange={setAmount} className="es-input" label={`Amount in ${unitName(unitLabel)}`} />
-          {units && units.length > 1 ? (
-            <label className="es-pick">
-              <select value={unitIdx} onChange={(e) => changeUnit(Number(e.target.value))} aria-label="Unit">
-                {units.map((u, i) => (
-                  <option key={i} value={i}>
-                    {unitName(u.label)}
-                    {u.label === 'g' || /\d/.test(unitName(u.label)) ? '' : ` (${Math.round(u.grams)}g)`}
-                  </option>
-                ))}
-              </select>
-              <span>{unitName(unitLabel)}</span>
-              <Icon name="chevron-down" size={16} />
-            </label>
-          ) : (
-            <span className="es-unit">{unitName(unitLabel)}</span>
-          )}
+          <NumberInput value={value} onChange={setValue} className="es-input" label={`Amount, ${choices[idx].name}`} />
+          <span className="es-unit">
+            {unit.label === 'g' || choices.length === 1 || !unit.grams ? choices[idx].name.toLowerCase() : `${Math.round(amount * unit.grams)}g in total`}
+          </span>
         </div>
-        <button className="es-step" aria-label="More" onClick={() => step(stepBy)}>
+        <button className="es-step" aria-label="More" onClick={() => step(1)}>
           <Icon name="plus" size={22} />
         </button>
       </div>
@@ -112,7 +124,7 @@ export function EntryEditor({ entry }: { entry: Entry }) {
         </div>
       </div>
 
-      <button className="primary-btn" onClick={update} disabled={!amount || amount <= 0}>
+      <button className="primary-btn" onClick={update} disabled={amount <= 0}>
         Save
       </button>
     </div>

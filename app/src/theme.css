@@ -446,6 +446,10 @@
 .entry-sheet .sheet-title h2 { font-size: 22px; line-height: 28px; }
 .entry-sheet .sheet-title p { margin: 2px 0 0; font-size: 15px; color: var(--ink-2); }
 .es-del { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -6px -10px 0 0; color: var(--ink-2); }
+.entry-sheet .segmented { margin-top: 24px; border-radius: 26px; background: color-mix(in srgb, var(--primary) 9%, transparent); }
+.entry-sheet .segmented button { min-width: 0; height: 44px; padding: 0 8px; border-radius: 22px; font-size: 15px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; }
+.entry-sheet .segmented button.on { color: var(--ink); background: color-mix(in srgb, var(--primary) 28%, transparent); box-shadow: none; }
+.entry-sheet .segmented + .es-amount { margin-top: 24px; }
 .es-amount { display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; gap: 12px; margin: 32px 0; }
 .es-step { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 28px; color: var(--on-tint); background: color-mix(in srgb, var(--primary) 20%, transparent); transition: opacity 0.15s; }
 .es-step:disabled { opacity: 0.35; }
@@ -456,7 +460,7 @@
 .es-pick svg { flex: none; }
 .es-pick select { position: absolute; inset: 0; width: 100%; opacity: 0; font-size: 16px; }
 .es-pick:focus-within { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 8px; }
-.es-unit { height: 44px; line-height: 44px; font-size: 16px; font-weight: 500; color: var(--ink-2); }
+.es-unit { height: 28px; line-height: 28px; font-size: 16px; font-weight: 500; color: var(--ink-2); }
 .es-rows { margin-bottom: 24px; }
 .es-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; font-size: 16px; font-weight: 500; border-top: 1px solid var(--hair); }
 .es-row > b { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
