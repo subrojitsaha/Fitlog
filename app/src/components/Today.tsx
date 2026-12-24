@@ -7,7 +7,8 @@ import { totals, useDayKcal, useEntries, useGoals, useSteps, useStreaks } from '
 import { AddFood } from './AddFood'
 import { EntryEditor } from './EntryEditor'
 import { NutrientsDay } from './NutrientsDay'
-import { Bar, Icon, PanelHeader, SwipeAction, SwipeRow, toast, useNav } from './ui'
+import { Plate } from './Plate'
+import { Icon, PanelHeader, SwipeAction, SwipeRow, toast, useNav } from './ui'
 import { WeekStrip } from './WeekStrip'
 import { MonthCalendar } from './MonthCalendar'
 
@@ -19,12 +20,10 @@ export function Today({ date, setDate }: { date: string; setDate: (d: string) =>
   const day = useDayKcal(date)
   const streaks = useStreaks()
   const t = totals(entries)
-  const eaten = t.kcal ?? 0
-  const left = day.goal - eaten
   const isToday = date === today()
 
   return (
-    <div className="screen">
+    <div className="screen home">
       <header className="today-head">
         <button
           className="today-title"
@@ -45,29 +44,16 @@ export function Today({ date, setDate }: { date: string; setDate: (d: string) =>
       </header>
       <WeekStrip date={date} setDate={setDate} logged={streaks?.loggedDays ?? new Set()} />
 
-      <section className="hero">
-        <div className="kcal-line">
-          <div className="kcal-head">
-            <span className="kcal-of">
-              <b>{Math.round(eaten).toLocaleString()}</b>
-              <small>/{day.goal.toLocaleString()}</small>
-              <StreakFlame />
-            </span>
-            <b className={left < 0 ? 'over' : ''}>
-              {Math.round(Math.abs(left)).toLocaleString()} <small>cal {left >= 0 ? 'left' : 'over'}</small>
-            </b>
-          </div>
-          <Bar value={eaten} max={day.goal} color="var(--haldi)" limit />
-        </div>
-        <div className="hero-macros">
-          <Macro label="Protein" value={t.protein ?? 0} goal={goals.protein} color="var(--protein)" />
-          <Macro label="Carbs" value={t.carbs ?? 0} goal={goals.carbs} color="var(--carbs)" />
-          <Macro label="Fat" value={t.fat ?? 0} goal={goals.fat} color="var(--fat)" />
-        </div>
+      <Plate t={t} goal={day.goal} />
+
+      <section className="macro-card">
+        <Macro label="Protein" kind="protein" value={t.protein ?? 0} goal={goals.protein} />
+        <Macro label="Carbs" kind="carbs" value={t.carbs ?? 0} goal={goals.carbs} />
+        <Macro label="Fat" kind="fat" value={t.fat ?? 0} goal={goals.fat} />
+        <button className="glass-btn" onClick={() => nav.push(<NutrientsDay date={date} />)}>
+          More nutrients
+        </button>
       </section>
-      <button className="more-link" onClick={() => nav.push(<NutrientsDay date={date} />)}>
-        More nutrients <Icon name="chevron-right" size={14} />
-      </button>
 
       <section className="meals-section">
         <div className="section-head">
@@ -122,15 +108,18 @@ export function Today({ date, setDate }: { date: string; setDate: (d: string) =>
   )
 }
 
-function Macro({ label, value, goal, color }: { label: string; value: number; goal: number; color: string }) {
+function Macro({ label, kind, value, goal }: { label: string; kind: 'protein' | 'carbs' | 'fat'; value: number; goal: number }) {
   const left = goal - value
+  const pct = goal > 0 ? Math.min(1, value / goal) * 100 : 0
   return (
-    <div className="macro">
-      <span className="macro-label">{label}</span>
-      <span className={`macro-val${left < 0 ? ' over' : ''}`}>
+    <div className={`macro-row ${kind}`}>
+      <span className="mr-label">{label}</span>
+      <span className="mr-bar">
+        <i style={{ width: `${pct}%` }} />
+      </span>
+      <span className={`mr-val${left < 0 ? ' over' : ''}`}>
         {Math.round(Math.abs(left))}g <small>{left >= 0 ? 'left' : 'over'}</small>
       </span>
-      <Bar value={value} max={goal} color={color} />
     </div>
   )
 }

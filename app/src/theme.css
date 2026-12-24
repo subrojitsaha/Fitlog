@@ -1,0 +1,177 @@
+/*
+  Night table theme. Loaded after index.css.
+  A near-black violet canvas, quiet cards with a lit top edge, and colour kept for food data.
+*/
+:root {
+  --bg: #f3f1fa;
+  --surface: #ffffff;
+  --surface-2: #f7f5fc;
+  --ink: #1a1528;
+  --ink-2: #443d57;
+  --muted: #6d6680;
+  --line: #e6e1f1;
+  --track: #ebe7f4;
+  --edge: rgba(60, 40, 120, 0.07);
+  --sky: rgba(107, 78, 240, 0.16);
+  --protein-fill: linear-gradient(90deg, #2f9e6a, #63cf98);
+  --carbs-fill: linear-gradient(90deg, #e39a0c, #f7c94b);
+  --fat-fill: linear-gradient(90deg, #d94f7d, #f58fae);
+  --glow-protein: #1fd68a;
+  --glow-carbs: #ff9f0a;
+  --glow-fat: #ff2f78;
+  --protein-text: #1f7a50;
+  --carbs-text: #8a5f00;
+  --fat-text: #b83a66;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0a0810;
+    --surface: #16131f;
+    --surface-2: #1e1a2a;
+    --ink: #f5f2fc;
+    --ink-2: #cfc9de;
+    --muted: #9a93ad;
+    --line: #272235;
+    --track: #262133;
+    --edge: rgba(255, 255, 255, 0.09);
+    --sky: rgba(112, 82, 245, 0.34);
+    --protein-text: #62d29b;
+    --carbs-text: #f7c04a;
+    --fat-text: #ff8fb0;
+  }
+}
+
+/* Light falls from behind the plate and fades before the meals. */
+.home { position: relative; isolation: isolate; }
+.home::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--safe-top) - 24px) -16px auto;
+  height: 640px;
+  background: radial-gradient(ellipse 78% 58% at 50% 50%, var(--sky), transparent 100%);
+  pointer-events: none;
+}
+
+/* Cards */
+.meal-card,
+.steps-widget,
+.macro-card,
+.nut-section,
+.day-mini,
+.card {
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+
+/* Week: a single capsule, the chosen day outlined in light. */
+.home .week {
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  box-shadow: inset 0 0 0 1px var(--edge);
+  border-radius: 26px;
+  padding: 8px 6px;
+  margin-left: 0;
+  margin-right: 0;
+}
+.home .week-day.sel { background: color-mix(in srgb, var(--primary) 20%, transparent); box-shadow: inset 0 0 0 1.5px var(--primary); }
+.home .week-day.sel .wd { color: var(--ink); }
+.home .week-day.sel .tick-empty { border-color: var(--primary); }
+
+/* Plate */
+.plate {
+  position: relative;
+  width: min(272px, 74vw);
+  aspect-ratio: 1;
+  margin: 4px auto 2px;
+  color: #fff;
+}
+.plate::before,
+.plate-glow {
+  content: '';
+  position: absolute;
+  inset: 8.5%;
+  border-radius: 50%;
+}
+.plate::before { background: radial-gradient(circle at 50% 30%, #35285f, #171029 78%); box-shadow: 0 18px 60px rgba(80, 50, 210, 0.35); }
+.plate-glow { transition: opacity 0.6s var(--ease); }
+/* Shade under the numbers keeps white text readable on any mix. */
+.plate-glow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(18, 10, 36, 0.66) 0 30%, rgba(18, 10, 36, 0.36) 52%, transparent 70%);
+}
+.plate svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.plate-track { fill: none; stroke: color-mix(in srgb, var(--primary) 20%, transparent); stroke-width: 14; }
+.plate-arc { fill: none; stroke-width: 14; stroke-linecap: round; transition: stroke-dasharray 0.7s var(--ease); }
+.plate-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.plate-text b {
+  font-family: var(--display);
+  font-size: 58px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+.plate-text span { font-size: 17px; font-weight: 600; margin-top: 4px; }
+.plate-text small { font-size: 13px; margin-top: 10px; color: rgba(255, 255, 255, 0.82); font-variant-numeric: tabular-nums; }
+
+/* Macros: the name wears the colour, the bar carries the amount. */
+.macro-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px 20px 16px;
+  border-radius: 32px;
+  background: var(--surface);
+}
+.macro-row { display: grid; grid-template-columns: 58px 1fr 76px; align-items: center; gap: 12px; }
+.mr-label { font-size: 15px; font-weight: 600; }
+.mr-bar { height: 16px; border-radius: 8px; background: var(--track); overflow: hidden; }
+.mr-bar i { display: block; height: 100%; border-radius: 8px; transition: width 0.6s var(--ease); }
+.mr-val { text-align: right; font-family: var(--display); font-size: 18px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mr-val small { font-family: var(--text); font-size: 13px; font-weight: 500; color: var(--muted); }
+.mr-val.over { color: var(--over); }
+.macro-row.protein .mr-label { color: var(--protein-text); }
+.macro-row.carbs .mr-label { color: var(--carbs-text); }
+.macro-row.fat .mr-label { color: var(--fat-text); }
+.macro-row.protein i { background: var(--protein-fill); }
+.macro-row.carbs i { background: var(--carbs-fill); }
+.macro-row.fat i { background: var(--fat-fill); }
+.glass-btn {
+  height: 48px;
+  margin-top: 6px;
+  border-radius: 24px;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--edge);
+  font-size: 15px;
+  font-weight: 600;
+}
+.glass-btn:active { transform: scale(0.98); }
+
+/* Meals and tracker */
+.meal-card,
+.steps-widget { border-radius: 30px; }
+.home .meal-add { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--edge); }
+
+@media (prefers-color-scheme: dark) {
+  .segmented { background: var(--surface); }
+  .segmented button.on { background: #352d4d; }
+  .sw-sync { background: rgba(43, 164, 217, 0.18); color: #74ccf2; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plate-glow, .plate-arc, .mr-bar i { transition: none; }
+}
+
+/* Tabs slide in from the side; without this the page briefly widens and the dock drifts on phones. */
+.tab-content { overflow-x: clip; }

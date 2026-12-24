@@ -7,6 +7,7 @@ import { maybeSyncSheet } from './lib/sheet'
 import { expandRecipeEntries } from './lib/db'
 import '@fontsource-variable/bricolage-grotesque/opsz.css'
 import './index.css'
+import './theme.css'
 
 registerSW({ immediate: true })
 void navigator.storage?.persist?.()
