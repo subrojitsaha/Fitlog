@@ -1,10 +1,11 @@
-import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState, type ReactNode } from 'react'
 import { db, DEFAULT_GOALS, getSetting, save, setSetting, SYNCED_TABLES, type Goals } from '../lib/db'
 import { syncNow } from '../lib/sync'
+import { useLive, useSetting } from '../lib/live'
 import { useGoals } from '../lib/stats'
 import { syncSheet } from '../lib/sheet'
 import { AmountField } from './AmountField'
+import { Fold } from './motion'
 import { Icon, NumberInput, PanelHeader, toast, useNav } from './ui'
 
 /**
@@ -14,8 +15,9 @@ import { Icon, NumberInput, PanelHeader, toast, useNav } from './ui'
 export function Settings() {
   const nav = useNav()
   const goals = useGoals()
-  const sheet = useLiveQuery(() => getSetting('sheetUrl', ''), [])
-  const hasSteps = useLiveQuery(async () => (await db.steps.filter((s) => !s.deleted).count()) > 0, [])
+  const sheet = useSetting('sheetUrl', '')
+  const checked = useSetting('sheetLastSync', 0)
+  const hasSteps = useLive('hasSteps', async () => (await db.steps.filter((s) => !s.deleted).count()) > 0)
   const g = gramsOf(goals.kcal, splitOf(goals))
   return (
     <div className="screen saved settings">
@@ -28,7 +30,7 @@ export function Settings() {
         <Row title="Burned calories" value={`${goals.activePct ?? 100}% added`} onOpen={() => nav.push(<BurnedShare goals={goals} />, { sheet: true })} />
       </Group>
       <Group title="Connections">
-        <Row title="Food sheet" value={sheet === undefined ? '' : sheet ? 'Connected' : 'Not set up'} onOpen={() => nav.push(<SheetPage />)} />
+        <Row title="Food sheet" value={sheet === undefined ? '' : sheet ? 'Connected' : 'Not set up'} onOpen={() => nav.push(<SheetPage link={sheet ?? ''} checked={checked ?? 0} />)} />
         <Row title="Steps from Apple Health" value={hasSteps === undefined ? '' : hasSteps ? 'Connected' : 'Not set up'} onOpen={() => nav.push(<HealthPage />)} />
       </Group>
       <Group title="Your data">
@@ -42,7 +44,7 @@ export function Settings() {
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="st-group">
-      <h2>{title}</h2>
+      <h2 className="label">{title}</h2>
       <div className="card list">{children}</div>
     </section>
   )
@@ -177,20 +179,13 @@ function SettingSheet({ title, body, children }: { title: string; body?: string;
   )
 }
 
-function SheetPage() {
-  const [saved, setSaved] = useState<string | null>(null)
-  const [url, setUrl] = useState('')
+function SheetPage({ link, checked }: { link: string; checked: number }) {
+  const [saved, setSaved] = useState(link)
+  const [url, setUrl] = useState(link)
   const [editing, setEditing] = useState(false)
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
-  const [last, setLast] = useState(0)
-  useEffect(() => {
-    void getSetting('sheetUrl', '').then((u) => {
-      setSaved(u)
-      setUrl(u)
-    })
-    void getSetting('sheetLastSync', 0).then(setLast)
-  }, [])
+  const [last, setLast] = useState(checked)
   async function pull() {
     setBusy(true)
     setMsg('')
@@ -215,22 +210,20 @@ function SheetPage() {
       <PanelHeader title="Food sheet" />
       <div className="panel-body st-page">
         <p className="st-text">Foods in your Google Sheet show up in My foods, and its Log tab fills your diary. The app checks it by itself while it's open.</p>
-        {saved !== null && form && (
+        <Fold open={form} gap={20}>
           <label className="field">
             <span>Sheet link</span>
             <input className="input" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://docs.google.com/spreadsheets/d/…" inputMode="url" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
           </label>
-        )}
+        </Fold>
         {(msg || (last > 0 && !form)) && (
           <p className="st-note" role="status">
             {msg || `Last checked ${new Date(last).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}`}
           </p>
         )}
-        {saved !== null && (
-          <button className="primary-btn" disabled={!url.trim() || busy} onClick={pull}>
-            {busy ? 'Checking' : form ? 'Save and connect' : 'Check now'}
-          </button>
-        )}
+        <button className="primary-btn" disabled={!url.trim() || busy} onClick={pull}>
+          {busy ? 'Checking' : form ? 'Save and connect' : 'Check now'}
+        </button>
         {saved && (
           <button
             className="st-quiet"
@@ -317,19 +310,17 @@ function HealthPage() {
       <div className="panel-body st-page">
         <p className="st-text">An iPhone Shortcut sends your steps to your food sheet, and the app reads them from there. You set it up once, in about 10 minutes.</p>
         <div className="card st-steps">
-          <details className="raw">
-            <summary>1. Add the script to your sheet</summary>
+          <Guide title="1. Add the script to your sheet">
             <p className="muted small">In the sheet on a computer: Extensions, Apps Script. Replace everything with this, save, then Deploy, New deployment, type Web app, Execute as Me, Who has access Anyone. Copy the Web app URL.</p>
             <button className="ghost-btn wide" onClick={() => copy(STEPS_SCRIPT, 'Script')}>
               <Icon name="copy" size={16} /> Copy script
             </button>
-          </details>
-          <details className="raw">
-            <summary>2. Make the Shortcut</summary>
+          </Guide>
+          <Guide title="2. Make the Shortcut">
             <p className="muted small">
               New shortcut named Fitlog steps: Find Health Samples (Type is Steps, Start Date is today), Calculate Statistics (Sum). Then Find Health Samples again (Type is Active Energy, Start Date is today), Calculate Statistics (Sum). Then URL: your Web app URL, then ?steps= and the first Sum, then &active= and the second Sum. Then Get Contents of URL. To also fix yesterday after midnight, add a second block: Date (Current Date), Adjust Date (Get Start of Day) as Today start, Adjust Date (Subtract 1 day from Today start) as Yesterday start, the same two Find Health Samples with Start Date is between Yesterday start and Today start, each with Calculate Statistics (Sum), Format Date (Yesterday start, custom yyyy-MM-dd), then Get Contents of URL with ?steps=, &active=, and &date= the formatted date. Then in Automation, add Time of Day automations (for example 1 PM, 6 PM and 10 PM) with Automation on.
             </p>
-          </details>
+          </Guide>
         </div>
         <label className="field">
           <span>Shortcut name, used by Sync on Home</span>
@@ -352,6 +343,19 @@ function HealthPage() {
         </button>
       </div>
     </>
+  )
+}
+
+function Guide({ title, children }: { title: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <section>
+      <button className="nu-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <h3>{title}</h3>
+        <Icon name="chevron-down" size={18} />
+      </button>
+      <Fold open={open}>{children}</Fold>
+    </section>
   )
 }
 

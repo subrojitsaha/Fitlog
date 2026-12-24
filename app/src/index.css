@@ -184,8 +184,8 @@ p {
   align-items: center;
   border-radius: 31px;
   background: color-mix(in srgb, var(--surface) 78%, transparent);
-  backdrop-filter: saturate(1.8) blur(20px);
   -webkit-backdrop-filter: saturate(1.8) blur(20px);
+  backdrop-filter: saturate(1.8) blur(20px);
   box-shadow: 0 0 0 1px var(--line), 0 10px 30px rgba(20, 30, 26, 0.12);
 }
 
@@ -261,8 +261,8 @@ p {
   align-items: center;
   padding: calc(var(--safe-top) + 18px) 10px 8px;
   background: color-mix(in srgb, var(--bg) 84%, transparent);
-  backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
 }
 
 .panel-header h1 {
@@ -2783,34 +2783,9 @@ body:has(.tray) .toast {
   transition: transform 0.38s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-.tab-pane {
-  animation: tab-in 0.32s cubic-bezier(0.32, 0.72, 0, 1) both;
-}
-
-.tab-pane.from-left {
-  --tab-from: -28px;
-}
-
-.tab-pane.from-right {
-  --tab-from: 28px;
-}
-
-@keyframes tab-in {
-  from {
-    opacity: 0;
-    transform: translateX(var(--tab-from, 28px));
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .tab-pill,
-  .tab-pane {
+  .tab-pill {
     transition: none;
-    animation: none;
   }
 }
 
@@ -2872,8 +2847,8 @@ body:has(.tray) .toast {
 .fab {
   height: 60px;
   box-sizing: border-box;
-  backdrop-filter: blur(24px) saturate(1.8);
   -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  backdrop-filter: blur(24px) saturate(1.8);
 }
 
 .tabbar {
@@ -3002,8 +2977,8 @@ body:has(.tray) .toast {
 .tabbar {
   padding: 0 4px;
   background: rgba(255, 255, 255, 0.42);
-  backdrop-filter: blur(14px) saturate(2) brightness(1.06);
   -webkit-backdrop-filter: blur(14px) saturate(2) brightness(1.06);
+  backdrop-filter: blur(14px) saturate(2) brightness(1.06);
   border: 0.5px solid rgba(255, 255, 255, 0.75);
   box-shadow:
     inset 0 1px 1px rgba(255, 255, 255, 0.95),
@@ -3037,11 +3012,11 @@ body:has(.tray) .toast {
   }
   .tab-pill { background: rgba(255, 255, 255, 0.12); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.14); }
 }
-.fab svg path { stroke-width: 2.8; }
+.fab svg path { stroke-width: 2.4; }
 .tabbar {
   background: rgba(255, 255, 255, 0.55);
-  backdrop-filter: blur(22px) saturate(2) brightness(1.04);
   -webkit-backdrop-filter: blur(22px) saturate(2) brightness(1.04);
+  backdrop-filter: blur(22px) saturate(2) brightness(1.04);
 }
 .kcal-head small {
   font-size: 14px;
@@ -3080,8 +3055,8 @@ body:has(.tray) .toast {
 @media (prefers-color-scheme: dark) {
   .tabbar {
     background: rgba(36, 32, 52, 0.62);
-    backdrop-filter: blur(22px) saturate(1.6);
     -webkit-backdrop-filter: blur(22px) saturate(1.6);
+    backdrop-filter: blur(22px) saturate(1.6);
     border: 0.5px solid rgba(255, 255, 255, 0.12);
     box-shadow:
       inset 0 1px 1px rgba(255, 255, 255, 0.10),
@@ -3101,8 +3076,6 @@ body:has(.tray) .toast {
 }
 
 /* Add screen v2: sync in header, quick add beside search */
-.sync-head { margin-left: auto; }
-.sync-head.spinning svg { animation: sync-spin 0.9s linear infinite; }
 @keyframes sync-spin { to { transform: rotate(360deg); } }
 .panel-header-right { align-items: center; gap: 8px; }
 .search-row { display: flex; gap: 10px; align-items: stretch; }
@@ -3132,14 +3105,10 @@ body:has(.tray) .toast {
 .panel-body .list .row-sub { margin-top: 5px; }
 .list-title { padding-top: 18px; padding-bottom: 8px; }
 .row-sub .sep { font-style: normal; margin: 0 7px; opacity: 0.45; }
-.sync-head { background: color-mix(in srgb, #2BA4D9 14%, transparent); color: #1A7FAE; }
 .quick-btn { background: var(--primary); color: #fff; padding: 0 18px; }
 .search { gap: 8px; padding-left: 18px; }
-.search input::placeholder { color: var(--muted); opacity: 1; }
+
 .search > svg { color: var(--muted); flex: none; }
-@media (prefers-color-scheme: dark) {
-  .sync-head { color: #6CC8F0; }
-}
 
 /* Add screen v4 */
 .quick-btn { background: color-mix(in srgb, var(--primary) 16%, transparent); color: #3B23A8; padding: 0 14px; font-size: 14px; }

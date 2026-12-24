@@ -3,7 +3,9 @@ import { createRoot } from 'react-dom/client'
 import { registerSW } from 'virtual:pwa-register'
 import { raiseDefaultSteps } from './lib/db'
 import App from './App.tsx'
+import { animateIconTaps } from './components/icons'
 import { initSync } from './lib/sync'
+import { warmLists } from './lib/live'
 import { maybeSyncSheet } from './lib/sheet'
 import { expandRecipeEntries } from './lib/db'
 import '@fontsource-variable/bricolage-grotesque/opsz.css'
@@ -13,6 +15,7 @@ import './theme.css'
 registerSW({ immediate: true })
 void navigator.storage?.persist?.()
 initSync()
+animateIconTaps()
 // Food logged from chat lands in the sheet; pull it on open, on return, and every 15 s while the app is on screen.
 void expandRecipeEntries()
 void maybeSyncSheet(0)
@@ -31,6 +34,7 @@ setInterval(() => {
 }, 15 * 1000)
 
 void raiseDefaultSteps()
+void warmLists()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

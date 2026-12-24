@@ -1,14 +1,16 @@
 import type { ReactNode } from 'react'
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { db, getSetting, MEAL_SLOTS, entryTotal, save, uid, type Entry, type MealSlot } from '../lib/db'
 import { friendlyDate, shiftDate, today } from '../lib/dates'
 import { type Nutrients } from '../lib/nutrients'
 import { totals, useDayKcal, useEntries, useGoals, useSteps, useStreaks } from '../lib/stats'
 import { AddFood } from './AddFood'
 import { EntryEditor } from './EntryEditor'
+import { FoodFacts } from './FoodFacts'
 import { MealMacros } from './MealMacros'
 import { NutrientsDay } from './NutrientsDay'
-import { Icon, DayHeader, SwipeAction, SwipeRow, toast, useNav } from './ui'
+import { Fold, Num, Swap, watchList } from './motion'
+import { Icon, DayHeader, SwipeAction, SwipeRow, toast, useDay, useNav } from './ui'
 import { SkyGlow } from './SkyGlow'
 import { WeekStrip } from './WeekStrip'
 import { MonthCalendar } from './MonthCalendar'
@@ -61,16 +63,16 @@ export function Today({ date, setDate }: { date: string; setDate: (d: string) =>
           </span>
           <div className="dc-main">
             <span className="dc-label">Calories {left >= 0 ? 'left' : 'over'}</span>
-            <b className={left < 0 ? 'over' : undefined}>{Math.round(Math.abs(left))}</b>
+            <b className={left < 0 ? 'over' : undefined}><Num value={Math.abs(left)} /></b>
           </div>
         </div>
         <Meter value={eaten} max={day.goal} color={left < 0 ? 'var(--over)' : 'var(--primary)'} />
         <div className="dc-foot">
           <span>
-            <b>{Math.round(eaten)}</b> eaten
+            <b><Num value={eaten} /></b> eaten
           </span>
           <span>
-            <b>{Math.round(day.goal)}</b> target
+            <b><Num value={day.goal} /></b> target
           </span>
         </div>
       </section>
@@ -127,7 +129,7 @@ export function Today({ date, setDate }: { date: string; setDate: (d: string) =>
             </div>
             <span className="sw-label">Burned calories</span>
             <b className="tt-val">
-              {Math.round(day.active)} <small>cal</small>
+              <Num value={day.active} /> <small>cal</small>
             </b>
           </div>
         </div>
@@ -268,7 +270,7 @@ function Macro({ label, kind, value, goal }: { label: string; kind: MacroKind; v
       </MiniRing>
       <span className="mt-label">{label}</span>
       <span className={`mt-val${left < 0 ? ' over' : ''}`}>
-        {Math.round(Math.abs(left))}g <small>{left >= 0 ? 'left' : 'over'}</small>
+        <Num value={Math.abs(left)} />g <small>{left >= 0 ? 'left' : 'over'}</small>
       </span>
     </div>
   )
@@ -288,18 +290,18 @@ function MealCard({ date, meal, label, entries }: { date: string; meal: MealSlot
         </div>
         {entries.length ? (
           <>
-            <p className="mc-items">
+            <p key={entries[0].id} className="mc-items fade">
               <span className="mc-first">{entries[0].name}</span>
               {entries.length > 1 && <span className="mc-more">and {entries.length - 1} more</span>}
             </p>
           </>
         ) : (
-          <p className="mc-items muted">Nothing yet</p>
+          <p className="mc-items muted fade">Nothing yet</p>
         )}
       </div>
       {entries.length > 0 && (
         <span className="mc-kcal">
-          {Math.round(t.kcal ?? 0)} <small>cal</small>
+          <Num value={t.kcal ?? 0} /> <small>cal</small>
         </span>
       )}
       <button
@@ -315,29 +317,31 @@ function MealCard({ date, meal, label, entries }: { date: string; meal: MealSlot
 
 /** Full diary for one day: every meal, every dish, in order. */
 export function DiaryDay({ date: start, focus }: { date: string; focus?: MealSlot }) {
-  const [date, setDate] = useState(start)
+  const { date, setDate } = useDay(start)
   const entries = useEntries(date)
   const t = totals(entries)
   const ref = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    if (!focus) return
-    const el = ref.current?.querySelector(`[data-meal="${focus}"]`)
-    // Wait for the screen to slide in before scrolling within it.
-    const id = setTimeout(() => el?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 340)
-    return () => clearTimeout(id)
+  // Start at the tapped meal, so the page slides in already in place.
+  useLayoutEffect(() => {
+    const el = focus && ref.current?.querySelector(`[data-meal="${focus}"]`)
+    const panel = ref.current?.closest('.panel')
+    const header = panel?.querySelector('.panel-header')
+    if (el && panel && header) panel.scrollTop = el.getBoundingClientRect().top - header.getBoundingClientRect().height - 16
   }, [focus])
   return (
     <>
       <SkyGlow level="faint" />
       <DayHeader date={date} setDate={setDate} />
-      <div className="panel-body diary" ref={ref}>
-        <DaySum t={t} />
-        <div className="diary-meals">
-          {MEAL_SLOTS.map((m) => (
-            <MealSection key={m.key} date={date} meal={m.key} label={m.label} entries={entries.filter((e) => e.meal === m.key)} />
-          ))}
+      <Swap id={date} order={date} className="days">
+        <div className="panel-body diary" ref={ref}>
+          <DaySum t={t} />
+          <div className="diary-meals">
+            {MEAL_SLOTS.map((m) => (
+              <MealSection key={m.key} date={date} meal={m.key} label={m.label} entries={entries.filter((e) => e.meal === m.key)} />
+            ))}
+          </div>
         </div>
-      </div>
+      </Swap>
     </>
   )
 }
@@ -352,7 +356,7 @@ async function runStepsShortcut() {
 /** Streak icon: a gold bolt, so the flame belongs to burned calories alone. */
 function StreakBolt() {
   return (
-    <svg className="streak-icon" viewBox="0 0 24 28" width="20" height="24" aria-hidden="true">
+    <svg className="ic ic-pop streak-icon" viewBox="0 0 24 28" width="20" height="24" aria-hidden="true">
       <defs>
         <linearGradient id="sb-body" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#FFE98A" />
@@ -466,13 +470,15 @@ function MealSection({ date, meal, label, entries }: { date: string; meal: MealS
   }
 
   return (
-    <section className="meal" data-meal={meal}>
+    <section className="meal" data-meal={meal} ref={watchList}>
       <header className="meal-head">
         <div className="mh-text">
           <h2>
-            {label} {entries.length > 0 && <small>({Math.round(t.kcal ?? 0)} cal)</small>}
+            {label} {entries.length > 0 && <small>(<Num value={t.kcal ?? 0} /> cal)</small>}
           </h2>
-          {entries.length > 0 && <MealMacros t={t} />}
+          <Fold open={entries.length > 0}>
+            <MealMacros t={t} />
+          </Fold>
         </div>
         <button className="meal-add" aria-label={`Add to ${label}`} onClick={() => nav.push(<AddFood date={date} meal={meal} />)}>
           <Icon name="plus" size={20} />
@@ -482,39 +488,32 @@ function MealSection({ date, meal, label, entries }: { date: string; meal: MealS
         const n = entryTotal(e)
         return (
           <SwipeRow key={e.id} onClick={() => nav.push(<EntryEditor entry={e} />, { sheet: true })} onDelete={() => void remove(e)}>
-            <div className="row-main">
-              <div className="row-title">{e.name}</div>
-              {e.sub && <div className="row-sub">{e.sub}</div>}
-            </div>
-            <div className="sv-side">
-              <div className="sv-kcal">{Math.round(n.kcal ?? 0)} cal</div>
-              <div className="row-sub">{Math.round(n.protein ?? 0)}g protein</div>
-            </div>
+            <FoodFacts name={e.name} sub={e.sub} n={n} />
           </SwipeRow>
         )
       })}
-      {entries.length === 0 ? (
+      <Fold open={entries.length === 0}>
         <SwipeAction label={`Copy ${label.toLowerCase()} from ${before}`} onAction={() => !busy && void copyYesterday()}>
           Swipe right to copy {before}
         </SwipeAction>
-      ) : null}
+      </Fold>
     </section>
   )
 }
 
 /** What the day adds up to so far. */
-function DaySum({ t }: { t: Nutrients }) {
+export function DaySum({ t, label = 'Eaten so far' }: { t: Nutrients; label?: string }) {
   return (
-    <section className="day-sum" aria-label="Eaten so far">
+    <section className="day-sum" aria-label={label}>
       <div>
         <FoodBowl />
-        <b>{Math.round(t.kcal ?? 0)}</b>
+        <b><Num value={t.kcal ?? 0} /></b>
         <span>Calories</span>
       </div>
       {(['protein', 'carbs', 'fat'] as const).map((k) => (
         <div key={k}>
           <MacroArt kind={k} />
-          <b>{Math.round(t[k] ?? 0)}g</b>
+          <b><Num value={t[k] ?? 0} />g</b>
           <span>{k[0].toUpperCase() + k.slice(1)}</span>
         </div>
       ))}

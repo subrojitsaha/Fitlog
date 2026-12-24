@@ -6,6 +6,8 @@ import { SkyGlow } from './components/SkyGlow'
 import { Today } from './components/Today'
 import { AddFood } from './components/AddFood'
 import { Icon, NavContext, Panel, Sheet, ToastHost, useNavStack } from './components/ui'
+import { Swap } from './components/motion'
+import { playIcon } from './components/icons'
 import type { MealSlot } from './lib/db'
 
 /** Guess the meal from the time of day, so the + button needs no extra choice. */
@@ -22,7 +24,7 @@ type Tab = 'today' | 'library' | 'settings'
 const TABS: { key: Tab; label: string; icon: string }[] = [
   { key: 'today', label: 'Home', icon: 'home' },
   { key: 'library', label: 'Saved', icon: 'bowl' },
-  { key: 'settings', label: 'Settings', icon: 'gear' },
+  { key: 'settings', label: 'Settings', icon: 'sliders' },
 ]
 
 /**
@@ -46,11 +48,11 @@ function StatusBarTint({ sky, dim }: { sky: boolean; dim: boolean }) {
 
 export default function App() {
   const [tab, setTabRaw] = useState<Tab>('today')
-  const [dir, setDir] = useState<'left' | 'right'>('right')
+  const scrolled = useRef(0)
   const tabIndex = TABS.findIndex((t) => t.key === tab)
   const setTab = (next: Tab) => {
     if (next === tab) return
-    setDir(TABS.findIndex((t) => t.key === next) > tabIndex ? 'right' : 'left')
+    scrolled.current = window.scrollY
     setTabRaw(next)
     window.scrollTo(0, 0)
   }
@@ -82,6 +84,13 @@ export default function App() {
     setDragX(null)
     setTab(TABS[i].key)
   }
+  // Sliding the pill to a tab moves its icon too, not only a tap.
+  const shownTab = useRef(tab)
+  useEffect(() => {
+    if (shownTab.current === tab) return
+    shownTab.current = tab
+    playIcon(barRef.current?.querySelector('button.on'))
+  }, [tab])
   const [date, setDate] = useState(today())
   const { stack, api } = useNavStack()
   const topPanel = stack.filter((p) => !p.sheet && !p.closing).pop()
@@ -101,14 +110,14 @@ export default function App() {
 
   return (
     <NavContext.Provider value={api}>
-      <div className="app" aria-hidden={stack.length > 0 && !stack[stack.length - 1].closing}>
+      <div className={`app${stack[0] && !stack[0].sheet && !stack[0].closing ? ' under' : ''}`} aria-hidden={stack.length > 0 && !stack[stack.length - 1].closing}>
         <SkyGlow level={tab === 'today' ? 'full' : 'soft'} />
         <main className="tab-content">
-          <div key={tab} className={`tab-pane from-${dir}`}>
+          <Swap id={tab} order={tabIndex} scrolled={scrolled}>
             {tab === 'today' && <Today date={date} setDate={setDate} />}
             {tab === 'library' && <Library />}
             {tab === 'settings' && <Settings />}
-          </div>
+          </Swap>
         </main>
         <div className="dock">
           <nav
@@ -129,7 +138,7 @@ export default function App() {
             />
             {TABS.map((t) => (
               <button key={t.key} className={tab === t.key ? 'on' : ''} onClick={() => setTab(t.key)} aria-current={tab === t.key ? 'page' : undefined}>
-                <Icon name={t.icon} size={21} />
+                <Icon name={t.icon} size={23} />
                 <span>{t.label}</span>
               </button>
             ))}
@@ -140,13 +149,13 @@ export default function App() {
           </button>
         </div>
       </div>
-      {stack.map((p) =>
+      {stack.map((p, i) =>
         p.sheet ? (
           <Sheet key={p.key} closing={p.closing}>
             {p.node}
           </Sheet>
         ) : (
-          <Panel key={p.key} closing={p.closing}>
+          <Panel key={p.key} closing={p.closing} under={!!stack[i + 1] && !stack[i + 1].sheet && !stack[i + 1].closing}>
             {p.node}
           </Panel>
         ),

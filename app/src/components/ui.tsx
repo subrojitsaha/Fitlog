@@ -1,6 +1,10 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { friendlyDate, shiftDate } from '../lib/dates'
+import { Icon } from './icons'
+import { closeRow, useRowGrow } from './motion'
 import { useSwipeBack } from './useSwipeBack'
+
+export { Icon }
 
 // ---------- Navigation: a stack of full-screen panels and bottom sheets ----------
 
@@ -21,6 +25,9 @@ export interface StackItem {
   closing?: boolean
 }
 
+/** How long a page or sheet takes to leave. Matches --leave in theme.css. */
+const LEAVE = 340
+
 export function useNavStack() {
   const [stack, setStack] = useState<StackItem[]>([])
   const seq = useRef(0)
@@ -30,24 +37,28 @@ export function useNavStack() {
     pop: () => {
       // A second tap while the page is still sliding away must not close the one below it too.
       setStack((s) => (s.at(-1)?.closing ? s : s.map((p, i) => (i === s.length - 1 ? { ...p, closing: true } : p))))
-      setTimeout(clean, 240)
+      setTimeout(clean, LEAVE)
     },
     popAll: () => {
       setStack((s) => s.map((p) => ({ ...p, closing: true })))
-      setTimeout(clean, 240)
+      setTimeout(clean, LEAVE)
     },
   }
   return { stack, api }
 }
 
-export function Panel({ children, closing }: { children: ReactNode; closing?: boolean }) {
+/** `under`: another page lies on top, so this one rests a little to the left, ready to slide back. */
+export function Panel({ children, closing, under }: { children: ReactNode; closing?: boolean; under?: boolean }) {
   useScrollLock()
   const ref = useRef<HTMLDivElement>(null)
   useSwipeBack(ref, closing)
   return (
-    <div ref={ref} className={`panel${closing ? ' closing' : ''}`}>
-      {children}
-    </div>
+    <>
+      <div className={`panel-shade${closing ? ' closing' : ''}`} aria-hidden="true" />
+      <div ref={ref} className={`panel${closing ? ' closing' : ''}${under ? ' under' : ''}`}>
+        {children}
+      </div>
+    </>
   )
 }
 
@@ -97,9 +108,10 @@ export function Sheet({ children, closing }: { children: ReactNode; closing?: bo
     if (!drag.current || !ref.current) return
     const { dy } = drag.current
     drag.current = null
+    // Leaving carries on from where the finger let go.
+    if (dy > 90) return nav.pop()
     ref.current.style.transition = ''
     ref.current.style.transform = ''
-    if (dy > 90) nav.pop()
   }
   return (
     <div className={`sheet-wrap${closing ? ' closing' : ''}`}>
@@ -127,6 +139,12 @@ export function PanelHeader({ title, onBack, right, backLabel = 'Back' }: { titl
   )
 }
 
+/** The day a page shows. */
+export function useDay(start: string) {
+  const [date, setDate] = useState(start)
+  return { date, setDate }
+}
+
 /** Header for pages that show one day: the date is centred on the same line as every other title, with an arrow on each side. */
 export function DayHeader({ date, setDate }: { date: string; setDate: (d: string) => void }) {
   const nav = useNav()
@@ -139,40 +157,17 @@ export function DayHeader({ date, setDate }: { date: string; setDate: (d: string
         <button aria-label="Previous day" onClick={() => setDate(shiftDate(date, -1))}>
           <Icon name="chevron-left" size={20} />
         </button>
-        <h1>{friendlyDate(date)}</h1>
+        <h1>
+          <span key={date} className="fade">
+            {friendlyDate(date)}
+          </span>
+        </h1>
         <button aria-label="Next day" onClick={() => setDate(shiftDate(date, 1))}>
           <Icon name="chevron-right" size={20} />
         </button>
       </div>
     </header>
   )
-}
-
-/** Animate a number towards its new value, so changes read as changes. */
-export function useCountUp(target: number, ms = 450): number {
-  const [v, setV] = useState(target)
-  const from = useRef(target)
-  useEffect(() => {
-    const start = performance.now()
-    const a = from.current
-    if (a === target || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      from.current = target
-      setV(target)
-      return
-    }
-    let raf = 0
-    const tick = (t: number) => {
-      const k = Math.min(1, (t - start) / ms)
-      const e = 1 - Math.pow(1 - k, 3)
-      const cur = a + (target - a) * e
-      from.current = cur
-      setV(cur)
-      if (k < 1) raf = requestAnimationFrame(tick)
-    }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
-  }, [target, ms])
-  return v
 }
 
 const SWIPE_W = 88
@@ -298,9 +293,11 @@ export function SwipeAction({ children, label, onAction }: { children: ReactNode
 /** Row that reveals a delete action when swiped left. */
 export function SwipeRow({ children, onDelete, onClick }: { children: ReactNode; onDelete: () => void; onClick: () => void }) {
   const { open, settle, face } = useSwipe(-1)
+  const box = useRef<HTMLDivElement>(null)
+  useRowGrow(box)
   return (
-    <div className="swipe">
-      <button className="swipe-del" onClick={onDelete} tabIndex={open ? 0 : -1}>
+    <div className="swipe" ref={box}>
+      <button className="swipe-del" onClick={() => closeRow(box.current, onDelete)} tabIndex={open ? 0 : -1}>
         <Icon name="trash" size={18} /> Delete
       </button>
       <div {...face}>
@@ -309,45 +306,6 @@ export function SwipeRow({ children, onDelete, onClick }: { children: ReactNode;
         </button>
       </div>
     </div>
-  )
-}
-
-// ---------- Icons (hand-drawn, 24px grid, stroke) ----------
-
-const PATHS: Record<string, string> = {
-  'chevron-left': 'M15 5l-7 7 7 7',
-  'chevron-right': 'M9 5l7 7-7 7',
-  plus: 'M12 5v14M5 12h14',
-  minus: 'M5 12h14',
-  close: 'M6 6l12 12M18 6L6 18',
-  search: 'M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM20 20l-4-4',
-  camera: 'M4 8h3l2-3h6l2 3h3v11H4zM12 11a3 3 0 1 1 0 6 3 3 0 0 1 0-6z',
-  flame: 'M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4 1-1 1-4 1-7z',
-  foot: 'M8 3c2 0 3 2 3 5s-1 5-3 5-3-2-3-5 1-5 3-5zM6 15h4v2a2 2 0 0 1-4 0zM16 7c2 0 3 2 3 5s-1 5-3 5-3-2-3-5 1-5 3-5zM14 19h4v.5a2 2 0 0 1-4 0z',
-  home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z',
-  book: 'M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4zM5 16a4 4 0 0 1 4-4h10',
-  chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
-  gear: 'M12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1',
-  bolt: 'M13 3L5 14h6l-1 7 8-11h-6z',
-  trash: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13',
-  edit: 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',
-  check: 'M5 12l5 5 9-10',
-  copy: 'M9 9h10v10H9zM5 15V5h10',
-  sync: 'M20 8a8 8 0 0 0-15-2M4 4v4h4M4 16a8 8 0 0 0 15 2M20 20v-4h-4',
-  bowl: 'M3 11h18a9 9 0 0 1-18 0zM8 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4',
-  'chevron-down': 'M6 9l6 6 6-6',
-  bookmark: 'M7 4h10v16l-5-4-5 4z',
-  dumbbell: 'M3.5 9.5v5M7 6.5v11M17 6.5v11M20.5 9.5v5M7 12h10',
-  wheat: 'M12 21V8.5M12 8.5c-2.3-1.6-2.3-3.9 0-6 2.3 2.1 2.3 4.4 0 6zM12 14c-3.2.2-5-1.4-5.2-4.6 3.2-.2 5 1.4 5.2 4.6zM12 14c3.2.2 5-1.4 5.2-4.6-3.2-.2-5 1.4-5.2 4.6zM12 19c-3.2.2-5-1.4-5.2-4.6 3.2-.2 5 1.4 5.2 4.6zM12 19c3.2.2 5-1.4 5.2-4.6-3.2-.2-5 1.4-5.2 4.6z',
-  drop: 'M12 3c3 3.8 6 7.2 6 11a6 6 0 0 1-12 0c0-3.8 3-7.2 6-11zM9.2 14.5a2.8 2.8 0 0 0 2.3 2.6',
-  leaf: 'M5 19C5 9 11 5 20 4c-1 9-5 15-15 15zM5 19l8-8',
-}
-
-export function Icon({ name, size = 20 }: { name: keyof typeof PATHS | string; size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d={PATHS[name]} />
-    </svg>
   )
 }
 
@@ -404,8 +362,10 @@ function round(v: number) {
 }
 
 export function Segmented<T extends string>({ options, value, onChange }: { options: { key: T; label: string }[]; value: T; onChange: (v: T) => void }) {
+  const at = options.findIndex((o) => o.key === value)
   return (
     <div className="segmented" role="tablist">
+      {at >= 0 && <span className="seg-pill" aria-hidden="true" style={{ width: `calc((100% - 8px) / ${options.length})`, transform: `translateX(${at * 100}%)` }} />}
       {options.map((o) => (
         <button key={o.key} role="tab" aria-selected={o.key === value} className={o.key === value ? 'on' : ''} onClick={() => onChange(o.key)}>
           {o.label}
@@ -436,13 +396,19 @@ export function toast(text: string, action?: ToastMsg['action']) {
   toastFn?.({ text, action })
 }
 export function ToastHost() {
-  const [msg, setMsg] = useState<ToastMsg | null>(null)
+  const [msg, setMsg] = useState<(ToastMsg & { key: number; leaving?: boolean }) | null>(null)
   const t = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const leave = () => {
+    clearTimeout(t.current)
+    setMsg((m) => m && { ...m, leaving: true })
+    t.current = setTimeout(() => setMsg(null), 240)
+  }
   useEffect(() => {
+    let key = 0
     toastFn = (m) => {
-      setMsg(m)
+      setMsg({ ...m, key: ++key })
       clearTimeout(t.current)
-      t.current = setTimeout(() => setMsg(null), m.action ? 4000 : 2200)
+      t.current = setTimeout(leave, m.action ? 4000 : 2200)
     }
     return () => {
       toastFn = null
@@ -450,13 +416,13 @@ export function ToastHost() {
   }, [])
   if (!msg) return null
   return (
-    <div className="toast" role="status">
+    <div key={msg.key} className={`toast${msg.leaving ? ' leaving' : ''}`} role="status" inert={msg.leaving}>
       <span>{msg.text}</span>
       {msg.action && (
         <button
           onClick={() => {
             msg.action!.run()
-            setMsg(null)
+            leave()
           }}
         >
           {msg.action.label}

@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { db, MEAL_SLOTS, save, type Entry, type MealSlot } from '../lib/db'
+import { db, save, type Entry, type MealSlot } from '../lib/db'
 import { scale } from '../lib/nutrients'
 import { AmountField } from './AmountField'
 import { choice, isFine, servingStep, tidy, type Choice } from './units'
-import { MealMacros } from './MealMacros'
-import { Icon, Segmented, toast, useNav } from './ui'
+import { AmountRows } from './MealPick'
+import { Segmented, toast, useNav } from './ui'
 
-/** A logged food: change how much was eaten or which meal it belongs to, or take it out of the diary. */
+/** A logged food: change how much was eaten or which meal it belongs to. Taking it out of the diary is a swipe on its row. */
 export function EntryEditor({ entry }: { entry: Entry }) {
   const nav = useNav()
   const [meal, setMeal] = useState<MealSlot>(entry.meal)
@@ -44,12 +44,6 @@ export function EntryEditor({ entry }: { entry: Entry }) {
     nav.pop()
   }
 
-  async function remove() {
-    await save(db.entries, { ...entry, deleted: true })
-    toast(`Removed ${entry.name}`, { label: 'Undo', run: () => void save(db.entries, { ...entry, deleted: false }) })
-    nav.pop()
-  }
-
   return (
     <div className="sheet-body entry-sheet">
       <div className="sheet-title">
@@ -57,9 +51,6 @@ export function EntryEditor({ entry }: { entry: Entry }) {
           <h2>{entry.name}</h2>
           {entry.sub && <p>{entry.sub}</p>}
         </div>
-        <button className="es-del" aria-label="Remove from diary" onClick={remove}>
-          <Icon name="trash" size={20} />
-        </button>
       </div>
 
       {choices.length > 1 && (
@@ -69,32 +60,14 @@ export function EntryEditor({ entry }: { entry: Entry }) {
       <AmountField
         value={value}
         onChange={setValue}
+        unit={idx}
         step={fine ? 10 : servingStep}
         least={least}
         label={`Amount, ${choices[idx].name}`}
         note={unit.label === 'g' || choices.length === 1 || !unit.grams ? choices[idx].name.toLowerCase() : `${Math.round(amount * unit.grams)}g in total`}
       />
 
-      <div className="es-rows">
-        <div className="es-row">
-          <b>{Math.round(total.kcal ?? 0)} cal</b>
-          <MealMacros t={total} />
-        </div>
-        <div className="es-row">
-          <span>Meal</span>
-          <label className="es-pick">
-            <select value={meal} onChange={(e) => setMeal(e.target.value as MealSlot)} aria-label="Meal">
-              {MEAL_SLOTS.map((m) => (
-                <option key={m.key} value={m.key}>
-                  {m.label}
-                </option>
-              ))}
-            </select>
-            <span>{MEAL_SLOTS.find((m) => m.key === meal)!.label}</span>
-            <Icon name="chevron-down" size={16} />
-          </label>
-        </div>
-      </div>
+      <AmountRows total={total} meal={meal} setMeal={setMeal} />
 
       <button className="primary-btn" onClick={update} disabled={amount <= 0}>
         Save

@@ -53,9 +53,17 @@ export interface RecipeItem {
   grams: number
   /** Per 100 g snapshot, so the meal keeps working if the food changes. */
   n: Nutrients
+  brand?: string
+  servings?: Serving[]
+  /** The unit the amount was entered in: a serving label, or g. */
+  unit?: string
+  /** Changed inside the meal: keeps its own values instead of following the saved food. */
+  own?: boolean
 }
 
 export interface Recipe extends Synced {
+  /** Deleted by hand in the app, so the sheet doesn't bring it back. */
+  removed?: boolean
   name: string
   items: RecipeItem[]
   /** How many servings the whole meal makes. */
@@ -174,6 +182,14 @@ export function recipeTotal(r: Pick<Recipe, 'items'>): Nutrients {
   return sum(r.items.map((i) => scale(i.n, i.grams / 100)))
 }
 
+/** The serving an amount in a meal is shown in: the one it was entered in, else one it is a whole number of. None means grams. */
+export function itemServing(it: Pick<RecipeItem, 'grams' | 'unit'>, servings: Serving[] = [], grams = it.grams): Serving | undefined {
+  if (it.unit === 'g') return undefined
+  const named = servings.find((s) => s.label === it.unit && s.grams > 0)
+  if (named) return named
+  return servings.find((s) => s.grams > 0 && Math.abs(grams / s.grams - Math.round(grams / s.grams)) < 0.01 && grams / s.grams >= 1)
+}
+
 export function recipeGrams(r: Pick<Recipe, 'items'>): number {
   return r.items.reduce((a, i) => a + i.grams, 0)
 }
@@ -200,10 +216,11 @@ export async function recipeToEntries(
   for (let i = 0; i < recipe.items.length; i++) {
     const it = recipe.items[i]
     const food = it.foodId ? await db.foods.get(it.foodId) : undefined
-    const n = food && !food.deleted ? food.n : it.n
+    const live = food && !food.deleted && !it.own ? food : undefined
+    const n = live?.n ?? it.n
+    const servings = live?.servings ?? it.servings ?? food?.servings ?? []
     const grams = Math.round(it.grams * factor * 10) / 10
-    // Prefer the food's own serving when the amount is a whole number of them.
-    const sv = food?.servings.find((s) => s.grams > 0 && Math.abs(grams / s.grams - Math.round(grams / s.grams)) < 0.01 && grams / s.grams >= 1)
+    const sv = itemServing(it, servings, grams)
     const unit = sv ? { label: sv.label, grams: sv.grams } : { label: 'g', grams: 1 }
     out.push({
       id: base.idBase ? `${base.idBase}:${i}` : uid(),
@@ -218,7 +235,7 @@ export async function recipeToEntries(
       gramsPerUnit: unit.grams,
       per: scale(n, unit.grams / 100),
       per100: n,
-      servings: food?.servings ?? [],
+      servings,
       createdAt: (base.createdAt ?? Date.now()) + i,
       updatedAt: 0,
       src: base.src,

@@ -1,4 +1,7 @@
-import type { Unit } from './FoodDetail'
+export interface Unit {
+  label: string
+  grams: number
+}
 
 /** A unit as the amount control shows it. */
 export interface Choice {

@@ -2,7 +2,8 @@ import { useState, type ReactNode } from 'react'
 import { NUTRIENT_GROUPS, fmt, NUTRIENTS, type NutrientKey, type Nutrients } from '../lib/nutrients'
 import { totals, useDayKcal, useEntries, useGoals } from '../lib/stats'
 import { FoodBowl, MacroArt, MiniRing } from './Today'
-import { Icon, DayHeader } from './ui'
+import { Fold, Num, Swap } from './motion'
+import { Icon, DayHeader, useDay } from './ui'
 
 /** Limits sit apart from targets, because less is better there. */
 const MACROS = [
@@ -12,7 +13,7 @@ const MACROS = [
 ] as const
 
 export function NutrientsDay({ date: start }: { date: string }) {
-  const [date, setDate] = useState(start)
+  const { date, setDate } = useDay(start)
   const entries = useEntries(date)
   const dayKcal = useDayKcal(date)
   const goals = useGoals()
@@ -23,28 +24,30 @@ export function NutrientsDay({ date: start }: { date: string }) {
   return (
     <>
       <DayHeader date={date} setDate={setDate} />
-      <div className="panel-body nutrients">
-        <h2 className="sr-only">Nutrients</h2>
-        <ul className="nu-card nu-sum" aria-label="Calories and macros">
-          <SumRow name="Calories" art={<FoodBowl />} value={t.kcal} target={dayKcal.goal} color="var(--primary)" unit=" cal" />
-          {MACROS.map(({ kind, label }) => (
-            <SumRow key={kind} name={label} art={<MacroArt kind={kind} />} value={t[kind]} target={goals[kind]} color={`var(--${kind})`} unit="g" />
-          ))}
-        </ul>
-
-        {groups.length > 0 && (
-          <div className="nu-card nu-groups">
-            {groups.map((g, i) => (
-              <Group key={g.title} {...g} t={t} startOpen={i === 0} />
+      <Swap id={date} order={date} className="days">
+        <div className="panel-body nutrients">
+          <h2 className="sr-only">Nutrients</h2>
+          <ul className="nu-card nu-sum" aria-label="Calories and macros">
+            <SumRow name="Calories" art={<FoodBowl />} value={t.kcal} target={dayKcal.goal} color="var(--primary)" unit=" cal" />
+            {MACROS.map(({ kind, label }) => (
+              <SumRow key={kind} name={label} art={<MacroArt kind={kind} />} value={t[kind]} target={goals[kind]} color={`var(--${kind})`} unit="g" />
             ))}
-          </div>
-        )}
-        <p className="nu-note">
-          {groups.length
-            ? 'These use general daily values for adults, and count only the foods that list them.'
-            : 'Vitamins, minerals, sugar and salt show here once a food that lists them is logged.'}
-        </p>
-      </div>
+          </ul>
+
+          {groups.length > 0 && (
+            <div className="nu-card nu-groups">
+              {groups.map((g, i) => (
+                <Group key={g.title} {...g} t={t} startOpen={i === 0} />
+              ))}
+            </div>
+          )}
+          <p className="nu-note">
+            {groups.length
+              ? 'These use general daily values for adults, and count only the foods that list them.'
+              : 'Vitamins, minerals, sugar and salt show here once a food that lists them is logged.'}
+          </p>
+        </div>
+      </Swap>
     </>
   )
 }
@@ -58,7 +61,7 @@ function SumRow({ name, art, value = 0, target, color, unit }: { name: string; a
       </MiniRing>
       <h3>{name}</h3>
       <p className={left < 0 ? 'over' : ''}>
-        <b>{Math.abs(left)}{unit} {left < 0 ? 'over' : 'left'}</b>
+        <b><Num value={Math.abs(left)} />{unit} {left < 0 ? 'over' : 'left'}</b>
         <span>of {Math.round(target)}{unit}</span>
       </p>
     </li>
@@ -78,7 +81,7 @@ function Group({ title, goal, keys, t, startOpen }: { title: string; goal: strin
         {goal === 'Limit' ? <span className={over ? 'over' : ''}>{over ? `${over} over` : 'None over'}</span> : <span>{met} of {rows.length} met</span>}
         <Icon name="chevron-down" size={18} />
       </button>
-      {open && (
+      <Fold open={open}>
         <table className="nu-table" aria-label={title}>
           <thead>
             <tr>
@@ -97,7 +100,7 @@ function Group({ title, goal, keys, t, startOpen }: { title: string; goal: strin
             ))}
           </tbody>
         </table>
-      )}
+      </Fold>
     </section>
   )
 }
