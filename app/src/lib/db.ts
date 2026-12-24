@@ -12,12 +12,12 @@ export const MEAL_SLOTS: { key: MealSlot; label: string }[] = [
 
 export type FoodSource = 'custom' | 'label' | 'ifct' | 'off' | 'usda'
 
-/** Fields every synced record carries. */
+/** Fields every backed-up record carries. */
 interface Synced {
   id: string
   updatedAt: number
   deleted?: boolean
-  /** 1 = changed locally, not yet pushed. Never synced. */
+  /** 1 = changed since the last backup. */
   dirty?: number
 }
 
@@ -151,11 +151,11 @@ export function uid(): string {
   return crypto.randomUUID()
 }
 
-/** Save a record locally and mark it for sync. */
+/** Save a record locally and mark it for backup. */
 export async function save<T extends Synced>(table: Table<T, string>, rec: T): Promise<T> {
   const next = { ...rec, updatedAt: Date.now(), dirty: 1 }
   await table.put(next)
-  scheduleSync()
+  onSave()
   return next
 }
 
@@ -194,13 +194,10 @@ export function recipeGrams(r: Pick<Recipe, 'items'>): number {
   return r.items.reduce((a, i) => a + i.grams, 0)
 }
 
-// Sync hook, set by sync.ts to avoid a circular import.
-let syncHook: (() => void) | null = null
-export function setSyncHook(fn: () => void) {
-  syncHook = fn
-}
-function scheduleSync() {
-  syncHook?.()
+// Set by backup.ts, to avoid a circular import.
+let onSave = () => {}
+export function whenSaved(fn: () => void) {
+  onSave = fn
 }
 
 /**

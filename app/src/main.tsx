@@ -4,7 +4,7 @@ import { registerSW } from 'virtual:pwa-register'
 import { raiseDefaultSteps } from './lib/db'
 import App from './App.tsx'
 import { animateIconTaps } from './components/icons'
-import { initSync } from './lib/sync'
+import { initBackup } from './lib/backup'
 import { warmLists } from './lib/live'
 import { maybeSyncSheet } from './lib/sheet'
 import { expandRecipeEntries } from './lib/db'
@@ -14,7 +14,7 @@ import './theme.css'
 
 registerSW({ immediate: true })
 void navigator.storage?.persist?.()
-initSync()
+initBackup()
 animateIconTaps()
 // Food logged from chat lands in the sheet; pull it on open, on return, and every 15 s while the app is on screen.
 void expandRecipeEntries()
