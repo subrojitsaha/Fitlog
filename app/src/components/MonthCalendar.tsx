@@ -16,23 +16,18 @@ export function MonthCalendar({ date, logged, onPick }: { date: string; logged: 
     ...Array.from({ length: daysIn }, (_, i) => toISODate(new Date(month.getFullYear(), month.getMonth(), i + 1))),
   ]
   const shift = (n: number) => setMonth(new Date(month.getFullYear(), month.getMonth() + n, 1))
-  const count = cells.filter((c) => c && logged.has(c)).length
-  const awayFromToday = date !== t || toISODate(month).slice(0, 7) !== t.slice(0, 7)
   return (
     <div className="cal">
       <div className="cal-head">
-        <div className="cal-title">
-          <h2>{month.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</h2>
-          <span>{count} {count === 1 ? 'day' : 'days'} logged</span>
-        </div>
-        {awayFromToday && (
-          <button className="cal-today" onClick={() => { onPick(t); nav.pop() }}>Today</button>
-        )}
         <button className="cal-arrow" aria-label="Previous month" onClick={() => shift(-1)}>
           <Icon name="chevron-left" size={20} />
         </button>
+        <h2>{month.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</h2>
         <button className="cal-arrow" aria-label="Next month" onClick={() => shift(1)}>
           <Icon name="chevron-right" size={20} />
+        </button>
+        <button className="cal-today" aria-label="Go to today" onClick={() => { onPick(t); nav.pop() }}>
+          <TodayIcon day={parseISODate(t).getDate()} />
         </button>
       </div>
       <div className="cal-grid">
@@ -60,5 +55,16 @@ export function MonthCalendar({ date, logged, onPick }: { date: string; logged: 
         )}
       </div>
     </div>
+  )
+}
+
+/** Calendar page showing today's date. */
+function TodayIcon({ day }: { day: number }) {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+      <rect x="3.5" y="5" width="17" height="16" rx="4.5" />
+      <path d="M8 2.8v4M16 2.8v4" />
+      <text x="12" y="17.3" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="currentColor" stroke="none">{day}</text>
+    </svg>
   )
 }

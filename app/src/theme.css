@@ -133,7 +133,7 @@
 .home .meals-section { gap: 16px; margin-top: 8px; }
 .home .mc-main { gap: 6px; }
 .home .meals-section + .meals-section { margin-top: 20px; }
-.home .sw-sync { font-size: 15px; font-weight: 600; }
+.home .sw-sync { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border-radius: 50%; }
 .home-link { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; font-size: 15px; font-weight: 600; color: var(--primary); }
 .home-link.more { align-self: center; margin-top: -12px; }
 
@@ -267,13 +267,11 @@
 
 /* Calendar */
 .cal { padding: 12px 20px 16px; }
-.cal-head { display: flex; align-items: center; gap: 8px; margin-bottom: 24px; }
-.cal-title { flex: 1; min-width: 0; }
-.cal-title h2 { font-size: 20px; font-weight: 700; line-height: 1.2; }
-.cal-title span { display: block; margin-top: 4px; font-size: 14px; font-weight: 500; color: var(--muted); }
-.cal-arrow, .cal-today { display: grid; place-items: center; height: 44px; border-radius: 22px; color: var(--primary); background: color-mix(in srgb, var(--primary) 14%, transparent); }
-.cal-arrow { width: 44px; }
-.cal-today { padding: 0 16px; font-size: 15px; font-weight: 600; }
+.cal-head { position: relative; display: flex; align-items: center; justify-content: center; gap: 4px; margin-bottom: 24px; }
+.cal-head h2 { min-width: 156px; font-size: 20px; font-weight: 700; line-height: 1.2; text-align: center; }
+.cal-arrow, .cal-today { display: grid; place-items: center; width: 44px; height: 44px; color: var(--primary); }
+.cal-arrow { color: var(--ink-2); }
+.cal-today { position: absolute; right: -8px; }
 .cal-grid { gap: 8px 4px; }
 .cal-wd { padding-bottom: 8px; font-size: 14px; }
 .cal-day { gap: 6px; padding: 8px 0 10px; border-radius: 18px; }

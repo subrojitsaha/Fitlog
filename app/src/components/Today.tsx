@@ -108,7 +108,7 @@ export function Today({ date, setDate }: { date: string; setDate: (d: string) =>
                 <Shoe />
               </MiniRing>
               <button className="sw-sync" aria-label="Sync steps from Apple Health" onClick={() => void runStepsShortcut()}>
-                Sync
+                <Icon name="sync" size={18} />
               </button>
             </div>
             <span className="sw-label">Steps</span>

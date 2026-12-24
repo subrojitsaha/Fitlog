@@ -2,40 +2,37 @@ import { useRef, useState } from 'react'
 import { parseISODate, shiftDate, today } from '../lib/dates'
 import { Icon } from './ui'
 
+/** Space between days, and between weeks. Matches .week-track and .week-page. */
+const WEEK_GAP = 2
+
 /** Seven-day strip. Each logged day gets a tick, others an empty circle. Drag sideways or use the arrows to slide to another week. */
 export function WeekStrip({ date, setDate, logged }: { date: string; setDate: (d: string) => void; logged: Set<string> }) {
   const t = today()
-  // Sunday-to-Saturday week containing the selected date.
-  const d = parseISODate(date)
-  const sunday = shiftDate(date, -d.getDay())
-  const days = Array.from({ length: 7 }, (_, i) => shiftDate(sunday, i))
+  // Sunday-to-Saturday week containing the selected date, with its neighbours on both sides so a drag never shows a gap.
+  const sunday = shiftDate(date, -parseISODate(date).getDay())
+  const weeks = [-7, 0, 7].map((offset) => ({ offset, start: shiftDate(sunday, offset), picked: shiftDate(date, offset) }))
   const viewRef = useRef<HTMLDivElement>(null)
-  const drag = useRef<{ x: number; y: number; axis: '' | 'x' | 'y' } | null>(null)
+  const drag = useRef<{ x: number; y: number; at: number; axis: '' | 'x' | 'y' } | null>(null)
   const [dx, setDx] = useState(0)
   const [anim, setAnim] = useState(false)
   const busy = useRef(false)
 
+  const settle = () => {
+    setAnim(true)
+    setDx(0)
+  }
+  // Glide to the neighbouring week, then make it the middle one. It is already in place, so nothing moves.
   const slide = (dir: 1 | -1) => {
     if (busy.current) return
     busy.current = true
-    const w = viewRef.current?.offsetWidth ?? 320
     setAnim(true)
-    setDx(-dir * w)
+    setDx(-dir * ((viewRef.current?.offsetWidth ?? 320) + WEEK_GAP))
     window.setTimeout(() => {
       setAnim(false)
+      setDx(0)
       setDate(shiftDate(date, dir * 7))
-      setDx(dir * w)
-      requestAnimationFrame(() =>
-        requestAnimationFrame(() => {
-          setAnim(true)
-          setDx(0)
-          window.setTimeout(() => {
-            setAnim(false)
-            busy.current = false
-          }, 260)
-        }),
-      )
-    }, 200)
+      busy.current = false
+    }, 280)
   }
 
   return (
@@ -48,7 +45,7 @@ export function WeekStrip({ date, setDate, logged }: { date: string; setDate: (d
         ref={viewRef}
         onTouchStart={(e) => {
           if (busy.current) return
-          drag.current = { x: e.touches[0].clientX, y: e.touches[0].clientY, axis: '' }
+          drag.current = { x: e.touches[0].clientX, y: e.touches[0].clientY, at: e.timeStamp, axis: '' }
           setAnim(false)
         }}
         onTouchMove={(e) => {
@@ -64,24 +61,30 @@ export function WeekStrip({ date, setDate, logged }: { date: string; setDate: (d
           drag.current = null
           if (!g || g.axis !== 'x') return
           const mx = e.changedTouches[0].clientX - g.x
-          if (Math.abs(mx) > 50) slide(mx < 0 ? 1 : -1)
-          else {
-            setAnim(true)
-            setDx(0)
-          }
+          const flick = Math.abs(mx) / Math.max(1, e.timeStamp - g.at) > 0.4 && Math.abs(mx) > 20
+          if (flick || Math.abs(mx) > 90) slide(mx < 0 ? 1 : -1)
+          else settle()
+        }}
+        onTouchCancel={() => {
+          drag.current = null
+          settle()
         }}
       >
-        <div className={`week-track${anim ? ' anim' : ''}`} style={{ transform: `translateX(${dx}px)` }}>
-          {days.map((day) => {
-            const dd = parseISODate(day)
-            const cls = ['week-day', day === date ? 'sel' : '', day === t ? 'today' : '', day > t ? 'future' : ''].join(' ')
-            return (
-              <button key={day} className={cls} onClick={() => setDate(day)} aria-label={dd.toDateString() + (logged.has(day) ? ', logged' : '')} aria-pressed={day === date}>
-                <span className="wd">{dd.toLocaleDateString(undefined, { weekday: 'narrow' })}</span>
-                {logged.has(day) ? <DoneTick /> : <i className="tick-empty" />}
-              </button>
-            )
-          })}
+        <div className={`week-track${anim ? ' anim' : ''}`} style={{ transform: `translateX(calc(-100% - ${WEEK_GAP}px + ${dx}px))` }}>
+          {weeks.map(({ offset, start, picked }) => (
+            <div key={start} className="week-page" inert={offset !== 0}>
+              {Array.from({ length: 7 }, (_, i) => shiftDate(start, i)).map((day) => {
+                const dd = parseISODate(day)
+                const cls = ['week-day', day === picked ? 'sel' : '', day === t ? 'today' : '', day > t ? 'future' : ''].join(' ')
+                return (
+                  <button key={day} className={cls} onClick={() => setDate(day)} aria-label={dd.toDateString() + (logged.has(day) ? ', logged' : '')} aria-pressed={day === date}>
+                    <span className="wd">{dd.toLocaleDateString(undefined, { weekday: 'narrow' })}</span>
+                    {logged.has(day) ? <DoneTick /> : <i className="tick-empty" />}
+                  </button>
+                )
+              })}
+            </div>
+          ))}
         </div>
       </div>
       <button className="week-arrow" aria-label="Next week" onClick={() => slide(1)}>
