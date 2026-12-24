@@ -175,7 +175,7 @@
 .macro-tile .mini-ring,
 .macro-tile .mini-ring > svg { width: 56px; height: 56px; }
 .macro-tile .mini-ring em:empty { display: none; }
-.macro-tile .mini-ring-in svg { width: 22px; height: 22px; }
+.macro-tile .mini-ring-in svg { width: 30px; height: 30px; }
 .mt-label { margin-top: 12px; }
 .mt-val { margin-top: 4px; }
 .home .mt-val.over { color: var(--over); }

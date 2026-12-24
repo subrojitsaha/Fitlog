@@ -67,9 +67,9 @@ export function Today({ date, setDate }: { date: string; setDate: (d: string) =>
       </section>
 
       <section className="macro-tiles" aria-label="Macros">
-        <Macro label="Protein" kind="protein" icon="dumbbell" value={t.protein ?? 0} goal={goals.protein} />
-        <Macro label="Carbs" kind="carbs" icon="wheat" value={t.carbs ?? 0} goal={goals.carbs} />
-        <Macro label="Fat" kind="fat" icon="drop" value={t.fat ?? 0} goal={goals.fat} />
+        <Macro label="Protein" kind="protein" value={t.protein ?? 0} goal={goals.protein} />
+        <Macro label="Carbs" kind="carbs" value={t.carbs ?? 0} goal={goals.carbs} />
+        <Macro label="Fat" kind="fat" value={t.fat ?? 0} goal={goals.fat} />
       </section>
       <button className="home-link more" onClick={() => nav.push(<NutrientsDay date={date} />)}>
         More nutrients <Icon name="chevron-right" size={16} />
@@ -172,12 +172,88 @@ function Meter({ value, max, color }: { value: number; max: number; color: strin
   )
 }
 
-function Macro({ label, kind, icon, value, goal }: { label: string; kind: 'protein' | 'carbs' | 'fat'; icon: string; value: number; goal: number }) {
+type MacroKind = 'protein' | 'carbs' | 'fat'
+
+const GRAINS = [
+  [13.2, 21.5, -32],
+  [22.8, 21.5, 32],
+  [13.2, 15.2, -32],
+  [22.8, 15.2, 32],
+  [13.8, 9.2, -28],
+  [22.2, 9.2, 28],
+] as const
+
+/** Illustrated macro icons, same glossy style as the food bowl and streak flame. */
+function MacroArt({ kind }: { kind: MacroKind }) {
+  if (kind === 'protein')
+    return (
+      <svg viewBox="0 0 36 36" aria-hidden="true">
+        <defs>
+          <linearGradient id="ma-plate" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#8CF0B4" />
+            <stop offset="1" stopColor="#1FA565" />
+          </linearGradient>
+          <linearGradient id="ma-cap" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#4CCB88" />
+            <stop offset="1" stopColor="#0F7A48" />
+          </linearGradient>
+        </defs>
+        <g transform="rotate(-35 18 18)">
+          <rect x="11" y="15.6" width="14" height="4.8" fill="#E4F7EC" />
+          <rect x="11" y="18.4" width="14" height="2" fill="#A9D9BE" />
+          <rect x="1" y="12.2" width="6" height="11.6" rx="2.6" fill="url(#ma-cap)" />
+          <rect x="29" y="12.2" width="6" height="11.6" rx="2.6" fill="url(#ma-cap)" />
+          <rect x="5" y="8" width="7.6" height="20" rx="3.4" fill="url(#ma-plate)" />
+          <rect x="23.4" y="8" width="7.6" height="20" rx="3.4" fill="url(#ma-plate)" />
+          <path d="M7.6 11.8v5.4M26 11.8v5.4" stroke="#fff" strokeOpacity=".65" strokeWidth="1.5" strokeLinecap="round" />
+        </g>
+      </svg>
+    )
+  if (kind === 'carbs')
+    return (
+      <svg viewBox="0 0 36 36" aria-hidden="true">
+        <defs>
+          <linearGradient id="ma-grain" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#FFE58A" />
+            <stop offset="1" stopColor="#F09A12" />
+          </linearGradient>
+        </defs>
+        <path d="M18 12v22" stroke="#C97A12" strokeWidth="2.2" strokeLinecap="round" />
+        {GRAINS.map(([x, y, r]) => (
+          <g key={`${x}-${y}`} transform={`translate(${x} ${y}) rotate(${r})`}>
+            <ellipse rx="3.6" ry="5.4" fill="url(#ma-grain)" />
+            <path d="M-1.3 -2.6v2.8" stroke="#fff" strokeOpacity=".65" strokeWidth="1.2" strokeLinecap="round" />
+          </g>
+        ))}
+        <ellipse cx="18" cy="6.4" rx="3.5" ry="5.4" fill="url(#ma-grain)" />
+        <path d="M16.8 3.9v2.8" stroke="#fff" strokeOpacity=".65" strokeWidth="1.2" strokeLinecap="round" />
+      </svg>
+    )
+  return (
+    <svg viewBox="0 0 36 36" aria-hidden="true">
+      <defs>
+        <linearGradient id="ma-drop" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#A6DEFF" />
+          <stop offset="1" stopColor="#1C78E6" />
+        </linearGradient>
+        <linearGradient id="ma-drop-in" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#D9F1FF" stopOpacity=".15" />
+          <stop offset="1" stopColor="#8FD3FF" stopOpacity=".85" />
+        </linearGradient>
+      </defs>
+      <path d="M18 2.5c5 6.3 10.5 12 10.5 19a10.5 10.5 0 0 1-21 0c0-7 5.5-12.7 10.5-19z" fill="url(#ma-drop)" />
+      <path d="M19.5 15c2.6 3 4.5 5.3 4.5 8.200a5.3 5.3 0 0 1-8.8 4c4.3-1.5 5.8-6.2 4.3-12.200z" fill="url(#ma-drop-in)" />
+      <path d="M11.4 21.500c.2-3.2 1.9-6 3.9-8.8" stroke="#fff" strokeOpacity=".7" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function Macro({ label, kind, value, goal }: { label: string; kind: MacroKind; value: number; goal: number }) {
   const left = goal - value
   return (
     <div className={`macro-tile ${kind}`}>
       <MiniRing value={value} max={goal} color={`var(--${kind})`} label="">
-        <Icon name={icon} size={22} />
+        <MacroArt kind={kind} />
       </MiniRing>
       <span className="mt-label">{label}</span>
       <span className={`mt-val${left < 0 ? ' over' : ''}`}>
