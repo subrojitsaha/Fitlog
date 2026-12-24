@@ -640,15 +640,6 @@ h2.label { margin: 0 20px 12px; font-family: var(--text); font-size: 14px; font-
 .entry-sheet .sheet-title p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
 /* Quick add: calories first, the rest if known. */
-.qa .es-amount { margin: 24px 0; }
-.qa-macros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
-.qa-macros label { display: grid; justify-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--ink-2); }
-.qa-in { position: relative; display: block; width: 100%; }
-.qa-in .input { height: 52px; padding: 0 24px; border-radius: 18px; text-align: center; font-size: 18px; font-weight: 600; background: color-mix(in srgb, var(--primary) 10%, transparent); box-shadow: none; }
-.qa-in .input:focus { background: color-mix(in srgb, var(--primary) 22%, transparent); }
-.qa-in em { position: absolute; right: 14px; top: 0; line-height: 52px; font-style: normal; color: var(--muted); }
-.qa-name + .es-rows { margin-top: 0; }
-.qa-name span { color: var(--ink); }
 .search .search-close { background: none; }
 @media (max-width: 350px) { .fl-add small { display: none; } }
 
@@ -664,12 +655,44 @@ h2.label { margin: 0 20px 12px; font-family: var(--text); font-size: 14px; font-
 .browse .search input::placeholder { font-weight: 500; }
 
 /* Floats at the bottom centre in the navigation bar's glass, and steps up when the tray is there. */
-.quick-fab { position: fixed; z-index: 5; left: 50%; bottom: calc(var(--safe-bottom) + 12px); display: flex; align-items: center; gap: 8px; height: 60px; padding: 0 26px 0 20px; border: 0.5px solid rgba(255, 255, 255, 0.75); border-radius: 30px; font-size: 16px; font-weight: 600; white-space: nowrap; color: var(--on-tint); background: rgba(236, 231, 255, 0.55); -webkit-backdrop-filter: blur(22px) saturate(2) brightness(1.04); backdrop-filter: blur(22px) saturate(2) brightness(1.04); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.95), inset 0 -1px 1px rgba(255, 255, 255, 0.35), 0 1px 2px rgba(20, 16, 40, 0.08), 0 8px 24px rgba(20, 16, 40, 0.16); transform: translateX(-50%); transition: transform 0.3s var(--glide); }
-.quick-fab:active { transform: translateX(-50%) scale(0.96); }
-.panel:has(> .tray) .quick-fab { transform: translate(-50%, -72px); }
-.panel:has(> .tray) .quick-fab:active { transform: translate(-50%, -72px) scale(0.96); }
+.add-dock { position: fixed; z-index: 5; left: 50%; bottom: calc(var(--safe-bottom) + 12px); display: flex; align-items: center; height: 60px; padding: 0 4px; border: 0.5px solid rgba(255, 255, 255, 0.75); border-radius: 30px; font-size: 16px; font-weight: 600; white-space: nowrap; color: var(--on-tint); background: rgba(236, 231, 255, 0.55); -webkit-backdrop-filter: blur(22px) saturate(2) brightness(1.04); backdrop-filter: blur(22px) saturate(2) brightness(1.04); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.95), inset 0 -1px 1px rgba(255, 255, 255, 0.35), 0 1px 2px rgba(20, 16, 40, 0.08), 0 8px 24px rgba(20, 16, 40, 0.16); transform: translateX(-50%); transition: transform 0.3s var(--glide); }
+.panel:has(> .tray) .add-dock { transform: translate(-50%, -72px); }
 @media (prefers-color-scheme: dark) {
-  .quick-fab { color: #fff; border-color: rgba(255, 255, 255, 0.16); background: rgba(112, 88, 214, 0.42); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22), inset 0 0 0 0.5px rgba(198, 184, 255, 0.2), 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 28px rgba(0, 0, 0, 0.45); }
+  .add-dock { color: #fff; border-color: rgba(255, 255, 255, 0.16); background: rgba(112, 88, 214, 0.42); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22), inset 0 0 0 0.5px rgba(198, 184, 255, 0.2), 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 28px rgba(0, 0, 0, 0.45); }
 }
 .browse.has-tray { padding-bottom: calc(var(--safe-bottom) + 168px); }
-.qa-name { margin-bottom: 20px; border-block: 1px solid var(--hair); }
+.add-dock > * { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 104px; height: 52px; padding: 0 20px 0 16px; border-radius: 26px; font: inherit; color: inherit; cursor: pointer; transition: background 0.15s; }
+.add-dock > *:active { background: color-mix(in srgb, var(--primary) 24%, transparent); }
+.add-dock > * + *::before { content: ''; position: absolute; left: 0; top: 16px; bottom: 16px; width: 1px; background: currentColor; opacity: 0.18; }
+.add-dock input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 0; cursor: pointer; }
+.add-dock label:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: -2px; }
+
+/* Save switch at the end of the form. */
+.fe-keep { position: relative; display: flex; align-items: center; justify-content: space-between; min-height: 64px; padding: 0 20px; border-radius: 30px; font-size: 16px; font-weight: 500; background: var(--solid-card); box-shadow: none; }
+.fe-keep input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; }
+.fe-keep i { flex: none; width: 52px; height: 32px; padding: 3px; border-radius: 16px; background: color-mix(in srgb, var(--ink) 18%, transparent); transition: background 0.25s; }
+.fe-keep i::before { content: ''; display: block; width: 26px; height: 26px; border-radius: 13px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); transition: transform 0.3s var(--glide); }
+.fe-keep input:checked + i { background: var(--primary); }
+.fe-keep input:checked + i::before { transform: translateX(20px); }
+.fe-keep:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* Scan: photos and a note in one box, like writing a message. */
+.sc-box { display: grid; gap: 4px; padding: 16px; border-radius: 30px; background: var(--solid-card); box-shadow: none; }
+.sc-photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.sc-photo { position: relative; aspect-ratio: 3 / 4; border-radius: 18px; overflow: hidden; background: color-mix(in srgb, var(--primary) 10%, transparent); }
+.sc-photo img { width: 100%; height: 100%; object-fit: cover; }
+.sc-photo button { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 44px; height: 44px; color: #fff; }
+.sc-photo button::before { content: ''; position: absolute; inset: 8px; z-index: -1; border-radius: 14px; background: rgba(10, 6, 24, 0.7); }
+.sc-photo button { z-index: 1; }
+.sc-more { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; aspect-ratio: 3 / 4; border-radius: 18px; font-size: 14px; font-weight: 500; color: var(--on-tint); background: color-mix(in srgb, var(--primary) 12%, transparent); }
+.sc-box textarea { width: 100%; padding: 14px 4px 0; border: 0; outline: none; resize: none; background: none; font: 500 16px/1.4 var(--text); color: var(--ink); caret-color: var(--primary); }
+.sc-box.busy .sc-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent, rgba(198, 184, 255, 0.55) 48%, rgba(255, 255, 255, 0.9) 50%, transparent 51%); animation: sc-pass 1.6s ease-in-out infinite; }
+@keyframes sc-pass { from { transform: translateY(-60%); } to { transform: translateY(60%); } }
+.sc-read { display: flex; align-items: center; gap: 12px; padding: 12px 8px 12px 12px; border-radius: 24px; background: var(--solid-card); box-shadow: none; }
+.sc-read p { flex: 1; min-width: 0; margin: 0; font-size: 14px; font-weight: 500; line-height: 1.4; color: var(--ink-2); }
+.sc-read b { font-weight: 600; color: var(--ink); }
+.sc-read > button { flex: none; height: 44px; padding: 0 12px; font-size: 15px; font-weight: 600; color: var(--on-tint); }
+.sc-pics { display: flex; }
+.sc-pics img { width: 44px; height: 44px; border-radius: 14px; object-fit: cover; }
+.sc-pics img + img { margin-left: -20px; box-shadow: 0 0 0 2px var(--solid-card); }
+.sc-box textarea::placeholder { font-weight: 500; color: color-mix(in srgb, var(--ink) 34%, transparent); }

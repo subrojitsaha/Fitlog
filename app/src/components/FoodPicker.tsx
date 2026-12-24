@@ -2,7 +2,6 @@ import { useState } from 'react'
 import type { Food, RecipeItem } from '../lib/db'
 import { PortionSheet } from './FoodDetail'
 import { FoodBrowser, Tray } from './FoodBrowser'
-import { QuickAdd } from './QuickAdd'
 import type { Unit } from './units'
 import { PanelHeader, useNav } from './ui'
 
@@ -22,10 +21,9 @@ export function FoodPicker({ onAdd }: { onAdd: (it: RecipeItem) => void }) {
         <FoodBrowser
           onAdd={add}
           onOpen={(f) => nav.push(<PortionSheet food={f} to="meal" onAdd={(amount, unit) => add(f, amount, unit)} />, { sheet: true })}
-          // Typed values belong to this meal only. They count as one serving of 100g, so the amount can still be changed.
-          onQuick={(typed) =>
-            nav.push(<QuickAdd name={typed} to="meal" onAdd={(name, n) => put({ name, n, grams: 100, unit: '1 serving', servings: [{ label: '1 serving', grams: 100 }], own: true })} />, { sheet: true })
-          }
+          to="meal"
+          // Unless it was saved, a new food lives in this meal only.
+          onNew={({ food: f, amount, unit }) => put({ foodId: f.mine ? f.id : undefined, name: f.name, brand: f.brand, n: f.n, grams: Math.round(amount * unit.grams * 100) / 100, unit: unit.label, servings: f.servings, own: !f.mine || undefined })}
         />
       </div>
       <Tray title={`${names.length} added`} names={names} onDone={nav.pop} />

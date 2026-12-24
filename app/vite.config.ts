@@ -6,6 +6,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 export default defineConfig({
   base: './',
   build: { outDir: '../docs', emptyOutDir: true },
+  worker: { format: 'es' },
   plugins: [
     react(),
     VitePWA({
@@ -29,6 +30,8 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,json}'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
+        // The label reader is 20 MB, so it is fetched by the first scan and kept from then on.
+        runtimeCaching: [{ urlPattern: /\/ocr\/.+\.onnx$|\.wasm$/, handler: 'CacheFirst', options: { cacheName: 'label-reader', cacheableResponse: { statuses: [200] } } }],
       },
     }),
   ],

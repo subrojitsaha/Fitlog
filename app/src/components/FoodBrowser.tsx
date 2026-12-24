@@ -5,8 +5,10 @@ import { scale, type Nutrients } from '../lib/nutrients'
 import { matchScore, searchIfct, searchOFF, searchUSDA } from '../lib/search'
 import { onePortion, usualPortion } from './FoodDetail'
 import { FoodFacts } from './FoodFacts'
+import { FoodForm, type AddNewFood } from './FoodForm'
+import { ScanFood } from './ScanFood'
 import { choice, many, tidy, type Unit } from './units'
-import { Icon, Segmented } from './ui'
+import { Icon, Segmented, useNav } from './ui'
 
 type Tab = 'recent' | 'foods' | 'meals'
 
@@ -31,7 +33,8 @@ function best<T extends { name: string; category?: string }>(list: T[], term: st
  * Finding food, the same wherever food is added: a search bar, tabs for what you already have, one list.
  * + adds the portion the row shows. A tap on the row opens it to choose the amount.
  */
-export function FoodBrowser({ onAdd, onOpen, onQuick, meals }: { onAdd: (f: Food, amount: number, unit: Unit) => void; onOpen: (f: Food) => void; onQuick: (name: string) => void; meals?: { list: Recipe[]; onAdd: (r: Recipe) => void; onOpen: (r: Recipe) => void } }) {
+export function FoodBrowser({ onAdd, onOpen, onNew, to, meals }: { onAdd: (f: Food, amount: number, unit: Unit) => void; onOpen: (f: Food) => void; onNew: AddNewFood; to: string; meals?: { list: Recipe[]; onAdd: (r: Recipe) => void; onOpen: (r: Recipe) => void } }) {
+  const nav = useNav()
   const foods = useFoods()
   const [q, setQ] = useState('')
   const term = q.trim()
@@ -178,9 +181,24 @@ export function FoodBrowser({ onAdd, onOpen, onQuick, meals }: { onAdd: (f: Food
       </form>
       {body}
       {/* What was searched for becomes the name, so a food nobody lists is still two taps away. */}
-      <button className="quick-fab" onClick={() => onQuick(term)}>
-        <Icon name="plus" size={22} /> Quick add
-      </button>
+      <div className="add-dock">
+        <label>
+          <input
+            type="file"
+            accept="image/*"
+            multiple
+            onChange={(e) => {
+              const files = [...(e.target.files ?? [])]
+              e.target.value = ''
+              if (files.length) nav.push(<ScanFood files={files} to={to} name={term} onAdd={onNew} />)
+            }}
+          />
+          <Icon name="camera" size={22} /> Scan
+        </label>
+        <button onClick={() => nav.push(<FoodForm to={to} name={term} onAdd={onNew} />)}>
+          <Icon name="plus" size={22} /> Add
+        </button>
+      </div>
     </>
   )
 }

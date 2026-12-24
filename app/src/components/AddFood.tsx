@@ -2,14 +2,13 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useRef, useState } from 'react'
 import { db, entryTotal, getSetting, recipeToEntries, save, uid, type MealSlot, type Recipe } from '../lib/db'
 import { friendlyDate, today } from '../lib/dates'
-import { useRecipes, useSetting } from '../lib/live'
-import type { Nutrients } from '../lib/nutrients'
+import { useRecipes } from '../lib/live'
+import { scale } from '../lib/nutrients'
 import { maybeSyncSheet } from '../lib/sheet'
 import { FoodBrowser, Tray } from './FoodBrowser'
 import { logFood, PortionSheet } from './FoodDetail'
-import { LabelScan } from './LabelScan'
 import { mealName, MealPick } from './MealPick'
-import { QuickAdd } from './QuickAdd'
+import type { NewFood } from './FoodForm'
 import { RecipeLog } from './RecipeLog'
 import { Icon, useNav } from './ui'
 
@@ -27,14 +26,16 @@ export function AddFood({ date, meal: initialMeal }: { date: string; meal: MealS
   const addedKcal = added.reduce((a, e) => a + (entryTotal(e).kcal ?? 0), 0)
   const recipes = useRecipes()
   const to = mealName(meal).toLowerCase()
-  const hasKey = !!useSetting('anthropicKey', '')
   useEffect(() => {
     // Foods added to the sheet should be here by the time you look.
     void getSetting('sheetUrl', '').then((u) => u && void maybeSyncSheet(5 * 1000))
   }, [])
 
-  const quickAdd = (name: string, per: Nutrients) =>
-    save(db.entries, { id: uid(), date, meal, name, source: 'quick', amount: 1, unit: 'serving', gramsPerUnit: null, per, createdAt: Date.now(), updatedAt: 0 })
+  const addNew = async ({ food, amount, unit, weighed }: NewFood) => {
+    if (weighed) return void (await logFood(food, date, meal, amount, unit))
+    // Without a weight there is nothing to reuse: only the diary gets it.
+    await save(db.entries, { id: uid(), date, meal, name: food.name, sub: food.brand, source: 'quick', amount, unit: unit.label, gramsPerUnit: null, per: scale(food.n, unit.grams / 100), createdAt: Date.now(), updatedAt: 0 })
+  }
 
   return (
     <>
@@ -49,15 +50,11 @@ export function AddFood({ date, meal: initialMeal }: { date: string; meal: MealS
         </h1>
       </header>
       <div className="panel-body st-page browse has-tray">
-        {hasKey && (
-          <button className="ghost-btn wide" onClick={() => nav.push(<LabelScan date={date} meal={meal} />)}>
-            <Icon name="camera" size={20} /> Scan a label
-          </button>
-        )}
         <FoodBrowser
           onAdd={(f, amount, unit) => void logFood(f, date, meal, amount, unit)}
           onOpen={(f) => nav.push(<PortionSheet food={f} to={to} onAdd={(amount, unit) => void logFood(f, date, meal, amount, unit)} />, { sheet: true })}
-          onQuick={(typed) => nav.push(<QuickAdd name={typed} to={to} onAdd={(name, n) => void quickAdd(name, n)} />, { sheet: true })}
+          to={to}
+          onNew={(f) => void addNew(f)}
           meals={{
             list: recipes,
             onAdd: (r) => void logMeal(r, 1, date, meal),

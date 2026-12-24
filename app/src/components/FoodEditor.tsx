@@ -6,48 +6,16 @@ import { AmountField } from './AmountField'
 import { choice, GRAMS, isFine, many, servingStep, tidy } from './units'
 import { Icon, NumberInput, PanelHeader, Segmented, toast, useNav } from './ui'
 
-const MAIN: NutrientKey[] = ['kcal', 'protein', 'carbs', 'fat']
+export const MAIN: NutrientKey[] = ['kcal', 'protein', 'carbs', 'fat']
 
-export function NutrientForm({ value, onChange, openMore = false }: { value: Nutrients; onChange: (n: Nutrients) => void; openMore?: boolean }) {
-  const [more, setMore] = useState(openMore)
-  const set = (k: NutrientKey, v: number | undefined) => {
-    const next = { ...value }
-    if (v == null) delete next[k]
-    else next[k] = v
-    onChange(next)
-  }
-  const extra = NUTRIENTS.filter((d) => !MAIN.includes(d.key))
+export function NutrientLine({ k, value, onChange }: { k: NutrientKey; value: number | undefined; onChange: (v: number | undefined) => void }) {
+  const d = NUTRIENTS.find((x) => x.key === k)!
   return (
-    <div className="nform">
-      <div className="nform-main">
-        {MAIN.map((k) => {
-          const d = NUTRIENTS.find((x) => x.key === k)!
-          return (
-            <label key={k} className={`nfield ${k}`}>
-              <span>{d.label}</span>
-              <div className="nfield-input">
-                <NumberInput value={value[k]} onChange={(v) => set(k, v)} placeholder="0" />
-                <em>{d.unit}</em>
-              </div>
-            </label>
-          )
-        })}
-      </div>
-      <button className="link-btn small" onClick={() => setMore(!more)}>
-        {more ? 'Hide' : 'Add'} fibre, sugar, vitamins and minerals
-      </button>
-      {more && (
-        <div className="nform-more">
-          {extra.map((d) => (
-            <label key={d.key} className="nline">
-              <span>{d.label}</span>
-              <NumberInput value={value[d.key]} onChange={(v) => set(d.key, v)} placeholder="–" />
-              <em>{d.unit}</em>
-            </label>
-          ))}
-        </div>
-      )}
-    </div>
+    <label className="st-line fe-line">
+      <span>{d.label}</span>
+      <NumberInput value={value} onChange={onChange} placeholder="0" />
+      <em>{d.unit}</em>
+    </label>
   )
 }
 
@@ -157,16 +125,7 @@ export function FoodEditor({ food, onSaved, inMeal }: { food?: Food; onSaved?: (
     nav.popAll()
   }
 
-  const field = (k: NutrientKey) => {
-    const d = NUTRIENTS.find((x) => x.key === k)!
-    return (
-      <label key={k} className="st-line fe-line">
-        <span>{d.label}</span>
-        <NumberInput value={shown[k]} onChange={(v) => setNutrient(k, v)} placeholder="0" />
-        <em>{d.unit}</em>
-      </label>
-    )
-  }
+  const field = (k: NutrientKey) => <NutrientLine key={k} k={k} value={shown[k]} onChange={(v) => setNutrient(k, v)} />
   const amountName = isG ? `${tidy(value ?? 0)}g` : many(tidy(value ?? 0), choices[idx].name.toLowerCase())
 
   return (
@@ -252,13 +211,13 @@ export function FoodEditor({ food, onSaved, inMeal }: { food?: Food; onSaved?: (
 }
 
 /** Closed until asked for, so the page opens on the four numbers that matter. */
-function MoreGroup({ title, filled, of, children }: { title: string; filled: number; of: number; children: ReactNode }) {
+export function MoreGroup({ title, filled, of, children }: { title: string; filled: number; of: number; children: ReactNode }) {
   const [open, setOpen] = useState(false)
   return (
     <section>
       <button className="nu-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
         <h3>{title}</h3>
-        <span>{filled ? `${filled} of ${of} filled` : 'Empty'}</span>
+        <span>{filled ? `${filled} of ${of}` : 'Empty'}</span>
         <Icon name="chevron-down" size={18} />
       </button>
       {open && <div className="fe-more">{children}</div>}
