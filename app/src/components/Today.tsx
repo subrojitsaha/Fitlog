@@ -92,33 +92,32 @@ export function Today({ date, setDate }: { date: string; setDate: (d: string) =>
         <div className="section-head">
           <h2>Tracker</h2>
         </div>
-        <div className="steps-widget" aria-label="Steps">
-          <MiniRing value={steps ?? 0} max={goals.steps} color="var(--steps, #2BA4D9)" label="">
-            <Icon name="foot" size={26} />
-          </MiniRing>
-          <div className="sw-text">
+        <div className="tracker-tiles">
+          <div className="track-tile steps" aria-label="Steps">
+            <div className="tt-top">
+              <MiniRing value={steps ?? 0} max={goals.steps} color="var(--tt)" label="">
+                <Shoe />
+              </MiniRing>
+              <button className="sw-sync" aria-label="Sync steps from Apple Health" onClick={() => void runStepsShortcut()}>
+                Sync
+              </button>
+            </div>
             <span className="sw-label">Steps</span>
-            <b>
-              {(steps ?? 0).toLocaleString()}
-              <small>/{goals.steps.toLocaleString()}</small>
-            </b>
+            <b className="tt-val">{(steps ?? 0).toLocaleString()}</b>
+            <span className="tt-sub">of {goals.steps.toLocaleString()}</span>
           </div>
-          <button className="sw-sync" aria-label="Sync steps from Apple Health" onClick={() => void runStepsShortcut()}>
-            Sync
-          </button>
-        </div>
-        <div className="steps-widget active-widget" aria-label="Burned calories">
-          <span className="aw-icon" aria-hidden="true">
-            <StreakFlame />
-          </span>
-          <div className="sw-text">
+          <div className="track-tile burned" aria-label="Burned calories">
+            <div className="tt-top">
+              <span className="aw-icon" aria-hidden="true">
+                <StreakFlame />
+              </span>
+            </div>
             <span className="sw-label">Burned calories</span>
-            <b>
-              {Math.round(day.active).toLocaleString()}
-              <small> cal</small>
+            <b className="tt-val">
+              {Math.round(day.active)} <small>cal</small>
             </b>
+            <span className="tt-sub">{day.added > 0 ? `+${day.added} to target` : 'Nothing yet'}</span>
           </div>
-          {day.added > 0 && <span className="aw-added">+{day.added.toLocaleString()} to target</span>}
         </div>
       </section>
       {isToday && streaks && !streaks.log.alive && streaks.log.current > 0 && (
@@ -350,6 +349,26 @@ async function runStepsShortcut() {
   const name = await getSetting<string>('stepsShortcut', 'Fitlog steps')
   sessionStorage.setItem('stepsSyncAt', String(Date.now()))
   window.location.href = `shortcuts://run-shortcut?name=${encodeURIComponent(name || 'Fitlog steps')}`
+}
+
+/** Illustrated running shoe for the steps tile. */
+function Shoe() {
+  return (
+    <svg viewBox="0 0 36 36" aria-hidden="true">
+      <defs>
+        <linearGradient id="sh-body" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#8BE3FF" />
+          <stop offset="1" stopColor="#1586C4" />
+        </linearGradient>
+      </defs>
+      <path d="M3.5 10.5c0-1.800 1.9-2.6 3.3-1.5 2.200 1.7 4.9 1.5 6.7-.6 1-1.200 2.6-1.200 3.6.1l5.4 7c1 1.3 2.4 2.100 4 2.4l3 .6c3 .6 4.5 2.7 4.5 5.5v1H3.5z" fill="url(#sh-body)" />
+      <path d="M3.5 17.5c4 .3 7.3 2.200 9.5 7.5H3.5z" fill="#0E6CA3" fillOpacity=".55" />
+      <path d="M16.3 14.200l3.200-2.200M19 17.7l3.200-2.200" stroke="#fff" strokeOpacity=".9" strokeWidth="1.7" strokeLinecap="round" />
+      <path d="M6 12.6c1.9.9 4 1 5.9.3" stroke="#fff" strokeOpacity=".6" strokeWidth="1.4" fill="none" strokeLinecap="round" />
+      <path d="M2.5 24h31.5a1 1 0 0 1 1 1c0 2.3-1.7 4-4 4H6.5a4 4 0 0 1-4-4z" fill="#F1FAFF" />
+      <path d="M3 27h31c-.7 1.200-1.800 2-3 2H6.5c-1.6 0-2.9-.8-3.5-2z" fill="#A9D8EE" />
+    </svg>
+  )
 }
 
 function StreakFlame() {

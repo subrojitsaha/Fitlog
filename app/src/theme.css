@@ -44,7 +44,6 @@
 
 /* Cards */
 .meal-card,
-.steps-widget,
 .nut-section,
 .day-mini,
 .card {
@@ -103,15 +102,16 @@
 .sky-lights .violet { --c: #8b5cff; }
 
 /*
-  Home text: one font (the system one) and one style per role, shared by every card.
+  Home text: page and section headings use the display font, everything else the system one.
+  One style per role, shared by every card.
   Page 34, section 20, card name 16/600, value 22/700 (40 for calories left), subtext 15/500.
 */
 .home { gap: 32px; }
-.home :is(h1, h2, b, small, .mc-kcal) { font-family: var(--text); letter-spacing: normal; }
+.home :is(.mc-head h2, b, small, .mc-kcal) { font-family: var(--text); letter-spacing: normal; }
 .home .section-head h2 { font-size: 20px; font-weight: 700; }
 .home :is(.dc-label, .mt-label, .mc-head h2, .sw-label) { font-size: 16px; font-weight: 600; line-height: 1.3; color: var(--ink); white-space: nowrap; }
-.home :is(.mt-val, .mc-kcal, .sw-text b) { font-size: 22px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.home :is(.dc-foot, .mc-items, .mc-more, .mt-val small, .mc-kcal small, .sw-text b small) { font-size: 15px; font-weight: 500; line-height: 1.3; color: var(--ink-2); }
+.home :is(.mt-val, .mc-kcal, .tt-val) { font-size: 22px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.home :is(.dc-foot, .mc-items, .mc-more, .mt-val small, .mc-kcal small, .tt-val small, .tt-sub) { font-size: 15px; font-weight: 500; line-height: 1.3; color: var(--ink-2); }
 
 .home .week { margin: -4px -6px; }
 .home .week-day .wd { font-size: 15px; color: var(--ink-2); }
@@ -119,12 +119,10 @@
 .home .week-day:not(.sel) .tick-empty { border-color: color-mix(in srgb, var(--ink) 38%, transparent); }
 .home .streak-pill b { font-size: 16px; font-weight: 700; }
 .home .meals-section { gap: 16px; margin-top: 8px; }
-.home :is(.mc-main, .sw-text) { gap: 4px; }
+.home .mc-main { gap: 4px; }
+.home .meals-section + .meals-section { margin-top: 20px; }
 .home .meal-card { padding: 20px 16px 20px 20px; }
-.home .steps-widget { gap: 14px; padding: 20px; }
-.home .steps-widget + .steps-widget { margin-top: -4px; }
-.home .aw-added { padding: 8px 10px; }
-.home :is(.sw-sync, .aw-added) { font-size: 15px; font-weight: 600; }
+.home .sw-sync { font-size: 15px; font-weight: 600; }
 .home-link { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; font-size: 15px; font-weight: 600; color: var(--primary); }
 .home-link.more { align-self: center; margin-top: -12px; }
 
@@ -184,9 +182,31 @@
 .home .macro-tile.fat :is(.mt-label, .mini-ring-in) { color: var(--fat-text); }
 
 /* Meals and tracker */
-.meal-card,
-.steps-widget { border-radius: 30px; }
-.home :is(.meal-card, .steps-widget) { background: var(--glass); box-shadow: inset 0 0 0 1px var(--glass-edge); }
+.meal-card { border-radius: 30px; }
+.home .meal-card { background: var(--glass); box-shadow: inset 0 0 0 1px var(--glass-edge); }
+/* Tracker: two tinted tiles side by side, so it never reads as more meals. */
+.tracker-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.track-tile {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 18px;
+  border-radius: 30px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--tt) 24%, transparent), color-mix(in srgb, var(--tt) 9%, transparent)), var(--glass);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tt) 20%, transparent);
+}
+.track-tile.steps { --tt: #2ba9df; }
+.track-tile.burned { --tt: #ff8a3c; }
+.tt-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; }
+.tt-top .mini-ring,
+.tt-top .mini-ring > svg { width: 56px; height: 56px; }
+.tt-top .mini-ring em:empty { display: none; }
+.tt-top .mini-ring-in svg { width: 30px; height: 30px; }
+.tt-top .mini-ring circle:first-child { stroke: color-mix(in srgb, var(--tt) 24%, transparent); }
+.tt-top .aw-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: color-mix(in srgb, var(--tt) 24%, transparent); }
+.tt-top .aw-icon svg { width: 28px; height: 32px; }
+.tt-val { margin-top: 4px; }
+.tt-sub { margin-top: 2px; white-space: nowrap; }
 .home .meal-add { background: var(--surface-2); box-shadow: none; }
 
 @media (prefers-color-scheme: dark) {
@@ -201,3 +221,6 @@
 
 /* Tabs slide in from the side; without this the page briefly widens and the dock drifts on phones. */
 .tab-content { overflow-x: clip; }
+
+/* Empty-state messages aren't headings, so they stay in the system font. */
+.empty h3 { font-family: var(--text); letter-spacing: normal; }

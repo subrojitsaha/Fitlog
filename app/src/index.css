@@ -560,7 +560,7 @@ p {
   border-radius: 18px;
   background: var(--surface);
   color: var(--muted);
-  font-family: var(--display);
+  font-family: var(--text);
   font-size: 17px;
 }
 
@@ -602,7 +602,7 @@ p {
 }
 
 .week-day .dn {
-  font-family: var(--display);
+  font-family: var(--text);
   font-size: 18px;
   font-weight: 600;
 }
@@ -696,7 +696,7 @@ p {
 }
 
 .dial-num {
-  font-family: var(--display);
+  font-family: var(--text);
   font-size: 58px;
   font-weight: 700;
   letter-spacing: -0.04em;
@@ -721,7 +721,7 @@ p {
 
 .hero-stats b {
   display: block;
-  font-family: var(--display);
+  font-family: var(--text);
   font-size: 19px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -755,7 +755,7 @@ p {
 }
 
 .macro-val {
-  font-family: var(--display);
+  font-family: var(--text);
   font-size: 18px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -933,7 +933,7 @@ p {
 
 .row-kcal,
 .row-side .num {
-  font-family: var(--display);
+  font-family: var(--text);
   font-weight: 600;
   font-size: 17px;
   font-variant-numeric: tabular-nums;
@@ -1001,7 +1001,7 @@ p {
 }
 
 .field.big > span {
-  font-family: var(--display);
+  font-family: var(--text);
   font-size: 20px;
   font-weight: 650;
   color: inherit;
@@ -1090,7 +1090,7 @@ select.input {
 }
 
 .macro-preview b {
-  font-family: var(--display);
+  font-family: var(--text);
   font-size: 22px;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
@@ -1151,7 +1151,7 @@ select.input {
   border-radius: 28px;
   background: var(--surface);
   text-align: center;
-  font-family: var(--display);
+  font-family: var(--text);
   font-size: 30px;
   font-weight: 650;
   outline: none;
@@ -1262,7 +1262,7 @@ select.input {
   height: 40px;
   box-shadow: none;
   padding: 0;
-  font-family: var(--display);
+  font-family: var(--text);
   font-size: 26px;
   font-weight: 650;
   background: transparent;
@@ -1367,7 +1367,7 @@ select.input {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-family: var(--display);
+  font-family: var(--text);
   font-size: 19px;
   font-weight: 650;
   padding: 6px 12px;
@@ -1565,7 +1565,7 @@ select.input {
 }
 
 .tray-info b {
-  font-family: var(--display);
+  font-family: var(--text);
   font-weight: 650;
   font-size: 16px;
 }
@@ -1798,7 +1798,7 @@ details.raw .code {
 }
 
 .streak-num {
-  font-family: var(--display);
+  font-family: var(--text);
   font-size: 56px;
   font-weight: 700;
   color: var(--ink);
@@ -1847,7 +1847,7 @@ details.raw .code {
 }
 
 .ring-num {
-  font-family: var(--display);
+  font-family: var(--text);
   font-size: 34px;
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -2091,7 +2091,7 @@ body:has(.tray) .toast {
 }
 
 .kcal-head b {
-  font-family: var(--display);
+  font-family: var(--text);
   font-size: 22px;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
@@ -2180,7 +2180,7 @@ body:has(.tray) .toast {
 }
 
 .mc-kcal {
-  font-family: var(--display);
+  font-family: var(--text);
   font-size: 16px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -2245,7 +2245,7 @@ body:has(.tray) .toast {
 
 .nline .grams {
   text-align: right;
-  font-family: var(--display);
+  font-family: var(--text);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -2443,14 +2443,14 @@ body:has(.tray) .toast {
 }
 
 .day-mini b {
-  font-family: var(--display);
+  font-family: var(--text);
   font-size: 15px;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
 
 .day-mini small {
-  font-family: var(--display);
+  font-family: var(--text);
   font-size: 15px;
   font-weight: 650;
   color: var(--ink);
@@ -2688,7 +2688,7 @@ body:has(.tray) .toast {
 }
 
 .kcal-head .kcal-of b {
-  font-family: var(--display);
+  font-family: var(--text);
   font-size: 20px;
   font-weight: 650;
   color: #fff;
@@ -2733,7 +2733,7 @@ body:has(.tray) .toast {
 }
 
 .cal-title b {
-  font-family: var(--display);
+  font-family: var(--text);
   font-size: 19px;
   font-weight: 650;
 }
@@ -2764,7 +2764,7 @@ body:has(.tray) .toast {
   gap: 4px;
   padding: 6px 0 8px;
   border-radius: 14px;
-  font-family: var(--display);
+  font-family: var(--text);
   font-size: 16px;
   font-weight: 600;
   color: var(--ink);
@@ -2867,7 +2867,7 @@ body:has(.tray) .toast {
 }
 
 .kcal-head > b {
-  font-family: var(--display);
+  font-family: var(--text);
   font-size: 20px;
   font-weight: 650;
 }
@@ -2958,7 +2958,7 @@ body:has(.tray) .toast {
 }
 
 .kcal-head .kcal-of {
-  font-family: var(--display);
+  font-family: var(--text);
   font-size: 20px;
   font-weight: 650;
 }
@@ -3064,29 +3064,9 @@ body:has(.tray) .toast {
 }
 
 /* Home steps widget. */
-.steps-widget {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  background: var(--surface);
-  border-radius: var(--r-lg);
-  padding: 16px 20px;
-}
 
-.steps-widget .mini-ring-in svg {
-  color: #2BA4D9;
-}
 
-.steps-widget .mini-ring em:empty {
-  display: none;
-}
 
-.sw-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
 
 .sw-label {
   font-size: 13px;
@@ -3094,31 +3074,13 @@ body:has(.tray) .toast {
   color: var(--muted);
 }
 
-.sw-text b {
-  font-family: var(--display);
-  font-size: 22px;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
-}
 
-.sw-text b small {
-  font-size: 15px;
-  color: var(--muted);
-  font-weight: 600;
-}
 
-.sw-sub {
-  font-size: 13px;
-  color: var(--muted);
-}
 
 .mini-ring-in svg {
   position: static;
 }
 
-.sw-text {
-  flex: 1;
-}
 
 .sw-sync {
   flex: none;
@@ -3139,24 +3101,9 @@ body:has(.tray) .toast {
   transform: scale(0.95);
 }
 
-.steps-widget .mini-ring {
-  width: 56px;
-  height: 56px;
-}
 
-.steps-widget .mini-ring > svg {
-  width: 56px;
-  height: 56px;
-}
 
-.steps-widget .mini-ring-in svg {
-  width: 24px;
-  height: 24px;
-}
 
-.steps-widget {
-  padding: 14px 18px;
-}
 
 .hero .macro-val {
   font-size: 17px;
@@ -3264,27 +3211,10 @@ body:has(.tray) .toast {
 .meal-card { padding-top: 18px; padding-bottom: 18px; }
 .hero { padding: 22px 22px 24px; }
 .hero-macros { gap: 10px; }
-.steps-widget { padding: 18px 20px; }
 .panel-body.diary { gap: 16px; }
 .diary-meals { gap: 16px; }
 
 /* Active calories card in Tracker. */
-.active-widget .aw-icon {
-  width: 56px; height: 56px; border-radius: 50%;
-  display: grid; place-items: center;
-  background: #FFE3CC;
-  flex: none;
-}
-.active-widget .aw-icon svg { width: 26px; height: 26px; }
-.aw-added {
-  margin-left: auto;
-  font-size: 13px; font-weight: 600;
-  color: #B4541A;
-  background: #FFEFE2;
-  padding: 8px 12px; border-radius: 999px;
-  white-space: nowrap;
-}
-.meals-section .steps-widget + .steps-widget { margin-top: 0; }
 .tabbar { grid-template-columns: repeat(3, 72px); }
 .tab-pill { width: 72px; }
 
@@ -3310,8 +3240,6 @@ body:has(.tray) .toast {
 }
 @media (prefers-color-scheme: dark) {
   .fab { color: #fff; background: linear-gradient(180deg, #8467F6, #6446EE); }
-  .active-widget .aw-icon { background: rgba(255, 140, 60, 0.16); }
-  .aw-added { background: rgba(255, 140, 60, 0.16); color: #FFB27A; }
 }
 
 /* Add screen v2: sync in header, quick add beside search */
