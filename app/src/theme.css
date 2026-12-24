@@ -185,10 +185,10 @@
   box-shadow: inset 0 0 0 1px var(--glass-edge);
 }
 /* Every ring on Home: same size, same line width, same icon size. */
-:is(.home, .nu-row) .mini-ring,
-:is(.home, .nu-row) .mini-ring > svg { width: 52px; height: 52px; }
-:is(.home, .nu-row) .mini-ring em:empty { display: none; }
-:is(.home, .nu-row) .mini-ring-in svg { width: 24px; height: 24px; }
+.home .mini-ring,
+.home .mini-ring > svg { width: 52px; height: 52px; }
+.home .mini-ring em:empty { display: none; }
+.home .mini-ring-in svg { width: 24px; height: 24px; }
 .mt-label { margin-top: 12px; }
 .mt-val { margin-top: 4px; }
 .home .mt-val.over { color: var(--over); }
@@ -299,35 +299,45 @@
 
 /*
   Nutrients: a page to read, so flat cards on the plain canvas and no glow.
-  Every number sits under Eaten, Target or Left, always in that order.
+  Only two numbers per item: what's left (bold) and the target (quiet).
 */
-.nu-card { padding: 4px 20px; border-radius: 30px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--glass-edge); }
-.nu-row { display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 16px; align-items: center; padding: 20px 0; }
-.nu-row + .nu-row, .nu-table tbody tr + tr > * { border-top: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); }
-.nu-row > .meter { grid-column: 1 / -1; margin-top: 18px; }
-.nu-row h3 { font-family: var(--text); font-size: 16px; font-weight: 600; line-height: 1.3; letter-spacing: normal; }
-.nu-row.protein h3 { color: var(--protein-text); }
-.nu-row.carbs h3 { color: var(--carbs-text); }
-.nu-row.fat h3 { color: var(--fat-text); }
-.nu-row dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 8px 0 0; }
-.nu-row dl > div { display: flex; flex-direction: column-reverse; }
-.nu-row dt { margin-top: 2px; font-size: 14px; font-weight: 500; line-height: 1.3; color: var(--muted); }
-.nu-row dd { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.nu-row .over > * { color: var(--over-text); }
+.panel-body.nutrients { gap: 16px; }
+.nu-card { padding: 20px; border-radius: 30px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--glass-edge); }
+.nu-card p { margin: 0; font-size: 14px; font-weight: 500; line-height: 1.3; color: var(--muted); white-space: nowrap; }
+.nu-card p b { font-size: 20px; font-weight: 700; line-height: 1.2; color: var(--ink); font-variant-numeric: tabular-nums; }
+.nu-card p.over, .nu-card p.over b { color: var(--over-text); }
 
-.nu-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-.nu-table caption { padding: 18px 0 10px; font-family: var(--display); font-size: 20px; font-weight: 700; line-height: 1.2; text-align: left; }
-.nu-table :is(th, td) { padding: 13px 0; font-size: 15px; font-weight: 500; line-height: 1.3; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
-.nu-table thead th { padding: 0 0 6px; font-size: 14px; }
-.nu-table thead th:first-child { width: 31%; }
-.nu-table tbody th { text-align: left; color: var(--ink); }
-.nu-table td.eaten { font-weight: 700; color: var(--ink); }
-.nu-table td.over { font-weight: 600; color: var(--over-text); }
-.nu-table td.met { font-weight: 600; color: var(--met-text); }
+/* Calories across the top, macros in three columns under it. */
+.nu-sum h3 { display: flex; align-items: center; gap: 6px; font-family: var(--text); font-size: 15px; font-weight: 600; line-height: 1.3; letter-spacing: normal; }
+.nu-sum h3 svg { flex: none; width: 20px; height: 20px; }
+.nu-kcal { display: grid; grid-template-columns: 1fr auto; align-items: baseline; row-gap: 4px; margin-bottom: 14px; }
+.nu-kcal h3 { grid-column: 1 / -1; }
+.nu-kcal p b { font-size: 32px; line-height: 1.1; }
+.nu-macros { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 12px; margin-top: 24px; }
+.nu-macros h3 { margin-bottom: 6px; }
+.nu-macros p + p { margin-top: 2px; }
+.nu-macros .protein h3 { color: var(--protein-text); }
+.nu-macros .carbs h3 { color: var(--carbs-text); }
+.nu-macros .fat h3 { color: var(--fat-text); }
+
+.nu-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
+.nu-table :is(th, td) { padding: 10px 0; font-size: 15px; font-weight: 500; line-height: 1.3; text-align: right; color: var(--muted); }
+.nu-table thead th { padding: 0 0 8px; font-size: 14px; vertical-align: baseline; }
+.nu-table thead th:first-child { width: 44%; }
+.nu-table thead th:last-child { width: 33%; }
+.nu-table h3 { font-size: 17px; font-weight: 700; line-height: 1.2; color: var(--ink); white-space: nowrap; }
+.nu-table th:first-child { text-align: left; }
+.nu-table tbody th { color: var(--ink-2); }
+.nu-table tbody tr:last-child > * { padding-bottom: 0; }
+.nu-table :is(.left, .over, .met) { font-weight: 600; white-space: nowrap; }
+.nu-table .left { color: var(--ink); }
+.nu-table .over { padding-left: 8px; color: var(--over-text); white-space: normal; }
+.nu-table .met { color: var(--met-text); }
 .nu-note { margin: 0 4px; font-size: 14px; font-weight: 500; line-height: 1.4; color: var(--muted); }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 359px) {
-  .nu-card { padding-inline: 14px; }
-  .nu-table :is(th, td) { font-size: 13px; }
-  .nu-table thead th:first-child { width: 30%; }
+  .nu-card { padding-inline: 16px; }
+  .nu-table h3 { white-space: normal; }
+  .nu-macros { gap: 6px; }
+  .nu-macros p { font-size: 13px; }
+  .nu-macros p b { font-size: 18px; }
 }

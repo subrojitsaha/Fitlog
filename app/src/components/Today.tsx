@@ -437,7 +437,7 @@ function Flame() {
   )
 }
 
-export function MiniRing({ value, max, color, label, children }: { value: number; max: number; color: string; label: string; children?: ReactNode }) {
+function MiniRing({ value, max, color, label, children }: { value: number; max: number; color: string; label: string; children?: ReactNode }) {
   const r = 34
   const c = 2 * Math.PI * r
   const p = max > 0 ? Math.min(1, value / max) : 0
