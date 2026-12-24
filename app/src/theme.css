@@ -119,9 +119,8 @@
 .home .week-day:not(.sel) .tick-empty { border-color: color-mix(in srgb, var(--ink) 38%, transparent); }
 .home .streak-pill b { font-size: 16px; font-weight: 700; }
 .home .meals-section { gap: 16px; margin-top: 8px; }
-.home .mc-main { gap: 4px; }
+.home .mc-main { gap: 6px; }
 .home .meals-section + .meals-section { margin-top: 20px; }
-.home .meal-card { padding: 20px 16px 20px 20px; }
 .home .sw-sync { font-size: 15px; font-weight: 600; }
 .home-link { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; font-size: 15px; font-weight: 600; color: var(--primary); }
 .home-link.more { align-self: center; margin-top: -12px; }
@@ -182,8 +181,10 @@
 .home .macro-tile.fat :is(.mt-label, .mini-ring-in) { color: var(--fat-text); }
 
 /* Meals and tracker */
-.meal-card { border-radius: 30px; }
-.home .meal-card { background: var(--glass); box-shadow: inset 0 0 0 1px var(--glass-edge); }
+/* One widget for the day's meals, split by hairlines. */
+.home .meal-cards { gap: 0; padding: 6px 20px; border-radius: 30px; background: var(--glass); box-shadow: inset 0 0 0 1px var(--glass-edge); }
+.home .meal-card { padding: 22px 0; border-radius: 0; background: none; box-shadow: none; }
+.home .meal-card + .meal-card { border-top: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); }
 /* Tracker: two tinted tiles side by side, so it never reads as more meals. */
 .tracker-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .track-tile {
