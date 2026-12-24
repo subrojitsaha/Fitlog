@@ -23,6 +23,8 @@
   --over-text: #c2321f;
   --met-text: #1f7a50;
   --on-tint: #4b30c9;
+  --solid-card: #ffffff;
+  --hair: rgba(26, 21, 40, 0.06);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -47,6 +49,8 @@
     --over-text: #ff8576;
     --met-text: #62d29b;
     --on-tint: #cabdff;
+    --solid-card: #191624;
+    --hair: rgba(245, 242, 252, 0.05);
   }
 }
 
@@ -306,27 +310,27 @@
 }
 
 /*
-  Nutrients: a page to read, so flat cards on the plain canvas and no glow.
+  Nutrients: a page to read, so solid cards on the plain canvas: no glow, no strokes.
   Only two numbers per item: what's left (bold) and the target (quiet).
 */
 .panel-body.nutrients { gap: 16px; }
-.nu-card { padding: 24px 20px; border-radius: 30px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--glass-edge); }
+.nu-card { padding: 24px 20px; border-radius: 30px; background: var(--solid-card); }
 .nu-card h3 { font-family: var(--text); font-size: 16px; font-weight: 600; line-height: 1.3; letter-spacing: normal; }
 
 /* One row each: Home's ring and icon, then the name, then what's left. */
 .nu-sum { margin: 0; padding-block: 8px; list-style: none; }
-.nu-sum li { display: flex; align-items: center; gap: 16px; padding: 14px 0; }
-.nu-sum li + li { border-top: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); }
+.nu-sum li { display: flex; align-items: center; gap: 16px; padding: 16px 0; }
+.nu-sum li + li { border-top: 1px solid var(--hair); }
 .nu-sum h3 { flex: 1; }
 .nu-sum p { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .nu-sum p > * { display: block; line-height: 1.3; }
 .nu-sum b { font-size: 16px; font-weight: 600; }
-.nu-sum span:not([class]) { margin-top: 4px; font-size: 14px; font-weight: 500; color: var(--muted); }
+.nu-sum span:not([class]) { margin-top: 6px; font-size: 14px; font-weight: 500; color: var(--muted); }
 .nu-sum .over b { color: var(--over-text); }
 
 /* Everything else is one line per group until it's opened. */
 .nu-groups { padding-block: 4px; }
-.nu-groups section + section { border-top: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); }
+.nu-groups section + section { border-top: 1px solid var(--hair); }
 .nu-toggle { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 64px; text-align: left; }
 .nu-toggle h3 { flex: 1; }
 .nu-toggle span { font-size: 14px; font-weight: 500; color: var(--muted); }
@@ -368,3 +372,5 @@
 /* Page titles sit at the same spot on every tab. */
 .screen-title { height: 42px; padding: 6px 0 0; }
 .screen-title h1 { line-height: 1; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

@@ -43,10 +43,9 @@ export function NutrientsDay({ date: start }: { date: string }) {
         }
       />
       <div className="panel-body nutrients">
-        <h2 className="detail-title">Nutrients</h2>
-
+        <h2 className="sr-only">Nutrients</h2>
         <ul className="nu-card nu-sum" aria-label="Calories and macros">
-          <SumRow name="Calories" art={<FoodBowl />} value={t.kcal} target={dayKcal.goal} color="var(--primary)" unit="" />
+          <SumRow name="Calories" art={<FoodBowl />} value={t.kcal} target={dayKcal.goal} color="var(--primary)" unit=" cal" />
           {MACROS.map(({ kind, label }) => (
             <SumRow key={kind} name={label} art={<MacroArt kind={kind} />} value={t[kind]} target={goals[kind]} color={`var(--${kind})`} unit="g" />
           ))}
@@ -79,7 +78,7 @@ function SumRow({ name, art, value = 0, target, color, unit }: { name: string; a
       <h3>{name}</h3>
       <p className={left < 0 ? 'over' : ''}>
         <b>{Math.abs(left)}{unit} {left < 0 ? 'over' : 'left'}</b>
-        <span>of {Math.round(target)}{unit}</span>
+        <span>{Math.round(target)}{unit} target</span>
       </p>
     </li>
   )
