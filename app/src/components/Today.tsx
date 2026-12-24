@@ -209,7 +209,11 @@ function MealCard({ date, meal, label, entries }: { date: string; meal: MealSlot
           <p className="mc-items muted">Nothing yet</p>
         )}
       </div>
-      {entries.length > 0 && <span className="mc-kcal">{Math.round(t.kcal ?? 0)} cal</span>}
+      {entries.length > 0 && (
+        <span className="mc-kcal">
+          {Math.round(t.kcal ?? 0)} <small>cal</small>
+        </span>
+      )}
       <button
         className="meal-add"
         aria-label={`Add to ${label}`}

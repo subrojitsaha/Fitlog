@@ -13,7 +13,6 @@
   --sky-strength: 0.36;
   --glass: rgba(255, 255, 255, 0.62);
   --glass-edge: rgba(60, 40, 120, 0.07);
-  --card: rgba(255, 255, 255, 0.9);
   --line: #e6e1f1;
   --track: #ebe7f4;
   --edge: rgba(60, 40, 120, 0.07);
@@ -34,7 +33,6 @@
     --sky-strength: 0.42;
     --glass: rgba(22, 19, 31, 0.5);
     --glass-edge: rgba(241, 241, 241, 0.06);
-    --card: rgba(22, 19, 31, 0.88);
     --line: #272235;
     --track: #262133;
     --edge: rgba(255, 255, 255, 0.09);
@@ -105,30 +103,27 @@
 .sky-lights .violet { --c: #8b5cff; }
 
 /*
-  Home type scale: 40 hero, 34 page, 22 value, 20 section, 18 card title, 15 everything else.
-  Bricolage is for headings only. Every number uses the system font, which reads better small.
+  Home text: one font (the system one) and one style per role, shared by every card.
+  Page 34, section 20, card name 16/600, value 22/700 (40 for calories left), subtext 15/500.
 */
 .home { gap: 32px; }
-.home :is(.dc-main b, .mt-val, .sw-text b, .sw-text b small, .mc-kcal, .streak-pill b) { font-family: var(--text); letter-spacing: normal; font-variant-numeric: tabular-nums; }
+.home :is(h1, h2, b, small, .mc-kcal) { font-family: var(--text); letter-spacing: normal; }
+.home .section-head h2 { font-size: 20px; font-weight: 700; }
+.home :is(.dc-label, .mt-label, .mc-head h2, .sw-label) { font-size: 16px; font-weight: 600; line-height: 1.3; color: var(--ink); white-space: nowrap; }
+.home :is(.mt-val, .mc-kcal, .sw-text b) { font-size: 22px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.home :is(.dc-foot, .mc-items, .mc-more, .mt-val small, .mc-kcal small, .sw-text b small) { font-size: 15px; font-weight: 500; line-height: 1.3; color: var(--ink-2); }
+
 .home .week { margin: -4px -6px; }
 .home .week-day .wd { font-size: 15px; color: var(--ink-2); }
 .home .week-day.sel .wd { color: var(--ink); }
 .home .week-day:not(.sel) .tick-empty { border-color: color-mix(in srgb, var(--ink) 38%, transparent); }
-.home .streak-pill b { font-size: 18px; font-weight: 700; }
-.home .section-head h2 { font-size: 20px; font-weight: 700; }
+.home .streak-pill b { font-size: 16px; font-weight: 700; }
 .home .meals-section { gap: 16px; margin-top: 8px; }
-.home .mc-main { gap: 6px; }
-.home .mc-kcal { font-size: 18px; font-weight: 650; }
-.home .mc-items { font-size: 15px; }
+.home :is(.mc-main, .sw-text) { gap: 4px; }
 .home .meal-card { padding: 20px 16px 20px 20px; }
 .home .steps-widget { gap: 14px; padding: 20px; }
 .home .steps-widget + .steps-widget { margin-top: -4px; }
-.home .sw-label { white-space: nowrap; }
 .home .aw-added { padding: 8px 10px; }
-.home .sw-text { gap: 4px; }
-.home :is(.sw-label, .dc-label) { font-size: 15px; font-weight: 500; color: var(--ink-2); }
-.home .sw-text b { font-weight: 700; line-height: 1.15; }
-.home .sw-text b small { font-size: 15px; font-weight: 500; }
 .home :is(.sw-sync, .aw-added) { font-size: 15px; font-weight: 600; }
 .home-link { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; font-size: 15px; font-weight: 600; color: var(--primary); }
 .home-link.more { align-self: center; margin-top: -12px; }
@@ -161,7 +156,7 @@
   line-height: 1;
 }
 .dc-main b.over { color: var(--over); }
-.dc-foot { display: flex; justify-content: space-between; margin-top: 12px; font-size: 15px; font-weight: 500; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.dc-foot { display: flex; justify-content: space-between; margin-top: 12px; font-variant-numeric: tabular-nums; }
 .dc-foot b { font-weight: 700; color: var(--ink); }
 .meter { height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; }
 .meter i { display: block; height: 100%; border-radius: 4px; transition: transform 0.5s var(--ease); }
@@ -181,18 +176,17 @@
 .macro-tile .mini-ring > svg { width: 56px; height: 56px; }
 .macro-tile .mini-ring em:empty { display: none; }
 .macro-tile .mini-ring-in svg { width: 22px; height: 22px; }
-.mt-label { margin-top: 12px; font-size: 15px; font-weight: 600; }
-.mt-val { margin-top: 4px; font-size: 22px; font-weight: 700; white-space: nowrap; }
-.mt-val small { font-size: 15px; font-weight: 500; color: var(--muted); }
-.mt-val.over { color: var(--over); }
-.macro-tile.protein :is(.mt-label, .mini-ring-in) { color: var(--protein-text); }
-.macro-tile.carbs :is(.mt-label, .mini-ring-in) { color: var(--carbs-text); }
-.macro-tile.fat :is(.mt-label, .mini-ring-in) { color: var(--fat-text); }
+.mt-label { margin-top: 12px; }
+.mt-val { margin-top: 4px; }
+.home .mt-val.over { color: var(--over); }
+.home .macro-tile.protein :is(.mt-label, .mini-ring-in) { color: var(--protein-text); }
+.home .macro-tile.carbs :is(.mt-label, .mini-ring-in) { color: var(--carbs-text); }
+.home .macro-tile.fat :is(.mt-label, .mini-ring-in) { color: var(--fat-text); }
 
 /* Meals and tracker */
 .meal-card,
 .steps-widget { border-radius: 30px; }
-.home :is(.meal-card, .steps-widget) { background: var(--card); box-shadow: none; }
+.home :is(.meal-card, .steps-widget) { background: var(--glass); box-shadow: inset 0 0 0 1px var(--glass-edge); }
 .home .meal-add { background: var(--surface-2); box-shadow: none; }
 
 @media (prefers-color-scheme: dark) {
