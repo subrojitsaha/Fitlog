@@ -354,16 +354,21 @@
 }
 
 /* Saved: Home's glass cards and text sizes on a long list. */
-.saved { gap: 16px; }
+.saved { gap: 24px; }
 .saved .pill-btn { height: 44px; padding: 0 18px; border-radius: 22px; font-size: 15px; font-weight: 600; color: var(--on-tint); background: color-mix(in srgb, var(--primary) 14%, transparent); box-shadow: none; }
 .saved .segmented { padding: 4px; border-radius: 26px; background: var(--glass); box-shadow: inset 0 0 0 1px var(--glass-edge); }
 .saved .segmented button { height: 44px; border-radius: 22px; font-size: 15px; }
 .saved .segmented button.on { color: var(--ink); background: color-mix(in srgb, var(--primary) 24%, transparent); box-shadow: none; }
+.sv-group { display: flex; flex-direction: column; gap: 10px; }
+.sv-note { margin: 0 20px; font-size: 14px; font-weight: 500; line-height: 1.3; text-align: right; color: var(--muted); }
 .saved .list { padding: 4px 20px; border-radius: 30px; background: var(--glass); box-shadow: inset 0 0 0 1px var(--glass-edge); }
-.saved .list .row { gap: 16px; padding: 18px 0; border-radius: 0; background: none; box-shadow: none; }
+.saved .list .row { gap: 20px; padding: 22px 0; border-radius: 0; background: none; box-shadow: none; }
 .saved .list .row + .row { border-top: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); }
-.saved .row-title { font-size: 16px; line-height: 1.3; }
-.saved .row-sub { margin-top: 6px; font-size: 14px; font-weight: 500; line-height: 1.3; }
-.saved .row-sub .p-tag { font-weight: 600; color: var(--protein-text); }
-.sv-kcal { flex: none; font-size: 22px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.sv-kcal small { font-size: 14px; font-weight: 500; color: var(--muted); }
+.saved .row :is(.row-title, .row-sub, .sv-kcal) { display: block; line-height: 1.3; }
+.saved .row :is(.row-title, .sv-kcal) { font-size: 16px; font-weight: 600; }
+.saved .row-sub { margin-top: 6px; font-size: 14px; font-weight: 500; }
+.sv-side { flex: none; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Page titles sit at the same spot on every tab. */
+.screen-title { height: 42px; padding: 6px 0 0; }
+.screen-title h1 { line-height: 1; }
