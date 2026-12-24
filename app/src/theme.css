@@ -470,3 +470,7 @@
 
 :root { --plus: #cfc6f8; --plus-on: #b9abf5; }
 @media (prefers-color-scheme: dark) { :root { --plus: #3b3059; --plus-on: #4d3f75; } }
+
+/* A page being swiped back casts a soft edge on the one below it. */
+.panel.swiping { box-shadow: -12px 0 40px rgba(0, 0, 0, 0.28); }
+.panel.swiping.closing { animation: panel-out 0.24s cubic-bezier(.2, .8, .2, 1) forwards; }

@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { friendlyDate, shiftDate } from '../lib/dates'
+import { useSwipeBack } from './useSwipeBack'
 
 // ---------- Navigation: a stack of full-screen panels and bottom sheets ----------
 
@@ -23,15 +24,17 @@ export interface StackItem {
 export function useNavStack() {
   const [stack, setStack] = useState<StackItem[]>([])
   const seq = useRef(0)
+  const clean = () => setStack((s) => s.filter((p) => !p.closing))
   const api: NavApi = {
     push: (node, opts) => setStack((s) => [...s, { key: ++seq.current, node, sheet: opts?.sheet, sky: opts?.sky }]),
     pop: () => {
-      setStack((s) => s.map((p, i) => (i === s.length - 1 ? { ...p, closing: true } : p)))
-      setTimeout(() => setStack((s) => s.slice(0, -1)), 240)
+      // A second tap while the page is still sliding away must not close the one below it too.
+      setStack((s) => (s.at(-1)?.closing ? s : s.map((p, i) => (i === s.length - 1 ? { ...p, closing: true } : p))))
+      setTimeout(clean, 240)
     },
     popAll: () => {
       setStack((s) => s.map((p) => ({ ...p, closing: true })))
-      setTimeout(() => setStack([]), 240)
+      setTimeout(clean, 240)
     },
   }
   return { stack, api }
@@ -39,7 +42,13 @@ export function useNavStack() {
 
 export function Panel({ children, closing }: { children: ReactNode; closing?: boolean }) {
   useScrollLock()
-  return <div className={`panel${closing ? ' closing' : ''}`}>{children}</div>
+  const ref = useRef<HTMLDivElement>(null)
+  useSwipeBack(ref, closing)
+  return (
+    <div ref={ref} className={`panel${closing ? ' closing' : ''}`}>
+      {children}
+    </div>
+  )
 }
 
 let locks = 0
