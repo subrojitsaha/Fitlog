@@ -52,16 +52,16 @@ export function Today({ date, setDate }: { date: string; setDate: (d: string) =>
           </span>
           <div className="dc-main">
             <span className="dc-label">Calories {left >= 0 ? 'left' : 'over'}</span>
-            <b className={left < 0 ? 'over' : undefined}>{Math.round(Math.abs(left)).toLocaleString()}</b>
+            <b className={left < 0 ? 'over' : undefined}>{Math.round(Math.abs(left))}</b>
           </div>
         </div>
         <Meter value={eaten} max={day.goal} color={left < 0 ? 'var(--over)' : 'var(--primary)'} />
         <div className="dc-foot">
           <span>
-            <b>{Math.round(eaten).toLocaleString()}</b> eaten
+            <b>{Math.round(eaten)}</b> eaten
           </span>
           <span>
-            <b>{day.goal.toLocaleString()}</b> target
+            <b>{Math.round(day.goal)}</b> target
           </span>
         </div>
       </section>
@@ -174,7 +174,7 @@ function MealCard({ date, meal, label, entries }: { date: string; meal: MealSlot
           <p className="mc-items muted">Nothing yet</p>
         )}
       </div>
-      {entries.length > 0 && <span className="mc-kcal">{Math.round(t.kcal ?? 0).toLocaleString()} cal</span>}
+      {entries.length > 0 && <span className="mc-kcal">{Math.round(t.kcal ?? 0)} cal</span>}
       <button
         className="meal-add"
         aria-label={`Add to ${label}`}

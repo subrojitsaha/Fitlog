@@ -30,7 +30,7 @@ const TABS: { key: Tab; label: string; icon: string }[] = [
  * of the page; older versions read theme-color. The page can't draw behind the bar without
  * "black-translucent", which iOS reads only when the icon is added, and adding it again wipes the app's data.
  */
-const BAR = { sky: { light: '#DDD5FB', dark: '#2A2150' }, page: { light: '#F3F1FA', dark: '#0A0810' } }
+const BAR = { sky: { light: '#FFD2AD', dark: '#B8450C' }, page: { light: '#F3F1FA', dark: '#0A0810' } }
 
 function StatusBarTint({ sky }: { sky: boolean }) {
   useEffect(() => {
