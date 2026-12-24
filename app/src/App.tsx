@@ -31,15 +31,17 @@ const TABS: { key: Tab; label: string; icon: string }[] = [
  * "black-translucent", which iOS reads only when the icon is added, and adding it again wipes the app's data.
  */
 const BAR = { sky: { light: '#DDD5FB', dark: '#2A2150' }, page: { light: '#F3F1FA', dark: '#0A0810' } }
+/** The same colours under a sheet's backdrop (--scrim in theme.css), since the backdrop can't reach the bar. */
+const BAR_DIM = { sky: { light: '#817A9A', dark: '#140F26' }, page: { light: '#8D899A', dark: '#07050C' } }
 
-function StatusBarTint({ sky }: { sky: boolean }) {
+function StatusBarTint({ sky, dim }: { sky: boolean; dim: boolean }) {
   useEffect(() => {
-    const c = sky ? BAR.sky : BAR.page
+    const c = (dim ? BAR_DIM : BAR)[sky ? 'sky' : 'page']
     document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => {
       m.content = m.media.includes('dark') ? c.dark : c.light
     })
-  }, [sky])
-  return <div className={`status-tint${sky ? ' sky' : ''}`} aria-hidden="true" />
+  }, [sky, dim])
+  return <div className={`status-tint${sky ? ' sky' : ''}${dim ? ' dim' : ''}`} aria-hidden="true" />
 }
 
 export default function App() {
@@ -82,6 +84,7 @@ export default function App() {
   }
   const [date, setDate] = useState(today())
   const { stack, api } = useNavStack()
+  const topPanel = stack.filter((p) => !p.sheet && !p.closing).pop()
 
   // Jump back to today when the app is reopened on a new day.
   useEffect(() => {
@@ -99,7 +102,7 @@ export default function App() {
   return (
     <NavContext.Provider value={api}>
       <div className="app" aria-hidden={stack.length > 0 && !stack[stack.length - 1].closing}>
-        {tab === 'today' && <SkyGlow />}
+        <SkyGlow level={tab === 'today' ? 'full' : 'soft'} />
         <main className="tab-content">
           <div key={tab} className={`tab-pane from-${dir}`}>
             {tab === 'today' && <Today date={date} setDate={setDate} />}
@@ -131,7 +134,8 @@ export default function App() {
               </button>
             ))}
           </nav>
-          <button className="fab" aria-label="Log food" onClick={() => api.push(<AddFood date={date} meal={mealNow()} />)}>
+          {/* Plus always means "add to the diary". Saved has its own New food button, so it only shows on Home. */}
+          <button className={`fab${tab === 'today' ? '' : ' away'}`} aria-label="Add to diary" disabled={tab !== 'today'} onClick={() => api.push(<AddFood date={date} meal={mealNow()} />)}>
             <Icon name="plus" size={26} />
           </button>
         </div>
@@ -147,7 +151,7 @@ export default function App() {
           </Panel>
         ),
       )}
-      <StatusBarTint sky={tab === 'today' && !stack.some((p) => !p.sheet && !p.closing)} />
+      <StatusBarTint sky={topPanel ? !!topPanel.sky : true} dim={stack.some((p) => p.sheet && !p.closing)} />
       <ToastHost />
     </NavContext.Provider>
   )

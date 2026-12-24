@@ -16,19 +16,18 @@ export function MonthCalendar({ date, logged, onPick }: { date: string; logged: 
     ...Array.from({ length: daysIn }, (_, i) => toISODate(new Date(month.getFullYear(), month.getMonth(), i + 1))),
   ]
   const shift = (n: number) => setMonth(new Date(month.getFullYear(), month.getMonth() + n, 1))
-  const count = cells.filter((c) => c && logged.has(c)).length
   return (
     <div className="cal">
       <div className="cal-head">
-        <button className="week-arrow" aria-label="Previous month" onClick={() => shift(-1)}>
+        <button className="cal-arrow" aria-label="Previous month" onClick={() => shift(-1)}>
           <Icon name="chevron-left" size={20} />
         </button>
-        <div className="cal-title">
-          <b>{month.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</b>
-          <span>{count} {count === 1 ? 'day' : 'days'} logged</span>
-        </div>
-        <button className="week-arrow" aria-label="Next month" onClick={() => shift(1)}>
+        <h2>{month.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</h2>
+        <button className="cal-arrow" aria-label="Next month" onClick={() => shift(1)}>
           <Icon name="chevron-right" size={20} />
+        </button>
+        <button className="cal-today" aria-label="Go to today" onClick={() => { onPick(t); nav.pop() }}>
+          <TodayIcon day={parseISODate(t).getDate()} />
         </button>
       </div>
       <div className="cal-grid">
@@ -39,6 +38,8 @@ export function MonthCalendar({ date, logged, onPick }: { date: string; logged: 
           d ? (
             <button
               key={d}
+              aria-label={parseISODate(d).toDateString() + (logged.has(d) ? ', logged' : '')}
+              aria-pressed={d === date}
               className={['cal-day', d === date ? 'sel' : '', d === t ? 'today' : '', d > t ? 'future' : ''].join(' ')}
               onClick={() => {
                 onPick(d)
@@ -53,7 +54,17 @@ export function MonthCalendar({ date, logged, onPick }: { date: string; logged: 
           ),
         )}
       </div>
-      <button className="btn ghost cal-today" onClick={() => { onPick(t); nav.pop() }}>Go to today</button>
     </div>
+  )
+}
+
+/** Calendar page showing today's date. */
+function TodayIcon({ day }: { day: number }) {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+      <rect x="3.5" y="5" width="17" height="16" rx="4.5" />
+      <path d="M8 2.8v4M16 2.8v4" />
+      <text x="12" y="17.3" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="currentColor" stroke="none">{day}</text>
+    </svg>
   )
 }

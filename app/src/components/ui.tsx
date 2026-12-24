@@ -1,9 +1,11 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { friendlyDate, shiftDate } from '../lib/dates'
+import { useSwipeBack } from './useSwipeBack'
 
 // ---------- Navigation: a stack of full-screen panels and bottom sheets ----------
 
 interface NavApi {
-  push: (node: ReactNode, opts?: { sheet?: boolean }) => void
+  push: (node: ReactNode, opts?: { sheet?: boolean; sky?: boolean }) => void
   pop: () => void
   popAll: () => void
 }
@@ -14,21 +16,25 @@ export interface StackItem {
   key: number
   node: ReactNode
   sheet?: boolean
+  /** The page has the purple sky, so the status bar matches it. */
+  sky?: boolean
   closing?: boolean
 }
 
 export function useNavStack() {
   const [stack, setStack] = useState<StackItem[]>([])
   const seq = useRef(0)
+  const clean = () => setStack((s) => s.filter((p) => !p.closing))
   const api: NavApi = {
-    push: (node, opts) => setStack((s) => [...s, { key: ++seq.current, node, sheet: opts?.sheet }]),
+    push: (node, opts) => setStack((s) => [...s, { key: ++seq.current, node, sheet: opts?.sheet, sky: opts?.sky }]),
     pop: () => {
-      setStack((s) => s.map((p, i) => (i === s.length - 1 ? { ...p, closing: true } : p)))
-      setTimeout(() => setStack((s) => s.slice(0, -1)), 240)
+      // A second tap while the page is still sliding away must not close the one below it too.
+      setStack((s) => (s.at(-1)?.closing ? s : s.map((p, i) => (i === s.length - 1 ? { ...p, closing: true } : p))))
+      setTimeout(clean, 240)
     },
     popAll: () => {
       setStack((s) => s.map((p) => ({ ...p, closing: true })))
-      setTimeout(() => setStack([]), 240)
+      setTimeout(clean, 240)
     },
   }
   return { stack, api }
@@ -36,7 +42,13 @@ export function useNavStack() {
 
 export function Panel({ children, closing }: { children: ReactNode; closing?: boolean }) {
   useScrollLock()
-  return <div className={`panel${closing ? ' closing' : ''}`}>{children}</div>
+  const ref = useRef<HTMLDivElement>(null)
+  useSwipeBack(ref, closing)
+  return (
+    <div ref={ref} className={`panel${closing ? ' closing' : ''}`}>
+      {children}
+    </div>
+  )
 }
 
 let locks = 0
@@ -115,6 +127,27 @@ export function PanelHeader({ title, onBack, right, backLabel = 'Back' }: { titl
   )
 }
 
+/** Header for pages that show one day: the date is centred on the same line as every other title, with an arrow on each side. */
+export function DayHeader({ date, setDate }: { date: string; setDate: (d: string) => void }) {
+  const nav = useNav()
+  return (
+    <header className="panel-header day-header">
+      <button className="back-btn" onClick={nav.pop} aria-label="Back">
+        <Icon name="chevron-left" size={24} />
+      </button>
+      <div className="day-switch">
+        <button aria-label="Previous day" onClick={() => setDate(shiftDate(date, -1))}>
+          <Icon name="chevron-left" size={20} />
+        </button>
+        <h1>{friendlyDate(date)}</h1>
+        <button aria-label="Next day" onClick={() => setDate(shiftDate(date, 1))}>
+          <Icon name="chevron-right" size={20} />
+        </button>
+      </div>
+    </header>
+  )
+}
+
 /** Animate a number towards its new value, so changes read as changes. */
 export function useCountUp(target: number, ms = 450): number {
   const [v, setV] = useState(target)
@@ -142,115 +175,136 @@ export function useCountUp(target: number, ms = 450): number {
   return v
 }
 
-/** Row that reveals a delete action when swiped left. */
-/** Swipe right past the line to run an action, like Mail's swipe to mark read. */
-export function SwipeAction({ children, label, onAction }: { children: ReactNode; label: string; onAction: () => void }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const st = useRef<{ x: number; y: number; dx: number; id: number; locked?: 'x' | 'y' } | null>(null)
-  const [armed, setArmed] = useState(false)
-  const T = 110
-  const set = (x: number, anim: boolean) => {
-    if (!ref.current) return
-    ref.current.style.transition = anim ? 'transform .25s cubic-bezier(.2,.8,.2,1)' : 'none'
-    ref.current.style.transform = `translateX(${x}px)`
+const SWIPE_W = 88
+
+/**
+ * Moves a swipe row by x and uncovers the action behind it: on the left for x > 0, on the right for x < 0.
+ * At rest it leaves no style on the row: iOS sometimes draws those layers half-finished while the page
+ * scrolls, which showed as stray bars and cut-off text.
+ */
+function slideFace(face: HTMLDivElement | null, x: number, dir: 1 | -1, anim: boolean) {
+  if (!face) return
+  const box = face.parentElement as HTMLElement
+  const behind = face.previousElementSibling as HTMLElement
+  const ease = '.25s cubic-bezier(.2,.8,.2,1)'
+  const shown = Math.abs(x)
+  const width = Math.max(SWIPE_W, shown)
+  const cut = Math.min(width, width - shown + 12)
+  window.clearTimeout(Number(box.dataset.rest))
+  box.classList.add('moving')
+  face.style.transition = anim ? `transform ${ease}` : 'none'
+  face.style.transform = `translateX(${x}px)`
+  behind.style.transition = anim ? `clip-path ${ease}, width ${ease}` : 'none'
+  behind.style.width = `${width}px`
+  behind.style.clipPath = dir > 0 ? `inset(8px ${cut}px 8px 0px round 16px)` : `inset(8px 0px 8px ${cut}px round 16px)`
+  if (x !== 0) return
+  const rest = () => {
+    box.classList.remove('moving')
+    for (const el of [face, behind]) el.removeAttribute('style')
   }
+  if (anim) box.dataset.rest = String(window.setTimeout(rest, 270))
+  else rest()
+}
+
+/** The row that is open now, so touching another one closes it. */
+let openRow: { close: () => void } | null = null
+
+/**
+ * The gesture both swipe rows share: a short swipe leaves the action open to tap, a swipe back or a tap closes it.
+ * With `onFull`, a long swipe runs the action straight away.
+ */
+function useSwipe(dir: 1 | -1, onFull?: () => void) {
+  const ref = useRef<HTMLDivElement>(null)
+  const st = useRef<{ x: number; y: number; base: number; d: number; locked?: 'x' | 'y' } | null>(null)
+  const me = useRef({ close: () => {} })
+  const [open, setOpen] = useState(false)
+  const [armed, setArmed] = useState(false)
+  const FULL = SWIPE_W * 1.9
+  const max = onFull ? SWIPE_W * 2.4 : SWIPE_W * 1.6
+  const move = (d: number, anim: boolean) => slideFace(ref.current, d * dir, dir, anim)
+  const settle = (o: boolean) => {
+    setOpen(o)
+    setArmed(false)
+    move(o ? SWIPE_W : 0, true)
+    if (o) openRow = me.current
+    else if (openRow === me.current) openRow = null
+  }
+  me.current.close = () => settle(false)
+  useEffect(() => {
+    const own = me.current
+    return () => {
+      if (openRow === own) openRow = null
+    }
+  }, [])
+  const end = (cancelled: boolean) => {
+    const s = st.current
+    st.current = null
+    if (!s || s.locked !== 'x') return
+    if (!cancelled && onFull && s.d > FULL) {
+      settle(false)
+      onFull()
+    } else settle(cancelled ? open : s.d > SWIPE_W / 2)
+  }
+  const face = {
+    ref,
+    className: 'swipe-face',
+    onTouchStart: (e: React.TouchEvent) => {
+      if (openRow && openRow !== me.current) openRow.close()
+      const base = open ? SWIPE_W : 0
+      st.current = { x: e.touches[0].clientX, y: e.touches[0].clientY, base, d: base }
+    },
+    onTouchMove: (e: React.TouchEvent) => {
+      const s = st.current
+      if (!s) return
+      const dx = e.touches[0].clientX - s.x
+      const dy = e.touches[0].clientY - s.y
+      if (!s.locked && Math.abs(dx) + Math.abs(dy) > 8) s.locked = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'
+      if (s.locked !== 'x') return
+      s.d = Math.max(0, Math.min(max, s.base + dx * dir))
+      move(s.d, false)
+      if (onFull) setArmed(s.d > FULL)
+    },
+    onTouchEnd: () => end(false),
+    onTouchCancel: () => end(true),
+  }
+  return { open, armed, settle, face }
+}
+
+/** An empty meal: swipe right (or tap) to uncover a copy button, the mirror of swiping a food left to delete it. */
+export function SwipeAction({ children, label, onAction }: { children: ReactNode; label: string; onAction: () => void }) {
+  const { open, armed, settle, face } = useSwipe(1, onAction)
   return (
     <div className={`swipe swipe-act${armed ? ' armed' : ''}`}>
-      <div className="swipe-go" aria-hidden>
-        <Icon name="copy" size={18} /> {label}
-      </div>
-      <div
-        ref={ref}
-        className="swipe-face"
-        onPointerDown={(e) => {
-          st.current = { x: e.clientX, y: e.clientY, dx: 0, id: e.pointerId }
-        }}
-        onPointerMove={(e) => {
-          const s = st.current
-          if (!s || s.id !== e.pointerId) return
-          const dx = e.clientX - s.x
-          const dy = e.clientY - s.y
-          if (!s.locked && Math.abs(dx) + Math.abs(dy) > 8) {
-            s.locked = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'
-            if (s.locked === 'x') (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
-          }
-          if (s.locked !== 'x') return
-          s.dx = Math.max(0, Math.min(T * 1.6, dx))
-          set(s.dx, false)
-          setArmed(s.dx > T)
-        }}
-        onPointerUp={() => {
-          const s = st.current
-          st.current = null
-          set(0, true)
-          setArmed(false)
-          if (s?.locked === 'x' && s.dx > T) {
-            navigator.vibrate?.(10)
-            onAction()
-          }
-        }}
-        onPointerCancel={() => {
-          st.current = null
-          set(0, true)
-          setArmed(false)
+      <button
+        className="swipe-go"
+        aria-label={label}
+        tabIndex={open ? 0 : -1}
+        onClick={() => {
+          settle(false)
+          onAction()
         }}
       >
-        {children}
+        <Icon name="copy" size={18} /> Copy
+      </button>
+      <div {...face}>
+        <button className="meal-empty" aria-expanded={open} onClick={() => settle(!open)}>
+          {children}
+        </button>
       </div>
     </div>
   )
 }
 
+/** Row that reveals a delete action when swiped left. */
 export function SwipeRow({ children, onDelete, onClick }: { children: ReactNode; onDelete: () => void; onClick: () => void }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const st = useRef<{ x: number; y: number; dx: number; locked?: 'x' | 'y' } | null>(null)
-  const [open, setOpen] = useState(false)
-  const W = 88
-  const set = (x: number, anim: boolean) => {
-    if (!ref.current) return
-    ref.current.style.transition = anim ? 'transform .25s cubic-bezier(.2,.8,.2,1)' : 'none'
-    ref.current.style.transform = `translateX(${x}px)`
-  }
+  const { open, settle, face } = useSwipe(-1)
   return (
     <div className="swipe">
       <button className="swipe-del" onClick={onDelete} tabIndex={open ? 0 : -1}>
         <Icon name="trash" size={18} /> Delete
       </button>
-      <div
-        ref={ref}
-        className="swipe-face"
-        onTouchStart={(e) => {
-          st.current = { x: e.touches[0].clientX, y: e.touches[0].clientY, dx: open ? -W : 0 }
-        }}
-        onTouchMove={(e) => {
-          const s = st.current
-          if (!s) return
-          const dx = e.touches[0].clientX - s.x
-          const dy = e.touches[0].clientY - s.y
-          if (!s.locked && Math.abs(dx) + Math.abs(dy) > 8) s.locked = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'
-          if (s.locked !== 'x') return
-          const base = open ? -W : 0
-          s.dx = Math.min(0, Math.max(-W * 1.6, base + dx))
-          set(s.dx, false)
-        }}
-        onTouchEnd={() => {
-          const s = st.current
-          st.current = null
-          if (!s || s.locked !== 'x') return
-          const o = s.dx < -W / 2
-          setOpen(o)
-          set(o ? -W : 0, true)
-        }}
-      >
-        <button
-          className="row"
-          onClick={() => {
-            if (open) {
-              setOpen(false)
-              set(0, true)
-            } else onClick()
-          }}
-        >
+      <div {...face}>
+        <button className="row" onClick={() => (open ? settle(false) : onClick())}>
           {children}
         </button>
       </div>
@@ -264,6 +318,7 @@ const PATHS: Record<string, string> = {
   'chevron-left': 'M15 5l-7 7 7 7',
   'chevron-right': 'M9 5l7 7-7 7',
   plus: 'M12 5v14M5 12h14',
+  minus: 'M5 12h14',
   close: 'M6 6l12 12M18 6L6 18',
   search: 'M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM20 20l-4-4',
   camera: 'M4 8h3l2-3h6l2 3h3v11H4zM12 11a3 3 0 1 1 0 6 3 3 0 0 1 0-6z',
@@ -310,11 +365,12 @@ export function Bar({ value, max, color, limit }: { value: number; max: number; 
 
 // ---------- Inputs ----------
 
-export function NumberInput({ value, onChange, placeholder, autoFocus, step = 'any', className }: { value: number | undefined; onChange: (v: number | undefined) => void; placeholder?: string; autoFocus?: boolean; step?: string; className?: string }) {
+export function NumberInput({ value, onChange, placeholder, autoFocus, step = 'any', className, label }: { label?: string; value: number | undefined; onChange: (v: number | undefined) => void; placeholder?: string; autoFocus?: boolean; step?: string; className?: string }) {
   const [text, setText] = useState(value == null ? '' : String(round(value)))
   const last = useRef(value)
   useEffect(() => {
-    if (value !== last.current) {
+    // Scaling a value there and back leaves tiny differences; those must not rewrite what is being typed.
+    if (value !== last.current && !(value != null && last.current != null && Math.abs(value - last.current) < 1e-6)) {
       setText(value == null ? '' : String(round(value)))
       last.current = value
     }
@@ -322,6 +378,7 @@ export function NumberInput({ value, onChange, placeholder, autoFocus, step = 'a
   return (
     <input
       className={className ?? 'input'}
+      aria-label={label}
       type="text"
       inputMode="decimal"
       step={step}

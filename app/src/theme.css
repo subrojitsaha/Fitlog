@@ -11,14 +11,20 @@
   --muted: #5f5878;
   --sky-top: #ddd5fb;
   --sky-strength: 0.36;
+  --scrim: rgba(16, 10, 36, 0.45);
   --glass: rgba(255, 255, 255, 0.62);
   --glass-edge: rgba(60, 40, 120, 0.07);
   --line: #e6e1f1;
   --track: #ebe7f4;
   --edge: rgba(60, 40, 120, 0.07);
   --protein-text: #1f7a50;
-  --carbs-text: #8a5f00;
-  --fat-text: #1c6bb8;
+  --carbs-text: #a5480c;
+  --fat-text: #7a6000;
+  --over-text: #c2321f;
+  --met-text: #1f7a50;
+  --on-tint: #4b30c9;
+  --solid-card: #ffffff;
+  --hair: rgba(26, 21, 40, 0.06);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -31,21 +37,25 @@
     --muted: #b0a9c2;
     --sky-top: #2a2150;
     --sky-strength: 0.42;
+    --scrim: rgba(5, 3, 10, 0.6);
     --glass: rgba(22, 19, 31, 0.5);
     --glass-edge: rgba(241, 241, 241, 0.06);
     --line: #272235;
     --track: #262133;
     --edge: rgba(255, 255, 255, 0.09);
     --protein-text: #62d29b;
-    --carbs-text: #f7c04a;
-    --fat-text: #7cc3ff;
+    --carbs-text: #ffa96f;
+    --fat-text: #fbdc4f;
+    --over-text: #ff8576;
+    --met-text: #62d29b;
+    --on-tint: #cabdff;
+    --solid-card: #191624;
+    --hair: rgba(245, 242, 252, 0.05);
   }
 }
 
 /* Cards */
 .meal-card,
-.nut-section,
-.day-mini,
 .card {
   border: 0;
   box-shadow: inset 0 0 0 1px var(--edge);
@@ -68,6 +78,13 @@
   pointer-events: none;
 }
 .status-tint.sky { background-color: var(--sky-top); }
+/* Same values as BAR_DIM in App.tsx. */
+.status-tint.dim { background-color: #8d899a; }
+.status-tint.sky.dim { background-color: #817a9a; }
+@media (prefers-color-scheme: dark) {
+  .status-tint.dim { background-color: #07050c; }
+  .status-tint.sky.dim { background-color: #140f26; }
+}
 
 .app { isolation: isolate; }
 .sky-glow {
@@ -100,29 +117,38 @@
 .sky-lights .amber { --c: #f59a1b; }
 .sky-lights .blue { --c: #1f7bff; }
 .sky-lights .violet { --c: #8b5cff; }
+/* Saved: same lights, greyer and fainter, so a long list stays easy to read. */
+.sky-lights { transition: opacity 0.6s; }
+.soft .sky-lights { opacity: 0.55; }
+.faint .sky-lights { opacity: 0.3; }
+:is(.soft, .faint) .sky-lights .amber { --c: #dd9f50; }
+:is(.soft, .faint) .sky-lights .blue { --c: #4f88e6; }
+:is(.soft, .faint) .sky-lights .violet { --c: #9478e6; }
 
 /*
   Home text: page and section headings use the display font, everything else the system one.
   One style per role, shared by every card.
-  Page 34, section 20, card name 16/600, value 22/700 (40 for calories left), subtext 15/500.
+  Page 34, section 20, card name 16/600, value 22/700 (40 for calories left), subtext 14/500 muted.
 */
 .home { gap: 32px; }
-.home :is(.mc-head h2, b, small, .mc-kcal) { font-family: var(--text); letter-spacing: normal; }
+.home :is(.mc-head h3, b, small, .mc-kcal) { font-family: var(--text); letter-spacing: normal; }
 .home .section-head h2 { font-size: 20px; font-weight: 700; }
-.home :is(.dc-label, .mt-label, .mc-head h2, .sw-label) { font-size: 16px; font-weight: 600; line-height: 1.3; color: var(--ink); white-space: nowrap; }
+.home :is(.dc-label, .mt-label, .mc-head h3, .sw-label) { font-size: 16px; font-weight: 600; line-height: 1.3; color: var(--ink); white-space: nowrap; }
 .home :is(.mt-val, .mc-kcal, .tt-val) { font-size: 22px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.home :is(.dc-foot, .mc-items, .mc-more, .mt-val small, .mc-kcal small, .tt-val small) { font-size: 15px; font-weight: 500; line-height: 1.3; color: var(--ink-2); }
+.home :is(.dc-foot, .mc-items, .mc-more, .mt-val small, .mc-kcal small, .tt-val small) { font-size: 14px; font-weight: 500; line-height: 1.3; color: var(--muted); }
 
-.home .week { margin: -4px -6px; }
+.home .week { grid-template-columns: 28px minmax(0, 1fr) 28px; margin: -4px -12px; }
+.home .week-day.future { opacity: 1; }
+.home .week-day.future .wd { font-weight: 500; }
+.home .week-day.future .tick-empty { opacity: 0.45; }
 .home .week-day .wd { font-size: 15px; color: var(--ink-2); }
 .home .week-day.sel .wd { color: var(--ink); }
 .home .week-day:not(.sel) .tick-empty { border-color: color-mix(in srgb, var(--ink) 38%, transparent); }
 .home .streak-pill b { font-size: 16px; font-weight: 700; }
 .home .meals-section { gap: 16px; margin-top: 8px; }
-.home .mc-main { gap: 4px; }
+.home .mc-main { gap: 6px; }
 .home .meals-section + .meals-section { margin-top: 20px; }
-.home .meal-card { padding: 20px 16px 20px 20px; }
-.home .sw-sync { font-size: 15px; font-weight: 600; }
+.home .sw-sync { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border-radius: 50%; }
 .home-link { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; font-size: 15px; font-weight: 600; color: var(--primary); }
 .home-link.more { align-self: center; margin-top: -12px; }
 
@@ -155,12 +181,12 @@
 }
 .dc-main b.over { color: var(--over); }
 .dc-foot { display: flex; justify-content: space-between; margin-top: 12px; font-variant-numeric: tabular-nums; }
-.dc-foot b { font-weight: 700; color: var(--ink); }
+.dc-foot b { font-size: 15px; font-weight: 600; color: var(--ink); }
 .meter { height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; }
 .meter i { display: block; height: 100%; border-radius: 4px; transition: transform 0.5s var(--ease); }
 
 /* Macros: three tiles. */
-.macro-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: -20px; }
+.macro-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: -20px; }
 .macro-tile {
   display: flex;
   flex-direction: column;
@@ -170,10 +196,11 @@
   background: var(--glass);
   box-shadow: inset 0 0 0 1px var(--glass-edge);
 }
-.macro-tile .mini-ring,
-.macro-tile .mini-ring > svg { width: 56px; height: 56px; }
-.macro-tile .mini-ring em:empty { display: none; }
-.macro-tile .mini-ring-in svg { width: 30px; height: 30px; }
+/* Every ring on Home: same size, same line width, same icon size. */
+:is(.home, .nu-sum) .mini-ring,
+:is(.home, .nu-sum) .mini-ring > svg { width: 52px; height: 52px; }
+:is(.home, .nu-sum) .mini-ring em:empty { display: none; }
+:is(.home, .nu-sum) .mini-ring-in svg { width: 24px; height: 24px; }
 .mt-label { margin-top: 12px; }
 .mt-val { margin-top: 4px; }
 .home .mt-val.over { color: var(--over); }
@@ -181,32 +208,52 @@
 .home .macro-tile.carbs :is(.mt-label, .mini-ring-in) { color: var(--carbs-text); }
 .home .macro-tile.fat :is(.mt-label, .mini-ring-in) { color: var(--fat-text); }
 
+/* Small-looking controls still get a 44px tap area. */
+.home :is(.home-link, .week-arrow, .streak-pill, .today-title, .sw-sync, .meal-add) { position: relative; }
+.home :is(.home-link, .week-arrow, .streak-pill, .today-title, .sw-sync, .meal-add)::after { content: ''; position: absolute; inset: -5px -4px; }
+.home .home-link::after { inset: -10px; }
+.home .week-arrow::after { inset: 0 -8px; }
+
 /* Meals and tracker */
-.meal-card { border-radius: 30px; }
-.home .meal-card { background: var(--glass); box-shadow: inset 0 0 0 1px var(--glass-edge); }
-/* Tracker: two tinted tiles side by side, so it never reads as more meals. */
-.tracker-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+/* One widget for the day's meals: a tinted, scalloped header like a cafe awning, then rows split by hairlines. */
+.home .meals-widget { gap: 0; overflow: hidden; border-radius: 30px; background: var(--glass); box-shadow: inset 0 0 0 1px var(--glass-edge); }
+.home .meals-top {
+  padding: 12px 20px 20px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--primary) 34%, transparent), color-mix(in srgb, var(--primary) 16%, transparent));
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 9px) no-repeat, radial-gradient(ellipse 9px 8.5px at 50% 0, #000 94%, transparent) left bottom / 18px 9px round no-repeat;
+  mask: linear-gradient(#000 0 0) top / 100% calc(100% - 9px) no-repeat, radial-gradient(ellipse 9px 8.5px at 50% 0, #000 94%, transparent) left bottom / 18px 9px round no-repeat;
+}
+.home .meals-top .home-link { color: var(--ink); }
+.home .meal-cards { gap: 0; padding: 2px 20px 6px; }
+.home .meal-card { position: relative; }
+.mc-open { position: absolute; inset: 0; border-radius: 12px; }
+.home .meal-card > :not(button) { pointer-events: none; }
+.home .meal-card { padding: 22px 0; border-radius: 0; background: none; box-shadow: none; }
+.home .meal-card + .meal-card { border-top: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); }
+/* Centred heading between two flourishes. */
+.home .section-head.ornate { justify-content: center; gap: 14px; }
+.home .ornate h2 { font-size: 17px; font-weight: 600; color: var(--ink-2); }
+.flourish { flex: none; color: var(--primary); opacity: 0.5; }
+.ornate h2 + .flourish { transform: scaleX(-1); }
+
+/* Tracker: two faintly tinted, flat tiles side by side, so it never reads as more meals. */
+.tracker-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .track-tile {
   display: flex;
   flex-direction: column;
   min-width: 0;
   padding: 18px;
   border-radius: 30px;
-  background: linear-gradient(160deg, color-mix(in srgb, var(--tt) 24%, transparent), color-mix(in srgb, var(--tt) 9%, transparent)), var(--glass);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tt) 20%, transparent);
+  background: color-mix(in srgb, var(--tt) 9%, var(--glass));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tt) 9%, transparent);
 }
 .track-tile.steps { --tt: #2ba9df; }
 .track-tile.burned { --tt: #ff8a3c; }
 .tt-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; }
-.tt-top .mini-ring,
-.tt-top .mini-ring > svg { width: 56px; height: 56px; }
-.tt-top .mini-ring em:empty { display: none; }
-.tt-top .mini-ring-in svg { width: 30px; height: 30px; }
-.tt-top .mini-ring circle:first-child { stroke: color-mix(in srgb, var(--tt) 24%, transparent); }
-.tt-top .aw-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: color-mix(in srgb, var(--tt) 24%, transparent); }
-.tt-top .aw-icon svg { width: 28px; height: 32px; }
+.tt-top .aw-icon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: color-mix(in srgb, var(--tt) 14%, transparent); }
+.tt-top .aw-icon svg { width: 22px; height: 26px; }
 .tt-val { margin-top: 4px; }
-.home .meal-add { background: var(--surface-2); box-shadow: none; }
+.home .meal-add { width: 36px; height: 36px; background: color-mix(in srgb, var(--primary) 14%, transparent); color: var(--primary); box-shadow: none; }
 
 @media (prefers-color-scheme: dark) {
   .segmented { background: var(--surface); }
@@ -223,3 +270,265 @@
 
 /* Empty-state messages aren't headings, so they stay in the system font. */
 .empty h3 { font-family: var(--text); letter-spacing: normal; }
+
+/* Sheets: Home's purple, flat, with a backdrop that matches the status bar tint. */
+.sheet-scrim { background: var(--scrim); }
+.sheet { --bg: #ece7fb; background: var(--bg); box-shadow: inset 0 1px 0 var(--glass-edge); }
+.sheet-grab { padding: 12px 0 8px; }
+.sheet-grab span { background: color-mix(in srgb, var(--ink) 22%, transparent); }
+@media (prefers-color-scheme: dark) {
+  .sheet { --bg: #1a1530; --surface: #262040; --surface-2: #2e274b; --line: #362e55; --track: #362e55; }
+}
+
+/* Calendar */
+.cal { padding: 12px 20px 16px; }
+.cal-head { position: relative; display: flex; align-items: center; justify-content: center; gap: 4px; margin-bottom: 24px; }
+.cal-head h2 { min-width: 156px; font-size: 20px; font-weight: 700; line-height: 1.2; text-align: center; }
+.cal-arrow, .cal-today { display: grid; place-items: center; width: 44px; height: 44px; color: var(--primary); }
+.cal-arrow { color: var(--ink-2); }
+.cal-today { position: absolute; right: -8px; }
+.cal-grid { gap: 8px 4px; }
+.cal-wd { padding-bottom: 8px; font-size: 14px; }
+.cal-day { gap: 6px; padding: 8px 0 10px; border-radius: 18px; }
+.cal-day .done-tick, .cal-day .tick-empty { width: 20px; height: 20px; }
+.cal-day .tick-empty { border-color: color-mix(in srgb, var(--ink) 26%, transparent); }
+.cal-day.sel { background: color-mix(in srgb, var(--primary) 20%, transparent); box-shadow: inset 0 0 0 1.5px var(--primary); }
+.cal-day.sel > span { color: var(--ink); }
+.cal-day.sel .tick-empty { border-color: var(--primary); }
+.cal-day.future { opacity: 1; font-weight: 500; color: var(--muted); }
+.cal-day.future .tick-empty { opacity: 0.5; }
+
+/* Narrow phones */
+@media (max-width: 392px) {
+  .track-tile { padding: 16px 14px; }
+}
+@media (max-width: 350px) {
+  .home .macro-tile { padding: 16px 4px; }
+  .home .mt-val { font-size: 18px; }
+  .home .mt-val small { font-size: 13px; }
+  .tracker-tiles { grid-template-columns: minmax(0, 1fr); }
+}
+
+/*
+  Nutrients: a page to read, so solid cards on the plain canvas: no glow, no strokes.
+  Only two numbers per item: what's left (bold) and the target (quiet).
+*/
+.panel-body.nutrients { gap: 16px; }
+.nu-card { padding: 24px 20px; border-radius: 30px; background: var(--solid-card); }
+.nu-card h3 { font-family: var(--text); font-size: 16px; font-weight: 600; line-height: 1.3; letter-spacing: normal; }
+
+/* One row each: Home's ring and icon, then the name, then what's left. */
+.nu-sum { margin: 0; padding-block: 8px; list-style: none; }
+.nu-sum li { display: flex; align-items: center; gap: 16px; padding: 16px 0; }
+.nu-sum li + li { border-top: 1px solid var(--hair); }
+.nu-sum h3 { flex: 1; }
+.nu-sum p { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.nu-sum p > * { display: block; line-height: 1.3; }
+.nu-sum b { font-size: 16px; font-weight: 600; }
+.nu-sum span:not([class]) { margin-top: 6px; font-size: 14px; font-weight: 500; color: var(--muted); }
+.nu-sum .over b { color: var(--over-text); }
+
+/* Everything else is one line per group until it's opened. */
+.nu-groups { padding-block: 4px; }
+.nu-groups section + section { border-top: 1px solid var(--hair); }
+.nu-toggle { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 64px; text-align: left; }
+.nu-toggle h3 { flex: 1; }
+.nu-toggle span { font-size: 14px; font-weight: 500; color: var(--muted); }
+.nu-toggle span.over { font-weight: 600; color: var(--over-text); }
+.nu-toggle svg { flex: none; color: var(--muted); transition: transform 0.2s var(--ease); }
+.nu-toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
+
+.nu-table { width: 100%; margin-bottom: 14px; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
+.nu-table :is(th, td) { padding: 10px 0; font-size: 15px; font-weight: 500; line-height: 1.3; text-align: right; color: var(--muted); }
+.nu-table thead :is(th, td) { padding: 0 0 4px; font-size: 14px; }
+.nu-table thead td { width: 40%; }
+.nu-table thead th:last-child { width: 27%; }
+.nu-table tbody th { text-align: left; color: var(--ink-2); }
+.nu-table :is(.left, .over, .met) { font-weight: 600; }
+.nu-table .left { color: var(--ink); }
+.nu-table .over { padding-left: 8px; color: var(--over-text); }
+.nu-table .met { color: var(--met-text); }
+.nu-note { margin: 0 4px; font-size: 14px; font-weight: 500; line-height: 1.4; color: var(--muted); }
+@media (max-width: 359px) {
+  .nu-card { padding-inline: 16px; }
+}
+
+/* Saved: Home's glass cards and text sizes on a long list. */
+.saved { gap: 24px; }
+.saved .pill-btn { height: 44px; padding: 0 18px; border-radius: 22px; font-size: 15px; font-weight: 600; color: var(--on-tint); background: color-mix(in srgb, var(--primary) 14%, transparent); box-shadow: none; }
+.saved .segmented { padding: 4px; border-radius: 26px; background: var(--glass); box-shadow: inset 0 0 0 1px var(--glass-edge); }
+.saved .segmented button { height: 44px; border-radius: 22px; font-size: 15px; }
+.saved .segmented button.on { color: var(--ink); background: color-mix(in srgb, var(--primary) 24%, transparent); box-shadow: none; }
+.sv-group { display: flex; flex-direction: column; gap: 10px; }
+.sv-note { margin: 0 20px; font-size: 14px; font-weight: 500; line-height: 1.3; text-align: right; color: var(--muted); }
+.saved .list { padding: 4px 20px; border-radius: 30px; background: var(--glass); box-shadow: inset 0 0 0 1px var(--glass-edge); }
+.saved .list .row { gap: 20px; padding: 22px 0; border-radius: 0; background: none; box-shadow: none; }
+.saved .list .row + .row { border-top: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); }
+:is(.saved, .diary) .row :is(.row-title, .row-sub, .sv-kcal) { display: block; line-height: 1.3; }
+:is(.saved, .diary) .row :is(.row-title, .sv-kcal) { font-size: 16px; font-weight: 600; }
+:is(.saved, .diary) .row-sub { margin-top: 6px; font-size: 14px; font-weight: 500; }
+.sv-side { flex: none; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Page titles sit at the same spot on every tab. */
+.screen-title { height: 42px; padding: 6px 0 0; }
+.screen-title h1 { line-height: 1; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Every pushed page: the title is the same size and height as Home's "Today", after the back button. */
+.panel-header { display: flex; align-items: center; gap: 12px; padding: calc(var(--safe-top) + 26px) 16px 12px; }
+.panel-header h1 { flex: 1; min-width: 0; font-family: var(--display); font-size: 34px; font-weight: 700; line-height: 44px; letter-spacing: -0.02em; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.back-btn { flex: none; width: 44px; height: 44px; border-radius: 22px; background: color-mix(in srgb, var(--primary) 14%, transparent); }
+.panel-header-right { flex: none; }
+/* Day pages: centred on the screen, whatever the back button takes. The minimum width keeps the arrows still between Today and Yesterday. */
+.day-switch { position: absolute; left: 50%; transform: translateX(-50%); gap: 0; }
+.panel-header .day-switch h1 { flex: none; min-width: 160px; text-align: center; overflow: visible; }
+.day-switch button { flex: none; width: 36px; height: 44px; border-radius: 18px; }
+.panel-body { padding-top: 12px; }
+.panel-body.nutrients { padding-top: 12px; }
+/* Over the sky the header repeats the sky's own fade, then melts away below, so rows slide under it without a hard edge. */
+.panel:has(> .sky-glow) .panel-header { --sky-low: color-mix(in srgb, var(--sky-top) 74%, var(--bg)); background: linear-gradient(var(--sky-top), var(--sky-low)); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.panel:has(> .sky-glow) .panel-header::after { content: ''; position: absolute; inset: 100% 0 auto; height: 28px; background: linear-gradient(var(--sky-low), transparent); pointer-events: none; }
+
+/* Diary: Home's glass cards, Saved's rows. */
+.panel-body.diary, .diary-meals { gap: 16px; }
+.day-sum, .diary-meals .meal { border-radius: 30px; background: var(--glass); box-shadow: inset 0 0 0 1px var(--glass-edge); }
+.day-sum { display: grid; grid-template-columns: repeat(4, 1fr); padding: 20px 8px; text-align: center; }
+.day-sum > div { display: flex; flex-direction: column; align-items: center; }
+.day-sum svg { width: 24px; height: 24px; }
+.day-sum b { margin-top: 10px; font-size: 16px; font-weight: 600; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.day-sum span { margin-top: 4px; font-size: 14px; font-weight: 500; line-height: 1.3; color: var(--muted); }
+.diary-meals .meal { padding: 0; }
+/* The meal's name sits in a tinted band, so it never reads as one more food. Same band whether the meal is empty or not. */
+.diary-meals .meal-head { padding: 12px 20px; background: color-mix(in srgb, var(--primary) 13%, transparent); }
+.diary-meals .meal-head h2 { font-size: 18px; font-weight: 700; line-height: 36px; }
+.diary-meals .meal-head small { margin-left: 2px; font-family: var(--text); font-size: 15px; font-weight: 500; letter-spacing: normal; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+/* Only the letter carries the macro's colour, softened so it sits quietly on the purple band. */
+.diary-meals .mh-text { min-width: 0; }
+.diary-meals .mh-text:has(.mh-pcf) h2 { line-height: 24px; }
+.mh-pcf { display: flex; gap: 14px; margin: 4px 0 0; font-size: 14px; font-weight: 500; line-height: 20px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.mh-pcf b { margin-right: 1px; font-weight: 600; }
+.mh-pcf .protein b { color: color-mix(in srgb, var(--protein-text) 75%, var(--ink-2)); }
+.mh-pcf .carbs b { color: color-mix(in srgb, var(--carbs-text) 75%, var(--ink-2)); }
+.mh-pcf .fat b { color: color-mix(in srgb, var(--fat-text) 75%, var(--ink-2)); }
+/* A solid circle in the card's own layer. See-through, or lifted by position/transform, iOS redraws it in pieces
+   while the sky lights move behind it. The clear border widens the tap area to 44px. */
+.diary-meals .meal-add { position: static; width: 44px; height: 44px; margin: -4px; border: 4px solid transparent; border-radius: 22px; color: var(--on-tint); background: var(--plus) padding-box; box-shadow: none; transition: none; }
+.diary-meals .meal-add:active { transform: none; background-color: var(--plus-on); }
+.diary-meals .meal-head ~ .swipe:not(.swipe-act) { margin: 0 20px; border: 0; }
+.diary-meals .meal-head ~ .swipe:not(.swipe-act) + .swipe:not(.swipe-act) { border-top: 1px solid var(--hair); }
+.diary-meals .meal-head ~ .swipe:not(.swipe-act) .row { gap: 20px; padding: 20px 0; }
+.diary-meals .swipe-act { margin: 0 20px; }
+.diary-meals .swipe-act .meal-empty { display: block; width: 100%; min-height: 66px; margin: 0; padding: 0; text-align: left; font-weight: 500; line-height: 1.3; }
+/* Past the line, letting go copies straight away: the icon grows to say so. */
+.swipe-go svg { transition: transform 0.15s; }
+.swipe-act.armed .swipe-go svg { transform: scale(1.25); }
+.diary .swipe-face, .diary .row:active { background: none; }
+.diary .row:active { opacity: 0.6; }
+/* The action behind a row exists on screen only while the row is being moved. */
+.swipe:not(.moving) { overflow: visible; }
+.swipe:not(.moving) > :is(.swipe-del, .swipe-go) { visibility: hidden; }
+.swipe-go { padding-right: 12px; }
+.swipe-del { padding-left: 12px; }
+
+/* Add: the meal picker reads like Home's "Today" and its caret. */
+.panel-header .meal-switch { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0; background: none; box-shadow: none; font: inherit; letter-spacing: inherit; }
+.panel-header .meal-switch span { font: inherit; }
+.panel-header .meal-switch svg { width: 18px; height: 18px; margin-top: 6px; color: var(--ink); }
+@media (max-width: 359px) {
+  .panel-header { gap: 8px; }
+  .panel-header h1 { font-size: 27px; }
+  .panel-header .day-switch h1 { min-width: 113px; font-size: 24px; }
+}
+
+/* A logged food: one job first (how much), then what it adds up to. */
+.entry-sheet { display: flex; flex-direction: column; gap: 0; }
+.entry-sheet .sheet-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin: 0; }
+.entry-sheet .sheet-title > div { min-width: 0; }
+.entry-sheet .sheet-title h2 { font-size: 22px; line-height: 28px; }
+.entry-sheet .sheet-title p { margin: 2px 0 0; font-size: 15px; color: var(--ink-2); }
+.es-del { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -6px -10px 0 0; color: var(--ink-2); }
+:is(.entry-sheet, .fe-amount) .segmented { margin-top: 24px; border-radius: 26px; background: color-mix(in srgb, var(--primary) 9%, transparent); }
+:is(.entry-sheet, .fe-amount) .segmented button { min-width: 0; height: 44px; padding: 0 8px; border-radius: 22px; font-size: 15px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; }
+:is(.entry-sheet, .fe-amount) .segmented button.on { color: var(--ink); background: color-mix(in srgb, var(--primary) 28%, transparent); box-shadow: none; }
+:is(.entry-sheet, .fe-amount) .segmented + .es-amount { margin-top: 24px; }
+.es-amount { display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; gap: 12px; margin: 32px 0; }
+.es-step { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 28px; color: var(--on-tint); background: color-mix(in srgb, var(--primary) 20%, transparent); transition: opacity 0.15s; }
+.es-step:disabled { opacity: 0.35; }
+.es-value { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.es-input { width: 100%; height: 56px; padding: 0; border: 0; background: none; text-align: center; font-family: var(--display); font-size: 52px; font-weight: 700; line-height: 56px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.es-pick { position: relative; display: inline-flex; align-items: center; gap: 4px; max-width: 100%; height: 44px; font-size: 16px; font-weight: 500; color: var(--on-tint); }
+.es-pick span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.es-pick svg { flex: none; }
+.es-pick select { position: absolute; inset: 0; width: 100%; opacity: 0; font-size: 16px; }
+.es-pick:focus-within { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 8px; }
+.es-unit { height: 28px; line-height: 28px; font-size: 16px; font-weight: 500; color: var(--ink-2); }
+.es-rows { margin-bottom: 24px; }
+.es-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; font-size: 16px; font-weight: 500; border-top: 1px solid var(--hair); }
+.es-row > b { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.es-row .mh-pcf { margin: 0; font-size: 15px; }
+
+:root { --plus: #cfc6f8; --plus-on: #b9abf5; }
+@media (prefers-color-scheme: dark) { :root { --plus: #3b3059; --plus-on: #4d3f75; } }
+
+/* A page being swiped back casts a soft edge on the one below it. */
+.panel.swiping { box-shadow: -12px 0 40px rgba(0, 0, 0, 0.28); }
+.panel.swiping.closing { animation: panel-out 0.24s cubic-bezier(.2, .8, .2, 1) forwards; }
+
+/* Settings: a list of what is set. Each row opens the place to change it. */
+.st-group h2 { margin: 0 20px 12px; font-size: 20px; font-weight: 700; line-height: 1.3; }
+.saved.settings .list .row { gap: 12px; min-height: 64px; padding: 16px 0; }
+.settings .row > svg { flex: none; color: var(--muted); }
+.st-value { flex: none; font-size: 15px; font-weight: 500; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.st-page { gap: 20px; }
+.st-page .es-amount { margin: 20px 0; }
+.st-page .es-input { font-size: 44px; }
+.st-lines { padding: 4px 20px; border-radius: 30px; background: var(--solid-card); box-shadow: none; }
+.st-line { display: grid; grid-template-columns: 1fr 64px 16px 56px; align-items: center; gap: 8px; min-height: 64px; font-size: 16px; font-weight: 500; }
+.st-line + .st-line { border-top: 1px solid var(--hair); }
+.st-line .input { height: 44px; padding: 0 12px; border-radius: 14px; text-align: right; font-size: 16px; font-weight: 600; background: color-mix(in srgb, var(--primary) 10%, transparent); box-shadow: none; }
+.st-line em { font-style: normal; color: var(--ink-2); }
+.st-line strong { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.st-text, .st-sheet > p { margin: 0; font-size: 15px; font-weight: 450; line-height: 1.5; color: var(--ink-2); }
+.st-note { margin: 0; font-size: 14px; font-weight: 500; line-height: 1.4; text-align: center; color: var(--ink-2); }
+.st-note.bad { color: var(--over-text); }
+.st-quiet { display: grid; place-items: center; min-height: 44px; font-size: 15px; font-weight: 600; color: var(--on-tint); cursor: pointer; }
+.st-steps { padding: 8px 20px; border-radius: 30px; background: var(--solid-card); box-shadow: none; }
+.st-steps details.raw + details.raw { border-top: 1px solid var(--hair); }
+.st-steps details.raw summary { padding: 16px 0; font-size: 16px; color: var(--ink); }
+.st-steps details.raw p { margin: 0 0 16px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+.st-steps .ghost-btn { width: 100%; margin-bottom: 16px; }
+.st-sheet { gap: 12px; padding-bottom: 8px; }
+.st-sheet h2 { font-size: 22px; line-height: 28px; }
+.st-sheet .es-amount { margin: 20px 0 24px; }
+.st-sheet > p + .primary-btn { margin-top: 12px; }
+
+/* Plus slides away where it has nothing to add, and the tab bar moves to the middle. */
+.fab { flex: none; overflow: hidden; transition: width 0.28s var(--ease), margin 0.28s var(--ease), opacity 0.18s, transform 0.28s var(--ease); }
+.fab.away { width: 0; margin-left: -10px; opacity: 0; transform: scale(0.4); pointer-events: none; }
+
+.add-to { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; font-size: 16px; font-weight: 500; }
+
+/* Edit food: who it is, how much, then what's in that much. */
+.food-edit { gap: 24px; }
+.fe-del { margin: 0; }
+.fe-text { display: grid; grid-template-columns: 72px 1fr; align-items: center; min-height: 60px; font-size: 16px; }
+.fe-text + .fe-text { border-top: 1px solid var(--hair); }
+.fe-text span { font-weight: 500; color: var(--ink-2); }
+.fe-text input { width: 100%; height: 44px; padding: 0; border: 0; background: none; font-size: 16px; font-weight: 600; color: var(--ink); text-align: right; }
+.fe-text input::placeholder, .fe-weight input::placeholder { color: var(--muted); font-weight: 500; }
+.fe-amount .segmented { margin-top: 0; }
+.st-page .fe-amount .es-amount { margin: 24px 0 0; }
+.fe-weight { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 20px; font-size: 15px; font-weight: 500; color: var(--ink-2); }
+.fe-weight input { height: 44px; padding: 0 12px; border: 0; border-radius: 14px; font-size: 16px; font-weight: 600; text-align: center; color: var(--ink); background: color-mix(in srgb, var(--primary) 10%, transparent); }
+.fe-weight input:first-child { width: 112px; }
+.fe-weight input:not(:first-child) { width: 72px; }
+.fe-weight em, .fe-line em { font-style: normal; }
+.fe-values h2 { margin: 0 20px 12px; font-size: 20px; font-weight: 700; line-height: 1.3; }
+.st-line.fe-line { grid-template-columns: 1fr 88px 28px; }
+.fe-more { padding-bottom: 12px; }
+.fe-more .fe-line { min-height: 56px; }
+
+/* Plain pages: rows pass under the title without showing through it. */
+.panel:not(:has(> .sky-glow)) .panel-header { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.panel:not(:has(> .sky-glow)) .panel-header::after { content: ''; position: absolute; inset: 100% 0 auto; height: 20px; background: linear-gradient(var(--bg), transparent); pointer-events: none; }

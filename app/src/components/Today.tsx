@@ -2,12 +2,14 @@ import type { ReactNode } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { db, getSetting, MEAL_SLOTS, entryTotal, save, uid, type Entry, type MealSlot } from '../lib/db'
 import { friendlyDate, shiftDate, today } from '../lib/dates'
-import { fmt } from '../lib/nutrients'
+import { type Nutrients } from '../lib/nutrients'
 import { totals, useDayKcal, useEntries, useGoals, useSteps, useStreaks } from '../lib/stats'
 import { AddFood } from './AddFood'
 import { EntryEditor } from './EntryEditor'
+import { MealMacros } from './MealMacros'
 import { NutrientsDay } from './NutrientsDay'
-import { Icon, PanelHeader, SwipeAction, SwipeRow, toast, useNav } from './ui'
+import { Icon, DayHeader, SwipeAction, SwipeRow, toast, useNav } from './ui'
+import { SkyGlow } from './SkyGlow'
 import { WeekStrip } from './WeekStrip'
 import { MonthCalendar } from './MonthCalendar'
 
@@ -22,6 +24,7 @@ export function Today({ date, setDate }: { date: string; setDate: (d: string) =>
   const eaten = t.kcal ?? 0
   const left = day.goal - eaten
   const isToday = date === today()
+  const openCalendar = () => nav.push(<MonthCalendar date={date} logged={streaks?.loggedDays ?? new Set()} onPick={setDate} />, { sheet: true })
 
   return (
     <div className="screen home">
@@ -29,7 +32,7 @@ export function Today({ date, setDate }: { date: string; setDate: (d: string) =>
         <button
           className="today-title"
           aria-label="Open calendar"
-          onClick={() => nav.push(<MonthCalendar date={date} logged={streaks?.loggedDays ?? new Set()} onPick={setDate} />, { sheet: true })}
+          onClick={openCalendar}
         >
           <h1>{friendlyDate(date)}</h1>
           <svg className="title-caret" viewBox="0 0 12 8" width="14" height="10" aria-hidden="true">
@@ -37,10 +40,16 @@ export function Today({ date, setDate }: { date: string; setDate: (d: string) =>
           </svg>
         </button>
         {streaks && (
-          <div className={`streak-pill${streaks.log.alive ? ' alive' : ''}`} aria-label={`${streaks.log.current} day logging streak`}>
+          <button
+            className={`streak-pill${streaks.log.alive ? ' alive' : ''}`}
+            aria-label={`${streaks.log.current}-day logging streak. Open calendar`}
+            onClick={openCalendar}
+          >
             <StreakBolt />
-            <b>{streaks.log.current}</b>
-          </div>
+            <b>
+              {streaks.log.current} {streaks.log.current === 1 ? 'day' : 'days'}
+            </b>
+          </button>
         )}
       </header>
       <WeekStrip date={date} setDate={setDate} logged={streaks?.loggedDays ?? new Set()} />
@@ -75,10 +84,10 @@ export function Today({ date, setDate }: { date: string; setDate: (d: string) =>
         More nutrients <Icon name="chevron-right" size={16} />
       </button>
 
-      <section className="meals-section">
-        <div className="section-head">
+      <section className="meals-section meals-widget">
+        <div className="section-head meals-top">
           <h2>Meals</h2>
-          <button className="home-link" onClick={() => nav.push(<DiaryDay date={date} />)}>
+          <button className="home-link" onClick={() => nav.push(<DiaryDay date={date} />, { sky: true })}>
             View diary <Icon name="chevron-right" size={16} />
           </button>
         </div>
@@ -89,8 +98,10 @@ export function Today({ date, setDate }: { date: string; setDate: (d: string) =>
         </div>
       </section>
       <section className="meals-section">
-        <div className="section-head">
+        <div className="section-head ornate">
+          <Flourish />
           <h2>Tracker</h2>
+          <Flourish />
         </div>
         <div className="tracker-tiles">
           <div className="track-tile steps" aria-label="Steps">
@@ -99,7 +110,7 @@ export function Today({ date, setDate }: { date: string; setDate: (d: string) =>
                 <Shoe />
               </MiniRing>
               <button className="sw-sync" aria-label="Sync steps from Apple Health" onClick={() => void runStepsShortcut()}>
-                Sync
+                <Icon name="sync" size={18} />
               </button>
             </div>
             <span className="sw-label">Steps</span>
@@ -129,9 +140,9 @@ export function Today({ date, setDate }: { date: string; setDate: (d: string) =>
 }
 
 /** Illustrated bowl for the calorie card, drawn in the same glossy style as the streak flame. */
-function FoodBowl() {
+export function FoodBowl() {
   return (
-    <svg viewBox="0 0 36 36" width="42" height="42" aria-hidden="true">
+    <svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true">
       <defs>
         <linearGradient id="fb-bowl" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#B7A3FF" />
@@ -184,7 +195,7 @@ const GRAINS = [
 ] as const
 
 /** Illustrated macro icons, same glossy style as the food bowl and streak flame. */
-function MacroArt({ kind }: { kind: MacroKind }) {
+export function MacroArt({ kind }: { kind: MacroKind }) {
   if (kind === 'protein')
     return (
       <svg viewBox="0 0 36 36" aria-hidden="true">
@@ -214,11 +225,11 @@ function MacroArt({ kind }: { kind: MacroKind }) {
       <svg viewBox="0 0 36 36" aria-hidden="true">
         <defs>
           <linearGradient id="ma-grain" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#FFE58A" />
-            <stop offset="1" stopColor="#F09A12" />
+            <stop offset="0" stopColor="#FFC994" />
+            <stop offset="1" stopColor="#E4691C" />
           </linearGradient>
         </defs>
-        <path d="M18 12v22" stroke="#C97A12" strokeWidth="2.2" strokeLinecap="round" />
+        <path d="M18 12v22" stroke="#B4500F" strokeWidth="2.2" strokeLinecap="round" />
         {GRAINS.map(([x, y, r]) => (
           <g key={`${x}-${y}`} transform={`translate(${x} ${y}) rotate(${r})`}>
             <ellipse rx="3.6" ry="5.4" fill="url(#ma-grain)" />
@@ -232,18 +243,18 @@ function MacroArt({ kind }: { kind: MacroKind }) {
   return (
     <svg viewBox="0 0 36 36" aria-hidden="true">
       <defs>
-        <linearGradient id="ma-drop" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#A6DEFF" />
-          <stop offset="1" stopColor="#1C78E6" />
+        <linearGradient id="ma-oil" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#FFF29A" />
+          <stop offset="1" stopColor="#F0B400" />
         </linearGradient>
-        <linearGradient id="ma-drop-in" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#D9F1FF" stopOpacity=".15" />
-          <stop offset="1" stopColor="#8FD3FF" stopOpacity=".85" />
+        <linearGradient id="ma-oil-in" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#FFFBE0" stopOpacity=".15" />
+          <stop offset="1" stopColor="#FFF6B8" stopOpacity=".9" />
         </linearGradient>
       </defs>
-      <path d="M18 2.5c5 6.3 10.5 12 10.5 19a10.5 10.5 0 0 1-21 0c0-7 5.5-12.7 10.5-19z" fill="url(#ma-drop)" />
-      <path d="M19.5 15c2.6 3 4.5 5.3 4.5 8.200a5.3 5.3 0 0 1-8.8 4c4.3-1.5 5.8-6.2 4.3-12.200z" fill="url(#ma-drop-in)" />
-      <path d="M11.4 21.500c.2-3.2 1.9-6 3.9-8.8" stroke="#fff" strokeOpacity=".7" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+      <path d="M18 2.5c5 6.3 10.5 12 10.5 19a10.5 10.5 0 0 1-21 0c0-7 5.5-12.7 10.5-19z" fill="url(#ma-oil)" />
+      <path d="M19.5 15c2.6 3 4.5 5.3 4.5 8.2a5.3 5.3 0 0 1-8.8 4c4.3-1.5 5.8-6.2 4.3-12.2z" fill="url(#ma-oil-in)" />
+      <path d="M11.4 21.5c.2-3.2 1.9-6 3.9-8.8" stroke="#fff" strokeOpacity=".8" strokeWidth="1.8" fill="none" strokeLinecap="round" />
     </svg>
   )
 }
@@ -267,17 +278,18 @@ function Macro({ label, kind, value, goal }: { label: string; kind: MacroKind; v
 function MealCard({ date, meal, label, entries }: { date: string; meal: MealSlot; label: string; entries: Entry[] }) {
   const nav = useNav()
   const t = totals(entries)
-  const open = () => nav.push(<DiaryDay date={date} focus={meal} />)
+  const open = () => nav.push(<DiaryDay date={date} focus={meal} />, { sky: true })
   return (
-    <section className="meal-card" onClick={open} role="button" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && open()}>
+    <section className="meal-card">
+      <button className="mc-open" aria-label={`Open ${label} in diary`} onClick={open} />
       <div className="mc-main">
         <div className="mc-head">
-          <h2>{label}</h2>
+          <h3>{label}</h3>
         </div>
         {entries.length ? (
           <>
             <p className="mc-items">
-              <span className="mc-first">{clip(entries[0].name, 10)}</span>
+              <span className="mc-first">{entries[0].name}</span>
               {entries.length > 1 && <span className="mc-more">and {entries.length - 1} more</span>}
             </p>
           </>
@@ -293,12 +305,9 @@ function MealCard({ date, meal, label, entries }: { date: string; meal: MealSlot
       <button
         className="meal-add"
         aria-label={`Add to ${label}`}
-        onClick={(e) => {
-          e.stopPropagation()
-          nav.push(<AddFood date={date} meal={meal} />)
-        }}
+        onClick={() => nav.push(<AddFood date={date} meal={meal} />)}
       >
-        <Icon name="plus" size={20} />
+        <Icon name="plus" size={18} />
       </button>
     </section>
   )
@@ -307,7 +316,6 @@ function MealCard({ date, meal, label, entries }: { date: string; meal: MealSlot
 /** Full diary for one day: every meal, every dish, in order. */
 export function DiaryDay({ date: start, focus }: { date: string; focus?: MealSlot }) {
   const [date, setDate] = useState(start)
-  const dayKcal = useDayKcal(date)
   const entries = useEntries(date)
   const t = totals(entries)
   const ref = useRef<HTMLDivElement>(null)
@@ -320,21 +328,10 @@ export function DiaryDay({ date: start, focus }: { date: string; focus?: MealSlo
   }, [focus])
   return (
     <>
-      <PanelHeader
-        title={
-          <span className="day-switch">
-            <button aria-label="Previous day" onClick={() => setDate(shiftDate(date, -1))}>
-              <Icon name="chevron-left" size={20} />
-            </button>
-            <span>{friendlyDate(date)}</span>
-            <button aria-label="Next day" onClick={() => setDate(shiftDate(date, 1))}>
-              <Icon name="chevron-right" size={20} />
-            </button>
-          </span>
-        }
-      />
+      <SkyGlow level="faint" />
+      <DayHeader date={date} setDate={setDate} />
       <div className="panel-body diary" ref={ref}>
-        <DayMini t={t} kcalGoal={dayKcal.goal} />
+        <DaySum t={t} />
         <div className="diary-meals">
           {MEAL_SLOTS.map((m) => (
             <MealSection key={m.key} date={date} meal={m.key} label={m.label} entries={entries.filter((e) => e.meal === m.key)} />
@@ -364,6 +361,21 @@ function StreakBolt() {
       </defs>
       <path d="M13.8 2.6 4.6 15.2a1.2 1.2 0 0 0 1 1.9h4.9l-1.7 7.7c-.3 1.3 1.3 2.1 2.1 1.1l9.2-12.5a1.2 1.2 0 0 0-1-1.9h-4.8l1.6-7.8c.3-1.3-1.3-2.1-2.1-1.1z" fill="url(#sb-body)" stroke="url(#sb-body)" strokeWidth="1" strokeLinejoin="round" />
       <path d="M12.2 7.2 7.7 13.5" stroke="#fff" strokeOpacity=".75" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+/** Tapering line, one on each side of a centred heading. CSS mirrors the second one. */
+function Flourish() {
+  return (
+    <svg className="flourish" viewBox="0 0 74 4" width="74" height="4" aria-hidden="true">
+      <defs>
+        <linearGradient id="fl-line" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="74" y2="0">
+          <stop offset="0" stopColor="currentColor" stopOpacity="0" />
+          <stop offset="1" stopColor="currentColor" />
+        </linearGradient>
+      </defs>
+      <path d="M0 2 74 1v2z" fill="url(#fl-line)" />
     </svg>
   )
 }
@@ -408,7 +420,7 @@ function Flame() {
   )
 }
 
-function MiniRing({ value, max, color, label, children }: { value: number; max: number; color: string; label: string; children?: ReactNode }) {
+export function MiniRing({ value, max, color, label, children }: { value: number; max: number; color: string; label: string; children?: ReactNode }) {
   const r = 34
   const c = 2 * Math.PI * r
   const p = max > 0 ? Math.min(1, value / max) : 0
@@ -431,14 +443,19 @@ function MealSection({ date, meal, label, entries }: { date: string; meal: MealS
   const nav = useNav()
   const [busy, setBusy] = useState(false)
   const t = totals(entries)
+  const before = date === today() ? 'yesterday' : 'the day before'
 
   async function copyYesterday() {
     setBusy(true)
     const prev = await db.entries.where('date').equals(shiftDate(date, -1)).filter((e) => !e.deleted && e.meal === meal).toArray()
-    if (!prev.length) toast(`No ${label.toLowerCase()} logged yesterday`)
+    if (!prev.length) toast(`No ${label.toLowerCase()} logged ${before}`)
     else {
-      for (const e of prev) await save(db.entries, { ...e, id: uid(), date, createdAt: Date.now() })
-      toast(`Copied ${prev.length} item${prev.length === 1 ? '' : 's'}`)
+      const copies = prev.map((e) => ({ ...e, id: uid(), date, createdAt: Date.now() }))
+      for (const e of copies) await save(db.entries, e)
+      toast(`Copied ${prev.length} item${prev.length === 1 ? '' : 's'}`, {
+        label: 'Undo',
+        run: () => copies.forEach((e) => void save(db.entries, { ...e, deleted: true })),
+      })
     }
     setBusy(false)
   }
@@ -451,16 +468,11 @@ function MealSection({ date, meal, label, entries }: { date: string; meal: MealS
   return (
     <section className="meal" data-meal={meal}>
       <header className="meal-head">
-        <div>
-          <h2>{label}</h2>
-          {entries.length > 0 && (
-            <span className="meal-kcal">
-              <b>{Math.round(t.kcal ?? 0)} cal</b>
-              <i className="p">P {Math.round(t.protein ?? 0)}g</i>
-              <i className="c">C {Math.round(t.carbs ?? 0)}g</i>
-              <i className="f">F {Math.round(t.fat ?? 0)}g</i>
-            </span>
-          )}
+        <div className="mh-text">
+          <h2>
+            {label} {entries.length > 0 && <small>({Math.round(t.kcal ?? 0)} cal)</small>}
+          </h2>
+          {entries.length > 0 && <MealMacros t={t} />}
         </div>
         <button className="meal-add" aria-label={`Add to ${label}`} onClick={() => nav.push(<AddFood date={date} meal={meal} />)}>
           <Icon name="plus" size={20} />
@@ -472,55 +484,40 @@ function MealSection({ date, meal, label, entries }: { date: string; meal: MealS
           <SwipeRow key={e.id} onClick={() => nav.push(<EntryEditor entry={e} />, { sheet: true })} onDelete={() => void remove(e)}>
             <div className="row-main">
               <div className="row-title">{e.name}</div>
-              <div className="row-sub">
-                {[e.unit === "g" ? `${fmt(e.amount)}g` : /^1 /.test(e.unit) ? `${fmt(e.amount)} ${e.unit.slice(2)}` : `${fmt(e.amount)} × ${e.unit}`, e.sub].filter(Boolean).join(", ")}
-              </div>
+              {e.sub && <div className="row-sub">{e.sub}</div>}
             </div>
-            <div className="row-side">
-              <div className="row-kcal">{fmt(n.kcal)} cal</div>
+            <div className="sv-side">
+              <div className="sv-kcal">{Math.round(n.kcal ?? 0)} cal</div>
+              <div className="row-sub">{Math.round(n.protein ?? 0)}g protein</div>
             </div>
           </SwipeRow>
         )
       })}
       {entries.length === 0 ? (
-        <SwipeAction label={`Copy yesterday's ${label.toLowerCase()}`} onAction={() => !busy && void copyYesterday()}>
-          <p className="meal-empty">Swipe right to copy yesterday</p>
+        <SwipeAction label={`Copy ${label.toLowerCase()} from ${before}`} onAction={() => !busy && void copyYesterday()}>
+          Swipe right to copy {before}
         </SwipeAction>
       ) : null}
     </section>
   )
 }
 
-/** Cut text to n characters, adding an ellipsis when it was longer. */
-function clip(s: string, n: number) {
-  const a = Array.from(s.trim())
-  return a.length > n ? a.slice(0, n).join('').trimEnd() + '…' : s.trim()
-}
-
-/** Day summary: calorie ring plus protein, carbs and fats values. Used on Diary and Nutrients. */
-export function DayMini({ t, kcalGoal }: { t: Partial<Record<string, number>>; kcalGoal: number }) {
+/** What the day adds up to so far. */
+function DaySum({ t }: { t: Nutrients }) {
   return (
-    <div className="day-mini">
-      <div className="dm-cal">
-        <MiniRing value={t.kcal ?? 0} max={kcalGoal} color="var(--primary)" label="cal">
-          <b>{Math.round(t.kcal ?? 0).toLocaleString()}</b>
-        </MiniRing>
+    <section className="day-sum" aria-label="Eaten so far">
+      <div>
+        <FoodBowl />
+        <b>{Math.round(t.kcal ?? 0)}</b>
+        <span>Calories</span>
       </div>
-      {(
-        [
-          ['Protein', t.protein, 'var(--protein)'],
-          ['Carbs', t.carbs, 'var(--carbs)'],
-          ['Fats', t.fat, 'var(--fat)'],
-        ] as const
-      ).map(([k, v, color]) => (
-        <div key={k} className="dm-macro">
-          <span style={{ color }}>
-            <b>{Math.round(v ?? 0).toLocaleString()}</b>
-            <small>g</small>
-          </span>
-          <em>{k}</em>
+      {(['protein', 'carbs', 'fat'] as const).map((k) => (
+        <div key={k}>
+          <MacroArt kind={k} />
+          <b>{Math.round(t[k] ?? 0)}g</b>
+          <span>{k[0].toUpperCase() + k.slice(1)}</span>
         </div>
       ))}
-    </div>
+    </section>
   )
 }

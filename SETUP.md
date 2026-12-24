@@ -29,14 +29,14 @@ Decide on the repo name before step 2. The link comes from that name, and your i
 2. Tap **Share > Add to Home Screen > Add**.
 3. From now on, open Fitlog from that icon. The icon and Safari keep separate data.
 
-What you type into the app is stored on your phone only. Use **Settings > Backup > Export** now and then, and always before you delete the icon or change the link.
+What you type into the app is stored on your phone only. Use **Settings > Backup > Save a backup** now and then, and always before you delete the icon or change the link.
 
 ## 3. Make your food sheet
 
 1. Download [fitlog-sheet-template.xlsx](https://github.com/subrojitsaha/Fitlog/raw/HEAD/fitlog-sheet-template.xlsx).
 2. Upload it to [Google Drive](https://drive.google.com), open it, and choose **File > Save as Google Sheets**. Use that new copy from here on.
 3. Click **Share** and set General access to **Anyone with the link**, role **Viewer**. The app reads the sheet without signing in, so it needs this.
-4. In Fitlog, open **Settings > Food sheet**, paste the sheet link and tap **Pull foods now**. The example food, Banana, should show up under Saved > My foods. You can delete its row afterwards.
+4. In Fitlog, open **Settings > Food sheet**, paste the sheet link and tap **Save and connect**. The example food, Banana, should show up under Saved > My foods. You can delete its row afterwards.
 
 Anyone who has the sheet link can read what's in the sheet, so keep the link private and don't put it in your repo.
 
@@ -101,7 +101,7 @@ Keep this URL private too. Anyone who has it can write steps to your sheet.
 
 **Make it automatic:** open **Automation > New > Time of Day**, pick a time, choose **Fitlog steps** and set it to **Run Immediately**. Add two or three times a day. A run can be skipped while the phone is locked. The next one catches up, because it always sends the day's total.
 
-Fitlog estimates burned calories from your steps. To send the real number from Apple Health instead, find Active Energy samples the same way, take the Sum, and add `&active=` and that Sum to the URL.
+Fitlog estimates burned calories from your steps. To send the real number from Apple Health instead, find Active Energy samples the same way, take the Sum, and add `&active=` and that Sum to the URL. Burned calories are added to your daily target. Change how much under **Settings > Burned calories**.
 
 ## If something doesn't work
 
@@ -111,7 +111,7 @@ Fitlog estimates burned calories from your steps. To send the real number from A
 | "Got a sign-in page instead of data" | Set the sheet to **Anyone with the link** |
 | A Log row doesn't show up | Check that the food's name and brand match the Foods tab, and that the date is `YYYY-MM-DD` |
 | Steps don't arrive | Open the script URL with `?steps=123`. If it asks you to sign in, set access to **Anyone** and deploy again |
-| The app is empty after a change | You're probably on a new icon or link. Import your backup file in Settings |
+| The app is empty after a change | You're probably on a new icon or link. Use **Settings > Backup > Restore from a file** |
 
 ## Food data
 

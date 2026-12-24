@@ -110,22 +110,9 @@ export function AddFood({ date, meal: initialMeal }: { date: string; meal: MealS
   return (
     <>
       <PanelHeader
-        title={
-          <label className="meal-switch">
-            <select value={meal} onChange={(e) => setMeal(e.target.value as MealSlot)} aria-label="Meal">
-              {MEAL_SLOTS.map((m) => (
-                <option key={m.key} value={m.key}>
-                  {m.label}
-                </option>
-              ))}
-            </select>
-            <span>{MEAL_SLOTS.find((m) => m.key === meal)!.label}</span>
-            <Icon name="chevron-down" size={14} />
-          </label>
-        }
+        title="Add to diary"
         right={
           <>
-            {date !== today() && <span className="muted small head-date">{friendlyDate(date)}</span>}
             {!hasKey && (
               <button
                 className={`back-btn sync-head${pulling ? ' spinning' : ''}`}
@@ -140,6 +127,20 @@ export function AddFood({ date, meal: initialMeal }: { date: string; meal: MealS
         }
       />
       <div className="panel-body tight has-tray">
+        <div className="add-to">
+          <span>{date === today() ? 'Meal' : `Meal, ${friendlyDate(date).toLowerCase()}`}</span>
+          <label className="es-pick">
+            <select value={meal} onChange={(e) => setMeal(e.target.value as MealSlot)} aria-label="Meal">
+              {MEAL_SLOTS.map((m) => (
+                <option key={m.key} value={m.key}>
+                  {m.label}
+                </option>
+              ))}
+            </select>
+            <span>{MEAL_SLOTS.find((m) => m.key === meal)!.label}</span>
+            <Icon name="chevron-down" size={16} />
+          </label>
+        </div>
         <div className={`search-row${searching ? ' searching' : ''}`}>
           <form
             className="search"

@@ -1,7 +1,9 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { db, save, softDelete, uid, type Food, type Serving } from '../lib/db'
 import { renameInSheet, sheetFoodId } from '../lib/sheet'
-import { NUTRIENTS, scale, withKcal, type NutrientKey, type Nutrients } from '../lib/nutrients'
+import { NUTRIENT_GROUPS, NUTRIENTS, scale, withKcal, type NutrientKey, type Nutrients } from '../lib/nutrients'
+import { AmountField } from './AmountField'
+import { choice, GRAMS, isFine, many, servingStep, tidy } from './units'
 import { Icon, NumberInput, PanelHeader, Segmented, toast, useNav } from './ui'
 
 const MAIN: NutrientKey[] = ['kcal', 'protein', 'carbs', 'fat']
@@ -49,42 +51,32 @@ export function NutrientForm({ value, onChange, openMore = false }: { value: Nut
   )
 }
 
-export function ServingsEditor({ servings, onChange }: { servings: Serving[]; onChange: (s: Serving[]) => void }) {
-  return (
-    <div className="servings">
-      {servings.map((s, i) => (
-        <div key={i} className="serving-row">
-          <input className="input" value={s.label} placeholder="e.g. 1 katori" onChange={(e) => onChange(servings.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))} />
-          <NumberInput value={s.grams} onChange={(v) => onChange(servings.map((x, j) => (j === i ? { ...x, grams: v ?? 0 } : x)))} placeholder="g" />
-          <em>g</em>
-          <button className="icon-btn" aria-label="Remove serving" onClick={() => onChange(servings.filter((_, j) => j !== i))}>
-            <Icon name="close" size={16} />
-          </button>
-        </div>
-      ))}
-      <button className="ghost-btn" onClick={() => onChange([...servings, { label: '', grams: 0 }])}>
-        <Icon name="plus" size={16} /> Add a serving size
-      </button>
-    </div>
-  )
-}
-
 export function FoodEditor({ food, onSaved }: { food?: Food; onSaved?: (f: Food) => void }) {
   const nav = useNav()
   const [name, setName] = useState(food?.name ?? '')
   const [brand, setBrand] = useState(food?.brand ?? '')
-  const [basis, setBasis] = useState<'100g' | 'serving'>('100g')
-  const [servingG, setServingG] = useState<number | undefined>(food?.servings[0]?.grams)
-  const [values, setValues] = useState<Nutrients>(food?.n ?? {})
-  const [servings, setServings] = useState<Serving[]>(food?.servings ?? [])
+  // A food without a serving still offers "Pack": it becomes real once it has a weight.
+  const [servings, setServings] = useState<Serving[]>(food?.servings.length ? food.servings : [{ label: '1 pack', grams: 0 }])
+  const choices = [...servings, GRAMS].map(choice)
+  const [idx, setIdx] = useState(servings.length)
+  const { unit, count } = choices[idx]
+  const isG = idx === servings.length
+  const [value, setValue] = useState<number | undefined>(100)
+  /** Grams the numbers below are for. */
+  const basis = ((value ?? 0) / count) * unit.grams
+  // An existing food keeps its values per 100g and shows them for the chosen amount.
+  // A new one keeps what is typed, since the amount says what the label's numbers are for.
+  const [raw, setRaw] = useState<Nutrients>(food?.n ?? {})
+  const shown = food ? scale(raw, basis / 100) : raw
+  const setNutrient = (k: NutrientKey, v: number | undefined) => {
+    const next = { ...raw }
+    if (v == null) delete next[k]
+    else next[k] = food ? (v * 100) / basis : v
+    setRaw(next)
+  }
+  const patchServing = (change: Partial<Serving>) => setServings(servings.map((s, i) => (i === idx ? { ...s, ...change } : s)))
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
-
-  function switchBasis(b: '100g' | 'serving') {
-    if (b === basis) return
-    if (servingG && servingG > 0) setValues(scale(values, b === 'serving' ? servingG / 100 : 100 / servingG))
-    setBasis(b)
-  }
 
   async function submit() {
     if (saving) return
@@ -98,11 +90,10 @@ export function FoodEditor({ food, onSaved }: { food?: Food; onSaved?: (f: Food)
 
   async function doSubmit() {
     if (!name.trim()) return setError('Give the food a name.')
-    if (basis === 'serving' && !(servingG && servingG > 0)) return setError('Enter the serving size in grams.')
-    const per100 = withKcal(basis === 'serving' ? scale(values, 100 / servingG!) : values)
+    if (!food && !(basis > 0)) return setError(isG ? 'Enter the amount in grams.' : `Enter what ${unit.label || 'one serving'} weighs.`)
+    const per100 = withKcal(food ? raw : scale(raw, 100 / basis))
     if (per100.kcal == null) return setError('Enter at least calories or macros.')
-    let sv = servings.filter((s) => s.label.trim() && s.grams > 0)
-    if (basis === 'serving' && !sv.some((s) => s.grams === servingG)) sv = [{ label: '1 serving', grams: servingG! }, ...sv]
+    const sv = servings.filter((s) => s.label.trim() && s.grams > 0).map((s) => ({ ...s, label: s.label.trim() }))
     const rec: Food = {
       ...food,
       // A sheet food edited here keeps the app's version; the sheet no longer overwrites it.
@@ -140,61 +131,115 @@ export function FoodEditor({ food, onSaved }: { food?: Food; onSaved?: (f: Food)
   async function remove() {
     if (!food) return
     await softDelete(db.foods, food.id)
-    toast('Food deleted')
+    toast('Food deleted', { label: 'Undo', run: () => void save(db.foods, { ...food, deleted: false }) })
     nav.popAll()
   }
 
+  const field = (k: NutrientKey) => {
+    const d = NUTRIENTS.find((x) => x.key === k)!
+    return (
+      <label key={k} className="st-line fe-line">
+        <span>{d.label}</span>
+        <NumberInput value={shown[k]} onChange={(v) => setNutrient(k, v)} placeholder="0" />
+        <em>{d.unit}</em>
+      </label>
+    )
+  }
+  const amountName = isG ? `${tidy(value ?? 0)}g` : many(tidy(value ?? 0), choices[idx].name.toLowerCase())
+
   return (
     <>
-      <PanelHeader title={food ? 'Edit food' : 'Create food'} right={
-          <button className="link-btn strong" onClick={submit} disabled={saving} aria-busy={saving}>
-            {saving ? <span className="btn-spinner" aria-label="Saving" /> : 'Save'}
-          </button>
-        } />
-      <div className="panel-body">
-        <label className="field">
-          <span>Name</span>
-          <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Mom's rajma" autoFocus={!food} />
-        </label>
-        <label className="field">
-          <span>Brand or note (optional)</span>
-          <input className="input" value={brand} onChange={(e) => setBrand(e.target.value)} placeholder="e.g. Amul" />
-        </label>
-        <div className="field">
-          <span>Values are</span>
-          <Segmented
-            options={[
-              { key: '100g', label: 'Per 100 g' },
-              { key: 'serving', label: 'Per serving' },
-            ]}
-            value={basis}
-            onChange={switchBasis}
-          />
+      <PanelHeader
+        title={food ? 'Edit food' : 'Create food'}
+        right={
+          food && (
+            <button className="es-del fe-del" aria-label="Delete food" onClick={remove}>
+              <Icon name="trash" size={20} />
+            </button>
+          )
+        }
+      />
+      <div className="panel-body st-page food-edit" onChange={() => setError('')}>
+        <div className="card st-lines">
+          <label className="fe-text">
+            <span>Name</span>
+            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Mom's rajma" autoFocus={!food} />
+          </label>
+          <label className="fe-text">
+            <span>Brand</span>
+            <input value={brand} onChange={(e) => setBrand(e.target.value)} placeholder="Optional" />
+          </label>
         </div>
-        {basis === 'serving' && (
-          <label className="field">
-            <span>Serving size</span>
-            <div className="nfield-input">
-              <NumberInput value={servingG} onChange={setServingG} placeholder="grams" />
+
+        <section className="fe-amount">
+          <Segmented
+            options={choices.map((c, i) => ({ key: String(i), label: c.name }))}
+            value={String(idx)}
+            onChange={(k) => {
+              const i = Number(k)
+              setIdx(i)
+              setValue(isFine(choices[i].unit) ? 100 : choices[i].count)
+            }}
+          />
+          <AmountField
+            value={value}
+            onChange={setValue}
+            step={isFine(unit) ? 10 : servingStep}
+            least={isFine(unit) ? 1 : 0.5}
+            label={`Amount, ${choices[idx].name}`}
+            note={isG ? 'grams' : basis > 0 ? `${Math.round(basis)}g in total` : choices[idx].name.toLowerCase()}
+          />
+          {!isG && (
+            <div className="fe-weight">
+              <input value={unit.label} onChange={(e) => patchServing({ label: e.target.value })} aria-label="Serving name" placeholder="1 pack" />
+              <span>weighs</span>
+              <NumberInput value={unit.grams || undefined} onChange={(v) => patchServing({ grams: v ?? 0 })} label="Serving weight in grams" placeholder="0" />
               <em>g</em>
             </div>
-          </label>
+          )}
+        </section>
+
+        {food && !(basis > 0) ? (
+          <p className="st-note">Enter the weight to see and edit its values.</p>
+        ) : (
+          <>
+            <section className="fe-values">
+              <h2>In {amountName}</h2>
+              <div className="card st-lines">{MAIN.map(field)}</div>
+            </section>
+            <div className="nu-card nu-groups">
+              {NUTRIENT_GROUPS.map((g) => (
+                <MoreGroup key={g.title} title={g.title} filled={g.keys.filter((k) => raw[k] != null).length} of={g.keys.length}>
+                  {g.keys.map(field)}
+                </MoreGroup>
+              ))}
+            </div>
+          </>
         )}
-        <NutrientForm value={values} onChange={setValues} />
-        <div className="field">
-          <span>Serving sizes</span>
-          <ServingsEditor servings={servings} onChange={setServings} />
-        </div>
-        {error && <p className="error">{error}</p>}
-        <button className="primary-btn" onClick={submit}>
-          {food ? 'Save changes' : 'Create food'}
+        {error && (
+          <p className="st-note bad" role="alert">
+            {error}
+          </p>
+        )}
+        <button className="primary-btn" onClick={submit} disabled={saving} aria-busy={saving}>
+          {saving ? 'Saving' : 'Save'}
         </button>
-        {food && (
-          <button className="danger-btn" onClick={remove}>
-            Delete food
-          </button>
-        )}
       </div>
     </>
+  )
+}
+
+/** Closed until asked for, so the page opens on the four numbers that matter. */
+function MoreGroup({ title, filled, of, children }: { title: string; filled: number; of: number; children: ReactNode }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <section>
+      <button className="nu-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <h3>{title}</h3>
+        <span>{filled ? `${filled} of ${of} filled` : 'Empty'}</span>
+        <Icon name="chevron-down" size={18} />
+      </button>
+      {open && <div className="fe-more">{children}</div>}
+    </section>
   )
 }

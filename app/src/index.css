@@ -20,8 +20,8 @@
   --on-primary: #ffffff;
   --primary-soft: #ebe6fd;
   --protein: #2f9e6a;
-  --carbs: #e0a312;
-  --fat: #2f8fe8;
+  --carbs: #ea7a2a;
+  --fat: #e3b505;
   --steps: #3a7be0;
   --over: #e2483a;
   --haldi: #c6b8ff;
@@ -52,8 +52,8 @@
     --on-primary: #140e2e;
     --primary-soft: #2a2248;
     --protein: #45b882;
-    --carbs: #f0b42a;
-    --fat: #58b0ff;
+    --carbs: #ff9350;
+    --fat: #f8d331;
   }
 }
 
@@ -2174,7 +2174,7 @@ body:has(.tray) .toast {
   gap: 8px;
 }
 
-.mc-head h2 {
+.mc-head h3 {
   font-size: 18px;
   font-weight: 650;
 }
@@ -2351,26 +2351,17 @@ body:has(.tray) .toast {
 
 .swipe-go {
   position: absolute;
-  inset: 0;
+  inset: 0 auto 0 0;
+  width: 88px;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding-left: 18px;
-  background: var(--primary-soft);
-  color: var(--primary);
+  justify-content: center;
+  gap: 2px;
   font-weight: 650;
-  font-size: 14px;
-  transition: background 0.15s, color 0.15s;
-}
-
-.swipe-act.armed .swipe-go {
+  font-size: 13px;
   background: var(--primary);
   color: var(--on-primary);
-}
-
-.swipe-act .meal-empty {
-  padding: 10px 18px 8px;
-  margin: 0;
 }
 
 .diary-date {
@@ -2421,52 +2412,6 @@ body:has(.tray) .toast {
 
 .day-switch button:active {
   background: var(--track);
-}
-
-.day-mini {
-  display: grid;
-  grid-template-columns: auto 1fr 1fr 1fr;
-  column-gap: 18px;
-  align-items: center;
-  gap: 6px;
-  background: var(--surface);
-  border-radius: var(--r-md);
-  padding: 12px 12px;
-  margin-bottom: 10px;
-}
-
-.day-mini > div {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.day-mini b {
-  font-family: var(--text);
-  font-size: 15px;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
-}
-
-.day-mini small {
-  font-family: var(--text);
-  font-size: 15px;
-  font-weight: 650;
-  color: var(--ink);
-}
-
-.day-mini .dm-macro {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0;
-}
-
-.dm-macro em {
-  font-style: normal;
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--muted);
 }
 
 .mini-ring {
@@ -2537,46 +2482,6 @@ body:has(.tray) .toast {
   margin: 0 18px;
 }
 
-.dm-macro b,
-.dm-macro small {
-  color: inherit;
-}
-
-.day-mini .dm-cal {
-  margin-right: 20px;
-}
-
-.day-mini {
-  display: flex;
-  justify-content: space-between;
-  padding: 12px 24px 12px 12px;
-}
-
-.day-mini .dm-cal {
-  margin-right: 0;
-}
-
-/* Day card: even padding, ring + three equal macro columns. */
-.day-mini {
-  display: grid;
-  grid-template-columns: 76px repeat(3, 1fr);
-  justify-content: stretch;
-  align-items: center;
-  column-gap: 8px;
-  padding: 16px 20px;
-}
-
-.day-mini .dm-macro {
-  align-items: center;
-  text-align: center;
-}
-
-/* One spacing value between all diary cards. */
-.diary .day-mini,
-.day-mini {
-  margin: 0;
-}
-
 .panel-body.diary {
   gap: 12px;
 }
@@ -2637,10 +2542,6 @@ body:has(.tray) .toast {
 
 .kcal-of svg {
   color: var(--haldi);
-}
-
-.day-mini {
-  border-radius: var(--r-lg);
 }
 
 /* Week strip v2: weekday letter, then tick or empty circle. */
@@ -2719,29 +2620,9 @@ body:has(.tray) .toast {
   padding: 4px 4px 8px;
 }
 
-.cal-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 14px;
-}
 
-.cal-title {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
 
-.cal-title b {
-  font-family: var(--text);
-  font-size: 19px;
-  font-weight: 650;
-}
 
-.cal-title span {
-  font-size: 13px;
-  color: var(--muted);
-}
 
 .cal-grid {
   display: grid;
@@ -2805,10 +2686,6 @@ body:has(.tray) .toast {
   opacity: 0.4;
 }
 
-.cal-today {
-  width: 100%;
-  margin-top: 14px;
-}
 
 /* Home macro tiles: smaller value with "left" beside it, no target. */
 .hero .macro-val {
@@ -3092,7 +2969,7 @@ body:has(.tray) .toast {
   padding: 0 14px;
   border-radius: 18px;
   background: color-mix(in srgb, #2BA4D9 14%, transparent);
-  color: #1A7FAE;
+  color: #0E5F87;
   font-size: 14px;
   font-weight: 650;
 }
@@ -3116,8 +2993,9 @@ body:has(.tray) .toast {
 /* Week strip slides between weeks. */
 .week { grid-template-columns: 20px 1fr 20px; }
 .week-view { overflow: hidden; touch-action: pan-y; margin: -6px 0; padding: 6px 0; }
-.week-track { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; will-change: transform; }
-.week-track.anim { transition: transform .22s cubic-bezier(.2,.7,.2,1); }
+.week-track { display: flex; gap: 2px; will-change: transform; }
+.week-page { flex: 0 0 100%; display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.week-track.anim { transition: transform .28s cubic-bezier(.2,.7,.2,1); }
 @media (prefers-reduced-motion: reduce) { .week-track.anim { transition: none; } }
 
 /* Liquid glass v2: clearer material, light rim, even 4px inset for the lens. */
@@ -3183,26 +3061,6 @@ body:has(.tray) .toast {
 
 /* Nutrients screen v2: summary card, then plain value lists. */
 .panel-body.nutrients { gap: 20px; padding-top: 16px; }
-.nut-head { display: flex; flex-direction: column; gap: 6px; }
-.nut-section {
-  background: var(--surface);
-  border-radius: var(--r-lg);
-  padding: 20px 20px 8px;
-}
-.nut-section h3 { font-size: 15px; font-weight: 650; margin-bottom: 6px; }
-.nut-list { display: flex; flex-direction: column; }
-.nut-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  padding: 13px 0;
-  font-size: 15px;
-  border-top: 0.5px solid var(--line);
-}
-.nut-item:first-child { border-top: 0; }
-.nut-item > span { color: var(--muted); }
-.nut-item > b { font-weight: 600; font-variant-numeric: tabular-nums; }
-.nut-item > b.over { color: #E5484D; }
 
 /* Home: more breathing room between blocks. */
 .screen { gap: 22px; }

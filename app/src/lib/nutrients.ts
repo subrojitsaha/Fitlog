@@ -43,6 +43,13 @@ export const NUTRIENTS: NutrientDef[] = [
   { key: 'folate', label: 'Folate', unit: 'µg', dv: 400, group: 'vitamin' },
 ]
 
+/** How the longer list is split up on screen. */
+export const NUTRIENT_GROUPS: { title: string; goal: 'Target' | 'Limit'; keys: NutrientKey[] }[] = [
+  { title: 'Sugar, fats and salt', goal: 'Limit', keys: ['sugar', 'satFat', 'transFat', 'cholesterol', 'sodium'] },
+  { title: 'Fibre and minerals', goal: 'Target', keys: ['fiber', 'potassium', 'calcium', 'iron', 'magnesium', 'zinc', 'phosphorus'] },
+  { title: 'Vitamins', goal: 'Target', keys: ['vitA', 'vitC', 'vitD', 'vitE', 'vitB6', 'vitB12', 'folate'] },
+]
+
 export function scale(n: Nutrients, factor: number): Nutrients {
   const out: Nutrients = {}
   for (const k in n) {
