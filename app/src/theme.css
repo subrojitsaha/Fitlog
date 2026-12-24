@@ -726,3 +726,16 @@ h2.label { margin: 0 20px 12px; font-family: var(--text); font-size: 14px; font-
 .sc-pics img { width: 44px; height: 44px; border-radius: 14px; object-fit: cover; }
 .sc-pics img + img { margin-left: -20px; box-shadow: 0 0 0 2px var(--solid-card); }
 .sc-box textarea::placeholder { font-weight: 500; color: color-mix(in srgb, var(--ink) 34%, transparent); }
+
+/* Backup: whether it works is the first thing on the page. */
+.bk-state { display: flex; align-items: center; gap: 16px; padding: 20px; border-radius: 30px; background: var(--solid-card); box-shadow: none; }
+.bk-state i { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 24px; color: var(--on-tint); background: var(--plus); }
+.bk-state.saved i { color: var(--protein-text); background: color-mix(in srgb, var(--protein) 16%, transparent); }
+.bk-state:is(.off, .failed) i { color: var(--over-text); background: color-mix(in srgb, var(--over) 14%, transparent); }
+.bk-state.saving svg { animation: sync-spin 1.2s linear infinite; }
+.bk-state h2 { font-family: var(--text); font-size: 18px; font-weight: 600; line-height: 24px; letter-spacing: normal; }
+.bk-state p { margin: 2px 0 0; font-size: 14px; font-weight: 500; line-height: 1.4; color: var(--ink-2); overflow-wrap: anywhere; }
+.bk-steps { padding: 20px; border-radius: 30px; background: var(--solid-card); box-shadow: none; }
+.bk-steps ol { margin: 0 0 16px; padding-left: 20px; display: grid; gap: 12px; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+.bk-steps .ghost-btn { width: 100%; }
+.bk-file label.row { cursor: pointer; }

@@ -1,9 +1,11 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { db, DEFAULT_GOALS, getSetting, save, setSetting, SYNCED_TABLES, type Goals } from '../lib/db'
-import { syncNow } from '../lib/sync'
+import { db, DEFAULT_GOALS, getSetting, save, setSetting, type Goals } from '../lib/db'
+import { backUp } from '../lib/backup'
+import SCRIPT from '../lib/fitlog-script.gs?raw'
 import { useLive, useSetting } from '../lib/live'
 import { useGoals } from '../lib/stats'
 import { syncSheet } from '../lib/sheet'
+import { BackupPage, useBackupWord } from './BackupPage'
 import { AmountField } from './AmountField'
 import { Fold } from './motion'
 import { Icon, NumberInput, PanelHeader, toast, useNav } from './ui'
@@ -18,6 +20,7 @@ export function Settings() {
   const sheet = useSetting('sheetUrl', '')
   const checked = useSetting('sheetLastSync', 0)
   const hasSteps = useLive('hasSteps', async () => (await db.steps.filter((s) => !s.deleted).count()) > 0)
+  const backupWord = useBackupWord()
   const g = gramsOf(goals.kcal, splitOf(goals))
   return (
     <div className="screen saved settings">
@@ -34,7 +37,7 @@ export function Settings() {
         <Row title="Steps from Apple Health" value={hasSteps === undefined ? '' : hasSteps ? 'Connected' : 'Not set up'} onOpen={() => nav.push(<HealthPage />)} />
       </Group>
       <Group title="Your data">
-        <Row title="Backup" onOpen={() => nav.push(<BackupSheet />, { sheet: true })} />
+        <Row title="Backup" value={backupWord} onOpen={() => nav.push(<BackupPage onScript={() => nav.push(<HealthPage />)} />)} />
         <Row title="Where food data comes from" onOpen={() => nav.push(<AboutData />, { sheet: true })} />
       </Group>
     </div>
@@ -240,62 +243,6 @@ function SheetPage({ link, checked }: { link: string; checked: number }) {
   )
 }
 
-const STEPS_SCRIPT = `// Fitlog: receives steps from the Apple Health Shortcut, and food renames from the app.
-function num(v) {
-  var n = Math.round(parseFloat(String(v || '').replace(/[^0-9.]/g, '')));
-  return isFinite(n) ? n : null;
-}
-function same(a, b) {
-  return String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
-}
-function renameIn(sh, nameCol, from, to) {
-  if (!sh || sh.getLastRow() < 2) return 0;
-  var r = sh.getRange(2, nameCol, sh.getLastRow() - 1, 2);
-  var v = r.getValues();
-  var n = 0;
-  for (var i = 0; i < v.length; i++) {
-    if (same(v[i][0], from.name) && same(v[i][1], from.brand)) {
-      v[i][0] = to.name;
-      v[i][1] = to.brand;
-      n++;
-    }
-  }
-  if (n) r.setValues(v);
-  return n;
-}
-function rename(p) {
-  var ss = SpreadsheetApp.getActive();
-  var from = { name: p.name || '', brand: p.brand || '' };
-  var to = { name: p.newName || '', brand: p.newBrand || '' };
-  if (!from.name || !to.name) return ContentService.createTextOutput('Missing name');
-  var n = renameIn(ss.getSheetByName('Foods'), 1, from, to);
-  if (!n) return ContentService.createTextOutput('Not found');
-  renameIn(ss.getSheetByName('Meals'), 2, from, to);
-  renameIn(ss.getSheetByName('Log'), 4, from, to);
-  return ContentService.createTextOutput('Renamed ' + n);
-}
-function doGet(e) {
-  var p = e.parameter;
-  if (p.action === 'rename') return rename(p);
-  var steps = num(p.steps);
-  var active = num(p.active);
-  if (steps === null) return ContentService.createTextOutput('No steps');
-  var day = p.date || Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyy-MM-dd');
-  var sh = SpreadsheetApp.getActive().getSheetByName('Steps');
-  if (sh.getRange(1, 3).getValue() === '') sh.getRange(1, 3).setValue('Active');
-  var rows = sh.getRange(1, 1, Math.max(sh.getLastRow(), 1), 1).getDisplayValues();
-  var msg = day + ': ' + steps + ' steps' + (active === null ? '' : ', ' + active + ' active cal');
-  for (var i = 1; i < rows.length; i++) {
-    if (rows[i][0] === day) {
-      sh.getRange(i + 1, 2).setValue(steps);
-      if (active !== null) sh.getRange(i + 1, 3).setValue(active);
-      return ContentService.createTextOutput('Updated ' + msg);
-    }
-  }
-  sh.appendRow(active === null ? [day, steps] : [day, steps, active]);
-  return ContentService.createTextOutput('Added ' + msg);
-}`
-
 function HealthPage() {
   const nav = useNav()
   const [name, setName] = useState('')
@@ -312,7 +259,7 @@ function HealthPage() {
         <div className="card st-steps">
           <Guide title="1. Add the script to your sheet">
             <p className="muted small">In the sheet on a computer: Extensions, Apps Script. Replace everything with this, save, then Deploy, New deployment, type Web app, Execute as Me, Who has access Anyone. Copy the Web app URL.</p>
-            <button className="ghost-btn wide" onClick={() => copy(STEPS_SCRIPT, 'Script')}>
+            <button className="ghost-btn wide" onClick={() => copy(SCRIPT, 'Script')}>
               <Icon name="copy" size={16} /> Copy script
             </button>
           </Guide>
@@ -327,7 +274,7 @@ function HealthPage() {
           <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Fitlog steps" />
         </label>
         <label className="field">
-          <span>Web app URL, so renames update your sheet</span>
+          <span>Web app URL, also used for backup and renames</span>
           <input className="input" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://script.google.com/macros/s/…/exec" inputMode="url" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
         </label>
         <button
@@ -335,6 +282,7 @@ function HealthPage() {
           onClick={async () => {
             await setSetting('stepsShortcut', name.trim() || 'Fitlog steps')
             await setSetting('scriptUrl', url.trim())
+            void backUp()
             toast('Saved')
             nav.pop()
           }}
@@ -359,55 +307,10 @@ function Guide({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
-function copy(text: string, what: string) {
+export function copy(text: string, what: string) {
   void navigator.clipboard.writeText(text).then(
     () => toast(`${what} copied`),
     () => toast('Copy failed'),
-  )
-}
-
-function BackupSheet() {
-  const nav = useNav()
-  async function exportAll() {
-    const out: Record<string, unknown[]> = {}
-    for (const t of SYNCED_TABLES) out[t] = await db.table(t).toArray()
-    const blob = new Blob([JSON.stringify({ app: 'fitlog', version: 1, exportedAt: new Date().toISOString(), data: out })], { type: 'application/json' })
-    const file = new File([blob], `fitlog-backup-${new Date().toISOString().slice(0, 10)}.json`, { type: 'application/json' })
-    if (navigator.canShare?.({ files: [file] })) {
-      await navigator.share({ files: [file] }).catch(() => {})
-    } else {
-      const a = document.createElement('a')
-      a.href = URL.createObjectURL(blob)
-      a.download = file.name
-      a.click()
-    }
-  }
-  async function importFile(f: File | undefined) {
-    if (!f) return
-    try {
-      const json = JSON.parse(await f.text())
-      if (json.app !== 'fitlog' && json.app !== 'mypal') throw new Error('Not a Fitlog backup')
-      for (const t of SYNCED_TABLES) {
-        const rows = (json.data?.[t] ?? []) as { updatedAt: number }[]
-        await db.table(t).bulkPut(rows.map((r) => ({ ...r, dirty: 1 })))
-      }
-      toast('Backup restored')
-      void syncNow()
-      nav.pop()
-    } catch (e) {
-      toast(e instanceof Error ? e.message : 'Import failed')
-    }
-  }
-  return (
-    <SettingSheet title="Backup" body="Save everything as a file, for example to iCloud Drive. Restoring adds a backup's contents to this phone and replaces matching items.">
-      <button className="primary-btn" onClick={exportAll}>
-        Save a backup
-      </button>
-      <label className="st-quiet">
-        Restore from a file
-        <input type="file" accept="application/json,.json" className="sr-only" onChange={(e) => void importFile(e.target.files?.[0])} />
-      </label>
-    </SettingSheet>
   )
 }
 

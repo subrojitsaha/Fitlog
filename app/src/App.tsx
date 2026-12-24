@@ -5,7 +5,9 @@ import { Settings } from './components/Settings'
 import { SkyGlow } from './components/SkyGlow'
 import { Today } from './components/Today'
 import { AddFood } from './components/AddFood'
-import { Icon, NavContext, Panel, Sheet, ToastHost, useNavStack } from './components/ui'
+import { useBackupWarning } from './components/BackupPage'
+import { whenRestored } from './lib/backup'
+import { Icon, NavContext, Panel, Sheet, toast, ToastHost, useNavStack } from './components/ui'
 import { Swap } from './components/motion'
 import { playIcon } from './components/icons'
 import type { MealSlot } from './lib/db'
@@ -94,6 +96,9 @@ export default function App() {
   const [date, setDate] = useState(today())
   const { stack, api } = useNavStack()
   const topPanel = stack.filter((p) => !p.sheet && !p.closing).pop()
+
+  useBackupWarning()
+  useEffect(() => whenRestored((n) => toast(`Restored ${n} items from your backup`)), [])
 
   // Jump back to today when the app is reopened on a new day.
   useEffect(() => {
