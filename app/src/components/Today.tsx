@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { db, getSetting, MEAL_SLOTS, entryTotal, save, uid, type Entry, type MealSlot } from '../lib/db'
 import { friendlyDate, shiftDate, today } from '../lib/dates'
-import { fmt, type Nutrients } from '../lib/nutrients'
+import { type Nutrients } from '../lib/nutrients'
 import { totals, useDayKcal, useEntries, useGoals, useSteps, useStreaks } from '../lib/stats'
 import { AddFood } from './AddFood'
 import { EntryEditor } from './EntryEditor'
@@ -463,12 +463,9 @@ function MealSection({ date, meal, label, entries }: { date: string; meal: MealS
   return (
     <section className="meal" data-meal={meal}>
       <header className="meal-head">
-        <div>
-          <h2>{label}</h2>
-          {entries.length > 0 && (
-            <span className="meal-kcal">{Math.round(t.kcal ?? 0)} cal</span>
-          )}
-        </div>
+        <h2>
+          {label} {entries.length > 0 && <small>({Math.round(t.kcal ?? 0)} cal)</small>}
+        </h2>
         <button className="meal-add" aria-label={`Add to ${label}`} onClick={() => nav.push(<AddFood date={date} meal={meal} />)}>
           <Icon name="plus" size={20} />
         </button>
@@ -479,9 +476,7 @@ function MealSection({ date, meal, label, entries }: { date: string; meal: MealS
           <SwipeRow key={e.id} onClick={() => nav.push(<EntryEditor entry={e} />, { sheet: true })} onDelete={() => void remove(e)}>
             <div className="row-main">
               <div className="row-title">{e.name}</div>
-              <div className="row-sub">
-                {[e.unit === "g" ? `${fmt(e.amount)}g` : /^1 /.test(e.unit) ? `${fmt(e.amount)} ${e.unit.slice(2)}` : `${fmt(e.amount)} × ${e.unit}`, e.sub].filter(Boolean).join(", ")}
-              </div>
+              {e.sub && <div className="row-sub">{e.sub}</div>}
             </div>
             <div className="sv-side">
               <div className="sv-kcal">{Math.round(n.kcal ?? 0)} cal</div>

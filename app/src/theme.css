@@ -398,20 +398,25 @@
 .day-sum svg { width: 24px; height: 24px; }
 .day-sum b { margin-top: 10px; font-size: 16px; font-weight: 600; line-height: 1.3; font-variant-numeric: tabular-nums; }
 .day-sum span { margin-top: 4px; font-size: 14px; font-weight: 500; line-height: 1.3; color: var(--muted); }
-.diary-meals .meal { padding: 4px 0; }
-.diary-meals .meal-head { padding: 18px 20px; }
-.diary-meals .meal-head h2 { font-size: 20px; font-weight: 700; line-height: 1.2; }
-.diary-meals .meal-kcal { display: block; margin-top: 6px; font-size: 14px; font-weight: 500; line-height: 1.3; }
-.diary-meals .meal-add { position: relative; width: 36px; height: 36px; border-radius: 18px; color: var(--primary); background: color-mix(in srgb, var(--primary) 14%, transparent); }
+.diary-meals .meal { padding: 0; }
+/* The meal's name sits in a tinted band, so it never reads as one more food. Same band whether the meal is empty or not. */
+.diary-meals .meal-head { padding: 12px 20px; background: color-mix(in srgb, var(--primary) 13%, transparent); }
+.diary-meals .meal-head h2 { font-size: 18px; font-weight: 700; line-height: 36px; }
+.diary-meals .meal-head small { margin-left: 2px; font-family: var(--text); font-size: 15px; font-weight: 500; letter-spacing: normal; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.diary-meals .meal-add { position: relative; width: 36px; height: 36px; border-radius: 18px; color: var(--on-tint); background: color-mix(in srgb, var(--primary) 20%, transparent); }
 .diary-meals .meal-add::after { content: ''; position: absolute; inset: -5px; }
-.diary .swipe-face { background: none; }
-.swipe-del, .swipe-go { clip-path: inset(0 0 0 100%); }
-.diary-meals .meal-head ~ .swipe:not(.swipe-act) { margin: 0 20px; border-top: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); }
+.diary-meals .meal-head ~ .swipe:not(.swipe-act) { margin: 0 20px; border: 0; }
+.diary-meals .meal-head ~ .swipe:not(.swipe-act) + .swipe:not(.swipe-act) { border-top: 1px solid var(--hair); }
 .diary-meals .meal-head ~ .swipe:not(.swipe-act) .row { gap: 20px; padding: 20px 0; }
-.diary-meals .meal-head:has(+ .swipe-act) { padding-bottom: 2px; }
-.diary-meals .swipe-act .meal-empty { padding: 4px 20px 20px; font-weight: 500; line-height: 1.3; }
+.diary-meals .swipe-act .meal-empty { padding: 20px; font-weight: 500; line-height: 1.3; }
+.diary .swipe-face, .diary .row:active { background: none; }
+.diary .row:active { opacity: 0.6; }
+/* The action behind a row exists on screen only while the row is being moved. */
+.swipe:not(.moving) { overflow: visible; }
+.swipe:not(.moving) > :is(.swipe-del, .swipe-go) { visibility: hidden; }
 .swipe-go { padding-left: 20px; }
 .swipe-del { padding-left: 12px; }
+
 /* Add: the meal picker reads like Home's "Today" and its caret. */
 .panel-header .meal-switch { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0; background: none; box-shadow: none; font: inherit; letter-spacing: inherit; }
 .panel-header .meal-switch span { font: inherit; }

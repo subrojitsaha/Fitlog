@@ -166,6 +166,30 @@ export function useCountUp(target: number, ms = 450): number {
   return v
 }
 
+/**
+ * Moves a swipe row and uncovers the action behind it. At rest it leaves no transform or clip on the row:
+ * iOS sometimes draws those layers half-finished while the page scrolls, which showed as stray bars and cut-off text.
+ */
+function slideFace(face: HTMLDivElement | null, x: number, anim: boolean, clip: string) {
+  if (!face) return
+  const box = face.parentElement as HTMLElement
+  const behind = face.previousElementSibling as HTMLElement
+  const ease = '.25s cubic-bezier(.2,.8,.2,1)'
+  window.clearTimeout(Number(box.dataset.rest))
+  box.classList.add('moving')
+  face.style.transition = anim ? `transform ${ease}` : 'none'
+  face.style.transform = `translateX(${x}px)`
+  behind.style.transition = anim ? `clip-path ${ease}` : 'none'
+  behind.style.clipPath = clip
+  if (x !== 0) return
+  const rest = () => {
+    box.classList.remove('moving')
+    for (const el of [face, behind]) el.removeAttribute('style')
+  }
+  if (anim) box.dataset.rest = String(window.setTimeout(rest, 270))
+  else rest()
+}
+
 /** Row that reveals a delete action when swiped left. */
 /** Swipe right past the line to run an action, like Mail's swipe to mark read. */
 export function SwipeAction({ children, label, onAction }: { children: ReactNode; label: string; onAction: () => void }) {
@@ -173,15 +197,7 @@ export function SwipeAction({ children, label, onAction }: { children: ReactNode
   const st = useRef<{ x: number; y: number; dx: number; id: number; locked?: 'x' | 'y' } | null>(null)
   const [armed, setArmed] = useState(false)
   const T = 110
-  const set = (x: number, anim: boolean) => {
-    if (!ref.current) return
-    ref.current.style.transition = anim ? 'transform .25s cubic-bezier(.2,.8,.2,1)' : 'none'
-    ref.current.style.transform = `translateX(${x}px)`
-    // The action behind shows only where the row has moved away, so the row itself can be see-through.
-    const behind = ref.current.previousElementSibling as HTMLElement
-    behind.style.transition = anim ? 'clip-path .25s cubic-bezier(.2,.8,.2,1)' : 'none'
-    behind.style.clipPath = `inset(0 calc(100% - ${x}px) 0 0)`
-  }
+  const set = (x: number, anim: boolean) => slideFace(ref.current, x, anim, `inset(0 calc(100% - ${x}px) 0 0)`)
   return (
     <div className={`swipe swipe-act${armed ? ' armed' : ''}`}>
       <div className="swipe-go" aria-hidden>
@@ -234,15 +250,7 @@ export function SwipeRow({ children, onDelete, onClick }: { children: ReactNode;
   const st = useRef<{ x: number; y: number; dx: number; locked?: 'x' | 'y' } | null>(null)
   const [open, setOpen] = useState(false)
   const W = 88
-  const set = (x: number, anim: boolean) => {
-    if (!ref.current) return
-    ref.current.style.transition = anim ? 'transform .25s cubic-bezier(.2,.8,.2,1)' : 'none'
-    ref.current.style.transform = `translateX(${x}px)`
-    // The action behind shows only where the row has moved away, so the row itself can be see-through.
-    const behind = ref.current.previousElementSibling as HTMLElement
-    behind.style.transition = anim ? 'clip-path .25s cubic-bezier(.2,.8,.2,1)' : 'none'
-    behind.style.clipPath = `inset(8px 0 8px max(0px, calc(100% + ${x + 12}px)) round 16px)`
-  }
+  const set = (x: number, anim: boolean) => slideFace(ref.current, x, anim, `inset(8px 0 8px max(0px, calc(100% + ${x + 12}px)) round 16px)`)
   return (
     <div className="swipe">
       <button className="swipe-del" onClick={onDelete} tabIndex={open ? 0 : -1}>
