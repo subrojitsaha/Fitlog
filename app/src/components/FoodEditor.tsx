@@ -54,7 +54,6 @@ export function NutrientForm({ value, onChange, openMore = false }: { value: Nut
 /** A food inside a meal. Whatever changes here goes back to the meal; the saved food stays as it is. */
 interface InMeal {
   item: RecipeItem
-  isNew?: boolean
   onDone: (it: RecipeItem) => void
 }
 
@@ -173,7 +172,7 @@ export function FoodEditor({ food, onSaved, inMeal }: { food?: Food; onSaved?: (
   return (
     <>
       <PanelHeader
-        title={inMeal?.isNew ? 'Add food' : food ? 'Edit food' : 'Create food'}
+        title={food ? 'Edit food' : 'Create food'}
       />
       <div className="panel-body st-page food-edit" onChange={() => setError('')}>
         <div className="card st-lines">
@@ -240,7 +239,7 @@ export function FoodEditor({ food, onSaved, inMeal }: { food?: Food; onSaved?: (
         <div className="fe-end">
           {inMeal && <p className="st-note">Changes here stay in this meal.</p>}
           <button className="primary-btn" onClick={submit} disabled={saving} aria-busy={saving}>
-            {saving ? 'Saving' : inMeal?.isNew ? 'Add to meal' : inMeal ? 'Done' : 'Save'}
+            {saving ? 'Saving' : inMeal ? 'Done' : 'Save'}
           </button>
           {food && !inMeal && (
             <button className="danger-btn" onClick={remove}>

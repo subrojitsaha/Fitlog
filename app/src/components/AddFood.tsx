@@ -1,19 +1,23 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { entryTotal } from '../lib/db'
-import { db, getSetting, MEAL_SLOTS, save, setSetting, uid, type Food, type MealSlot, type Recipe } from '../lib/db'
-import { fmt, withKcal, type Nutrients } from '../lib/nutrients'
-import { matchScore, searchIfct, searchOFF, searchUSDA } from '../lib/search'
-import { useFoods, useRecipes } from '../lib/live'
-import { maybeSyncSheet, syncSheet } from '../lib/sheet'
-import { defaultUnit, FoodDetail, logFood } from './FoodDetail'
-import { NutrientForm } from './FoodEditor'
-import { LabelScan } from './LabelScan'
-import { RecipeLog } from './RecipeLog'
-import { Icon, PanelHeader, Segmented, toast, useNav } from './ui'
+import { useEffect, useRef, useState } from 'react'
+import { db, entryTotal, getSetting, recipeToEntries, save, uid, type MealSlot, type Recipe } from '../lib/db'
 import { friendlyDate, today } from '../lib/dates'
+import { useRecipes, useSetting } from '../lib/live'
+import type { Nutrients } from '../lib/nutrients'
+import { maybeSyncSheet, syncSheet } from '../lib/sheet'
+import { FoodBrowser, Tray } from './FoodBrowser'
+import { logFood, PortionSheet } from './FoodDetail'
+import { LabelScan } from './LabelScan'
+import { MealPick } from './MealPick'
+import { QuickAdd } from './QuickAdd'
+import { RecipeLog } from './RecipeLog'
+import { Icon, PanelHeader, toast, useNav } from './ui'
 
-type Tab = 'all' | 'mine' | 'meals'
+export async function logMeal(recipe: Recipe, factor: number, date: string, meal: MealSlot) {
+  // One diary entry per food, scaled to the amount chosen.
+  for (const e of await recipeToEntries(recipe, factor, { date, meal })) await save(db.entries, e)
+  await save(db.recipes, { ...recipe, lastUsed: Date.now() })
+}
 
 export function AddFood({ date, meal: initialMeal }: { date: string; meal: MealSlot }) {
   const nav = useNav()
@@ -21,25 +25,15 @@ export function AddFood({ date, meal: initialMeal }: { date: string; meal: MealS
   const opened = useRef(Date.now())
   const added = useLiveQuery(() => db.entries.where('date').equals(date).filter((e) => !e.deleted && e.createdAt >= opened.current).toArray(), [date]) ?? []
   const addedKcal = added.reduce((a, e) => a + (entryTotal(e).kcal ?? 0), 0)
-  const [justAdded, setJustAdded] = useState<string | null>(null)
-  const [focused, setFocused] = useState(false)
-  const searchRef = useRef<HTMLInputElement>(null)
-  const [hasKey, setHasKey] = useState(false)
-  const [sheetUrl, setSheetUrl] = useState('')
+  const recipes = useRecipes()
+  const sheetUrl = useSetting('sheetUrl', '')
+  const hasKey = !!useSetting('anthropicKey', '')
   const [pulling, setPulling] = useState(false)
   useEffect(() => {
-    void getSetting('anthropicKey', '').then((k) => setHasKey(!!k))
-    void getSetting('sheetUrl', '').then((u) => {
-      setSheetUrl(u)
-      // Foods added to the sheet should be here by the time you look.
-      if (u) void maybeSyncSheet(5 * 1000)
-    })
+    // Foods added to the sheet should be here by the time you look.
+    void getSetting('sheetUrl', '').then((u) => u && void maybeSyncSheet(5 * 1000))
   }, [])
-  async function connectSheet(url: string) {
-    await setSetting('sheetUrl', url.trim())
-    setSheetUrl(url.trim())
-    await pullSheet()
-  }
+
   async function pullSheet() {
     setPulling(true)
     try {
@@ -50,308 +44,44 @@ export function AddFood({ date, meal: initialMeal }: { date: string; meal: MealS
     }
     setPulling(false)
   }
-  const [q, setQ] = useState('')
-  const searching = focused || !!q
-  const [tab, setTab] = useState<Tab>('all')
-  const [ifct, setIfct] = useState<Food[]>([])
-  const [online, setOnline] = useState<{ off: Food[]; usda: Food[]; errors: string[] } | null>(null)
-  const [loading, setLoading] = useState(false)
-  const abort = useRef<AbortController | null>(null)
 
-  const foods = useFoods()
-  const recipes = useRecipes()
-
-  useEffect(() => {
-    setOnline(null)
-    if (q.trim().length < 2) return setIfct([])
-    let live = true
-    void searchIfct(q).then((r) => live && setIfct(r))
-    return () => {
-      live = false
-    }
-  }, [q])
-
-  const mine = useMemo(() => foods.filter((f) => f.mine), [foods])
-  const recent = useMemo(() => foods.filter((f) => f.lastUsed).sort((a, b) => (b.lastUsed ?? 0) - (a.lastUsed ?? 0)).slice(0, 25), [foods])
-
-  const filter = <T extends { name: string; category?: string }>(list: T[]) =>
-    q.trim() ? list.map((x) => ({ x, s: Math.max(matchScore(x.name, q), x.category ? matchScore(x.category, q) * 0.9 : 0) })).filter((y) => y.s > 0).sort((a, b) => b.s - a.s).map((y) => y.x) : list
-
-  async function searchOnline() {
-    if (q.trim().length < 2) return
-    abort.current?.abort()
-    const ctl = new AbortController()
-    abort.current = ctl
-    setLoading(true)
-    const key = await getSetting<string>('usdaKey', '')
-    const [off, usda] = await Promise.allSettled([searchOFF(q, ctl.signal), searchUSDA(q, key, ctl.signal)])
-    if (ctl.signal.aborted) return
-    const errors: string[] = []
-    if (off.status === 'rejected') errors.push(off.reason instanceof Error ? off.reason.message : 'Open Food Facts failed')
-    if (usda.status === 'rejected') errors.push(usda.reason instanceof Error ? usda.reason.message : 'USDA failed')
-    setOnline({ off: off.status === 'fulfilled' ? off.value : [], usda: usda.status === 'fulfilled' ? usda.value : [], errors })
-    setLoading(false)
-  }
-
-  const open = (f: Food) => nav.push(<FoodDetail food={f} date={date} meal={meal} />, { sheet: true })
-  const openRecipe = (r: Recipe) => nav.push(<RecipeLog recipe={r} date={date} meal={meal} />, { sheet: true })
-  // One tap: log the last portion used, or the first serving, or 100 g.
-  const quick = async (f: Food) => {
-    const u = f.lastUnit ? ([...f.servings, { label: 'g', grams: 1 }].find((x) => x.label === f.lastUnit) ?? defaultUnit(f)) : defaultUnit(f)
-    const amt = f.lastUnit && f.lastAmount ? f.lastAmount : u.label === 'g' ? 100 : 1
-    await logFood(f, date, meal, amt, u)
-    setJustAdded(f.id)
-    setTimeout(() => setJustAdded((x) => (x === f.id ? null : x)), 900)
-  }
-
-  const myMatches = filter(mine)
-  const recipeMatches = filter(recipes)
-  const recentMatches = q.trim() ? filter(recent.filter((f) => !f.mine)) : recent
+  const quickAdd = (name: string, per: Nutrients, to: MealSlot) =>
+    save(db.entries, { id: uid(), date, meal: to, name, source: 'quick', amount: 1, unit: 'serving', gramsPerUnit: null, per, createdAt: Date.now(), updatedAt: 0 })
 
   return (
     <>
       <PanelHeader
         title="Add to diary"
         right={
-          <>
-            {!hasKey && (
-              <button
-                className={`back-btn sync-head${pulling ? ' spinning' : ''}`}
-                aria-label={sheetUrl ? 'Pull new foods from your sheet' : 'Connect your food sheet'}
-                disabled={pulling}
-                onClick={() => (sheetUrl ? void pullSheet() : nav.push(<ConnectSheet onSave={(u) => { nav.pop(); void connectSheet(u) }} />, { sheet: true }))}
-              >
-                <Icon name="sync" size={20} />
-              </button>
-            )}
-          </>
+          sheetUrl && (
+            <button className={`back-btn sync-head${pulling ? ' spinning' : ''}`} aria-label="Pull new foods from your sheet" disabled={pulling} onClick={() => void pullSheet()}>
+              <Icon name="sync" size={20} />
+            </button>
+          )
         }
       />
-      <div className="panel-body tight has-tray">
+      <div className="panel-body st-page browse has-tray">
         <div className="add-to">
           <span>{date === today() ? 'Meal' : `Meal, ${friendlyDate(date).toLowerCase()}`}</span>
-          <label className="es-pick">
-            <select value={meal} onChange={(e) => setMeal(e.target.value as MealSlot)} aria-label="Meal">
-              {MEAL_SLOTS.map((m) => (
-                <option key={m.key} value={m.key}>
-                  {m.label}
-                </option>
-              ))}
-            </select>
-            <span>{MEAL_SLOTS.find((m) => m.key === meal)!.label}</span>
-            <Icon name="chevron-down" size={16} />
-          </label>
+          <MealPick meal={meal} setMeal={setMeal} />
         </div>
-        <div className={`search-row${searching ? ' searching' : ''}`}>
-          <form
-            className="search"
-            onSubmit={(e) => {
-              e.preventDefault()
-              void searchOnline()
-            }}
-          >
-            <Icon name="search" size={18} />
-            <input ref={searchRef} placeholder="Search foods" value={q} onChange={(e) => setQ(e.target.value)} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} enterKeyHint="search" />
-            {searching && (
-              <button
-                type="button"
-                className="icon-btn search-close"
-                aria-label="Close search"
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => {
-                  setQ('')
-                  searchRef.current?.blur()
-                  setFocused(false)
-                }}
-              >
-                <Icon name="close" size={16} />
-              </button>
-            )}
-          </form>
-          {!searching && <button className="quick-btn" onClick={() => nav.push(<QuickAdd date={date} meal={meal} />)}>
-            <b>Quick add</b>
-          </button>}
-        </div>
-
         {hasKey && (
-          <div className="actions">
-            <button className="action scan" onClick={() => nav.push(<LabelScan date={date} meal={meal} />)}>
-              <Icon name="camera" size={20} />
-              <span>
-                <b>Scan a label</b>
-                <small>Photo plus grams, AI does the maths</small>
-              </span>
-            </button>
-          </div>
-        )}
-
-        <Segmented
-          options={[
-            { key: 'all', label: q ? 'All' : 'Recent' },
-            { key: 'mine', label: 'My foods' },
-            { key: 'meals', label: 'My meals' },
-          ]}
-          value={tab}
-          onChange={setTab}
-        />
-
-        {tab === 'all' && (
-          <>
-            {!q && !recent.length && <p className="hint">What you log shows up here, ready for one-tap adding.</p>}
-            {q && myMatches.length > 0 && <FoodList title="My foods" foods={myMatches.slice(0, 8)} onPick={open} onQuick={quick} justAdded={justAdded} />}
-            {q && recipeMatches.length > 0 && <RecipeList recipes={recipeMatches.slice(0, 5)} onPick={openRecipe} />}
-            {recentMatches.length > 0 && <FoodList title={q ? 'Recent' : 'Recently logged'} foods={recentMatches.slice(0, q ? 6 : 25)} onPick={open} onQuick={quick} justAdded={justAdded} />}
-            {q.trim().length >= 2 && <FoodList title="Indian ingredients (IFCT)" foods={ifct.filter((f) => !recentMatches.some((r) => r.id === f.id) && !myMatches.some((r) => r.id === f.id))} onPick={open} onQuick={quick} justAdded={justAdded} empty="No match in IFCT." />}
-            {q.trim().length >= 2 && !online && (
-              <button className="ghost-btn wide" disabled={loading} onClick={searchOnline}>
-                <Icon name="search" size={16} /> {loading ? 'Searching…' : 'Search packaged foods and USDA'}
-              </button>
-            )}
-            {online && (
-              <>
-                {online.errors.map((e) => (
-                  <p key={e} className="error">
-                    {e}
-                  </p>
-                ))}
-                <FoodList title="Packaged products" foods={online.off} onPick={open} onQuick={quick} justAdded={justAdded} empty="No packaged products found." />
-                <FoodList title="USDA" foods={online.usda} onPick={open} onQuick={quick} justAdded={justAdded} empty="No USDA match." />
-              </>
-            )}
-          </>
-        )}
-        {tab === 'mine' && (myMatches.length ? <FoodList title="My foods" foods={myMatches} onPick={open} onQuick={quick} justAdded={justAdded} /> : <p className="hint">Foods you create or scan land here.</p>)}
-        {tab === 'meals' && (recipeMatches.length ? <RecipeList recipes={recipeMatches} onPick={openRecipe} /> : <p className="hint">No saved meals yet. Build one in Saved, or tap Save as a meal under a logged meal.</p>)}
-      </div>
-      {added.length > 0 && (
-        <div className="tray">
-          <div className="tray-info">
-            <b>
-              {added.length} added, {fmt(addedKcal)} cal
-            </b>
-            <span>{added.map((e) => e.name).join(', ')}</span>
-          </div>
-          <button className="tray-done" onClick={nav.pop}>
-            Done
+          <button className="ghost-btn wide" onClick={() => nav.push(<LabelScan date={date} meal={meal} />)}>
+            <Icon name="camera" size={20} /> Scan a label
           </button>
-        </div>
-      )}
-    </>
-  )
-}
-
-function clipName(s: string) {
-  return s.length > 30 ? s.slice(0, 30).trimEnd() + '...' : s
-}
-
-function FoodList({ title, foods, onPick, onQuick, justAdded, empty }: { title?: string; foods: Food[]; onPick: (f: Food) => void; onQuick: (f: Food) => void; justAdded: string | null; empty?: string }) {
-  return (
-    <div className="list">
-      {title && <h3 className="list-title">{title}</h3>}
-      {!foods.length && empty && <p className="hint">{empty}</p>}
-      {foods.map((f) => {
-        const u = f.servings[0]
-        return (
-          <div key={f.id} className={`food-row${justAdded === f.id ? ' added' : ''}`}>
-            <button className="row" onClick={() => onPick(f)}>
-              <div className="row-main">
-                <div className="row-title">{clipName(f.name)}</div>
-                <div className="row-sub">
-                  {f.brand && <>{f.brand}<i className="sep">|</i></>}
-                  <b>{fmt(u ? ((f.n.kcal ?? 0) * u.grams) / 100 : f.n.kcal)} cal</b>
-                  <i className="sep">|</i>
-                  {u ? `${fmt(u.grams)}g` : '100g'}
-                </div>
-              </div>
-            </button>
-            <button className="quick-add" aria-label={`Add ${f.name}`} onClick={() => onQuick(f)}>
-              <Icon name={justAdded === f.id ? 'check' : 'plus'} size={18} />
-            </button>
-          </div>
-        )
-      })}
-    </div>
-  )
-}
-
-function RecipeList({ recipes, onPick }: { recipes: Recipe[]; onPick: (r: Recipe) => void }) {
-  return (
-    <div className="list">
-      <h3 className="list-title">My meals</h3>
-      {recipes.map((r) => (
-        <button key={r.id} className="row" onClick={() => onPick(r)}>
-          <div className="row-main">
-            <div className="row-title">{clipName(r.name)}</div>
-            <div className="row-sub">
-              {r.items.length} food{r.items.length === 1 ? '' : 's'}
-            </div>
-          </div>
-          <Icon name="chevron-right" size={18} />
-        </button>
-      ))}
-    </div>
-  )
-}
-
-function QuickAdd({ date, meal: initial }: { date: string; meal: MealSlot }) {
-  const nav = useNav()
-  const [name, setName] = useState('')
-  const [n, setN] = useState<Nutrients>({})
-  const [meal, setMeal] = useState<MealSlot>(initial)
-  async function add() {
-    const per = withKcal(n)
-    if (!per.kcal) return toast('Enter calories or macros')
-    await save(db.entries, {
-      id: uid(),
-      date,
-      meal,
-      name: name.trim() || 'Quick add',
-      source: 'quick',
-      amount: 1,
-      unit: 'serving',
-      gramsPerUnit: null,
-      per,
-      createdAt: Date.now(),
-      updatedAt: 0,
-    })
-    toast('Added')
-    nav.pop()
-  }
-  return (
-    <>
-      <PanelHeader title="Quick add" />
-      <div className="panel-body">
-        <label className="field">
-          <span>What was it? (optional)</span>
-          <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Office canteen thali" />
-        </label>
-        <NutrientForm value={n} onChange={setN} />
-        <div className="field">
-          <span>Meal</span>
-          <Segmented options={MEAL_SLOTS} value={meal} onChange={setMeal} />
-        </div>
-        <button className="primary-btn" onClick={add}>
-          Add to diary
-        </button>
+        )}
+        <FoodBrowser
+          onAdd={(f, amount, unit) => void logFood(f, date, meal, amount, unit)}
+          onOpen={(f) => nav.push(<PortionSheet food={f} meal={meal} onAdd={(amount, unit, to) => void logFood(f, date, to ?? meal, amount, unit)} />, { sheet: true })}
+          onQuick={(typed) => nav.push(<QuickAdd name={typed} meal={meal} onAdd={(name, n, to) => void quickAdd(name, n, to ?? meal)} />, { sheet: true })}
+          meals={{
+            list: recipes,
+            onAdd: (r) => void logMeal(r, 1, date, meal),
+            onOpen: (r) => nav.push(<RecipeLog recipe={r} date={date} meal={meal} />, { sheet: true }),
+          }}
+        />
       </div>
+      <Tray title={`${added.length} added, ${Math.round(addedKcal)} cal`} names={added.map((e) => e.name)} onDone={nav.pop} />
     </>
-  )
-}
-
-function ConnectSheet({ onSave }: { onSave: (url: string) => void }) {
-  const [url, setUrl] = useState('')
-  const ok = /docs\.google\.com\/spreadsheets\/d\//.test(url)
-  return (
-    <div className="panel-body">
-      <h2>Connect your food sheet</h2>
-      <p className="hint">In Google Sheets tap Share, set General access to Anyone with the link (Viewer), copy the link and paste it here.</p>
-      <label className="field">
-        <span>Sheet link</span>
-        <input className="input" placeholder="https://docs.google.com/spreadsheets/d/…" value={url} onChange={(e) => setUrl(e.target.value)} inputMode="url" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
-      </label>
-      <button className="primary-btn" disabled={!ok} onClick={() => onSave(url)}>
-        Connect and load foods
-      </button>
-    </div>
   )
 }

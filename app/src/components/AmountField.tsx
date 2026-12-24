@@ -13,7 +13,7 @@ export function AmountField({ value, onChange, step, least, most = Infinity, lab
         <Icon name="minus" size={22} />
       </button>
       <div className="es-value">
-        <NumberInput value={value} onChange={onChange} className="es-input" label={label} />
+        <NumberInput value={value} onChange={onChange} className="es-input" placeholder="0" label={label} />
         <span className="es-unit">{note}</span>
       </div>
       <button className="es-step" aria-label="More" disabled={v >= most} onClick={() => go(1)}>

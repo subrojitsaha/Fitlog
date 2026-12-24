@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { db, getSetting, MEAL_SLOTS, save, setSetting, uid, type Food, type MealSlot } from '../lib/db'
 import type { LabelReading } from '../lib/label'
 import { NUTRIENTS, scale, withKcal, type Nutrients } from '../lib/nutrients'
-import { MacroPreview } from './FoodDetail'
+import { AmountRows } from './MealPick'
 import { logFood } from './FoodDetail'
 import { NutrientForm } from './FoodEditor'
 import { Icon, NumberInput, PanelHeader, Segmented, toast, useNav } from './ui'
@@ -204,7 +204,7 @@ export function LabelScan({ date, meal: initialMeal }: { date: string; meal: Mea
                 </div>
               ) : null}
             </label>
-            {grams ? <MacroPreview n={eaten} /> : null}
+            {grams ? <AmountRows total={eaten} /> : null}
             <div className="field">
               <span>Meal</span>
               <Segmented options={MEAL_SLOTS} value={meal} onChange={setMeal} />

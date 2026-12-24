@@ -166,33 +166,6 @@ export function DayHeader({ date, setDate }: { date: string; setDate: (d: string
   )
 }
 
-/** Animate a number towards its new value, so changes read as changes. */
-export function useCountUp(target: number, ms = 450): number {
-  const [v, setV] = useState(target)
-  const from = useRef(target)
-  useEffect(() => {
-    const start = performance.now()
-    const a = from.current
-    if (a === target || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      from.current = target
-      setV(target)
-      return
-    }
-    let raf = 0
-    const tick = (t: number) => {
-      const k = Math.min(1, (t - start) / ms)
-      const e = 1 - Math.pow(1 - k, 3)
-      const cur = a + (target - a) * e
-      from.current = cur
-      setV(cur)
-      if (k < 1) raf = requestAnimationFrame(tick)
-    }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
-  }, [target, ms])
-  return v
-}
-
 const SWIPE_W = 88
 
 /**
