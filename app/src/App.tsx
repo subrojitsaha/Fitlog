@@ -129,7 +129,7 @@ export default function App() {
             />
             {TABS.map((t) => (
               <button key={t.key} className={tab === t.key ? 'on' : ''} onClick={() => setTab(t.key)} aria-current={tab === t.key ? 'page' : undefined}>
-                <Icon name={t.icon} size={21} />
+                <Icon name={t.icon} size={23} />
                 <span>{t.label}</span>
               </button>
             ))}

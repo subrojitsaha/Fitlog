@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { db, save, softDelete, uid, type Food, type Serving } from '../lib/db'
+import { db, itemServing, save, softDelete, uid, type Food, type RecipeItem, type Serving } from '../lib/db'
 import { renameInSheet, sheetFoodId } from '../lib/sheet'
 import { NUTRIENT_GROUPS, NUTRIENTS, scale, withKcal, type NutrientKey, type Nutrients } from '../lib/nutrients'
 import { AmountField } from './AmountField'
@@ -51,7 +51,14 @@ export function NutrientForm({ value, onChange, openMore = false }: { value: Nut
   )
 }
 
-export function FoodEditor({ food, onSaved }: { food?: Food; onSaved?: (f: Food) => void }) {
+/** A food inside a meal. Whatever changes here goes back to the meal; the saved food stays as it is. */
+interface InMeal {
+  item: RecipeItem
+  isNew?: boolean
+  onDone: (it: RecipeItem) => void
+}
+
+export function FoodEditor({ food, onSaved, inMeal }: { food?: Food; onSaved?: (f: Food) => void; inMeal?: InMeal }) {
   const nav = useNav()
   const [name, setName] = useState(food?.name ?? '')
   const [brand, setBrand] = useState(food?.brand ?? '')
@@ -59,10 +66,14 @@ export function FoodEditor({ food, onSaved }: { food?: Food; onSaved?: (f: Food)
   const [servings, setServings] = useState<Serving[]>(food?.servings.length ? food.servings : [{ label: '1 pack', grams: 0 }])
   const choices = [...servings, GRAMS].map(choice)
   // Opens on the serving, the same amount the Saved list shows.
-  const [idx, setIdx] = useState(food?.servings.length ? 0 : servings.length)
+  const [idx, setIdx] = useState(() => {
+    if (!food?.servings.length) return servings.length
+    const at = inMeal ? itemServing(inMeal.item, food.servings) : food.servings[0]
+    return at ? food.servings.indexOf(at) : servings.length
+  })
   const { unit, count } = choices[idx]
   const isG = idx === servings.length
-  const [value, setValue] = useState<number | undefined>(isFine(unit) ? 100 : count)
+  const [value, setValue] = useState<number | undefined>(inMeal ? tidy((inMeal.item.grams / unit.grams) * count) : isFine(unit) ? 100 : count)
   /** Grams the numbers below are for. */
   const basis = ((value ?? 0) / count) * unit.grams
   // An existing food keeps its values per 100g and shows them for the chosen amount.
@@ -95,6 +106,15 @@ export function FoodEditor({ food, onSaved }: { food?: Food; onSaved?: (f: Food)
     const per100 = withKcal(food ? raw : scale(raw, 100 / basis))
     if (per100.kcal == null) return setError('Enter at least calories or macros.')
     const sv = servings.filter((s) => s.label.trim() && s.grams > 0).map((s) => ({ ...s, label: s.label.trim() }))
+    if (food && inMeal) {
+      if (!(basis > 0)) return setError('Enter an amount.')
+      const now = { name: name.trim(), brand: brand.trim() || undefined, n: per100, servings: sv }
+      const was = { name: food.name, brand: food.brand, n: withKcal(food.n), servings: food.servings }
+      const changed = JSON.stringify(now) !== JSON.stringify(was)
+      inMeal.onDone({ ...inMeal.item, ...now, grams: Math.round(basis * 100) / 100, unit: unit.label, own: inMeal.item.own || changed || undefined })
+      nav.pop()
+      return
+    }
     const rec: Food = {
       ...food,
       // A sheet food edited here keeps the app's version; the sheet no longer overwrites it.
@@ -131,7 +151,9 @@ export function FoodEditor({ food, onSaved }: { food?: Food; onSaved?: (f: Food)
 
   async function remove() {
     if (!food) return
-    await softDelete(db.foods, food.id)
+    // The sheet would bring a deleted food back, so one that came from there is hidden instead.
+    if (food.id.startsWith('sheet:')) await save(db.foods, { ...food, hidden: true, edited: true })
+    else await softDelete(db.foods, food.id)
     toast('Food deleted', { label: 'Undo', run: () => void save(db.foods, { ...food, deleted: false }) })
     nav.popAll()
   }
@@ -151,20 +173,13 @@ export function FoodEditor({ food, onSaved }: { food?: Food; onSaved?: (f: Food)
   return (
     <>
       <PanelHeader
-        title={food ? 'Edit food' : 'Create food'}
-        right={
-          food && (
-            <button className="es-del fe-del" aria-label="Delete food" onClick={remove}>
-              <Icon name="trash" size={20} />
-            </button>
-          )
-        }
+        title={inMeal?.isNew ? 'Add food' : food ? 'Edit food' : 'Create food'}
       />
       <div className="panel-body st-page food-edit" onChange={() => setError('')}>
         <div className="card st-lines">
           <label className="fe-text">
             <span>Name</span>
-            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Mom's rajma" autoFocus={!food} />
+            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Food name" autoFocus={!food} />
           </label>
           <label className="fe-text">
             <span>Brand</span>
@@ -205,7 +220,7 @@ export function FoodEditor({ food, onSaved }: { food?: Food; onSaved?: (f: Food)
         ) : (
           <>
             <section className="fe-values">
-              <h2>In {amountName}</h2>
+              <h2 className="label">In {amountName}</h2>
               <div className="card st-lines">{MAIN.map(field)}</div>
             </section>
             <div className="nu-card nu-groups">
@@ -222,9 +237,17 @@ export function FoodEditor({ food, onSaved }: { food?: Food; onSaved?: (f: Food)
             {error}
           </p>
         )}
-        <button className="primary-btn" onClick={submit} disabled={saving} aria-busy={saving}>
-          {saving ? 'Saving' : 'Save'}
-        </button>
+        <div className="fe-end">
+          {inMeal && <p className="st-note">Changes here stay in this meal.</p>}
+          <button className="primary-btn" onClick={submit} disabled={saving} aria-busy={saving}>
+            {saving ? 'Saving' : inMeal?.isNew ? 'Add to meal' : inMeal ? 'Done' : 'Save'}
+          </button>
+          {food && !inMeal && (
+            <button className="danger-btn" onClick={remove}>
+              Delete food
+            </button>
+          )}
+        </div>
       </div>
     </>
   )

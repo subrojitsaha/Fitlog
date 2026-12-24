@@ -6,7 +6,7 @@ import { choice, isFine, servingStep, tidy, type Choice } from './units'
 import { MealMacros } from './MealMacros'
 import { Icon, Segmented, toast, useNav } from './ui'
 
-/** A logged food: change how much was eaten or which meal it belongs to, or take it out of the diary. */
+/** A logged food: change how much was eaten or which meal it belongs to. Taking it out of the diary is a swipe on its row. */
 export function EntryEditor({ entry }: { entry: Entry }) {
   const nav = useNav()
   const [meal, setMeal] = useState<MealSlot>(entry.meal)
@@ -44,12 +44,6 @@ export function EntryEditor({ entry }: { entry: Entry }) {
     nav.pop()
   }
 
-  async function remove() {
-    await save(db.entries, { ...entry, deleted: true })
-    toast(`Removed ${entry.name}`, { label: 'Undo', run: () => void save(db.entries, { ...entry, deleted: false }) })
-    nav.pop()
-  }
-
   return (
     <div className="sheet-body entry-sheet">
       <div className="sheet-title">
@@ -57,9 +51,6 @@ export function EntryEditor({ entry }: { entry: Entry }) {
           <h2>{entry.name}</h2>
           {entry.sub && <p>{entry.sub}</p>}
         </div>
-        <button className="es-del" aria-label="Remove from diary" onClick={remove}>
-          <Icon name="trash" size={20} />
-        </button>
       </div>
 
       {choices.length > 1 && (

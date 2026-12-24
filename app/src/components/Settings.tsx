@@ -43,7 +43,7 @@ export function Settings() {
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="st-group">
-      <h2>{title}</h2>
+      <h2 className="label">{title}</h2>
       <div className="card list">{children}</div>
     </section>
   )

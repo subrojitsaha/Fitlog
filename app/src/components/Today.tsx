@@ -6,6 +6,7 @@ import { type Nutrients } from '../lib/nutrients'
 import { totals, useDayKcal, useEntries, useGoals, useSteps, useStreaks } from '../lib/stats'
 import { AddFood } from './AddFood'
 import { EntryEditor } from './EntryEditor'
+import { FoodFacts } from './FoodFacts'
 import { MealMacros } from './MealMacros'
 import { NutrientsDay } from './NutrientsDay'
 import { Icon, DayHeader, SwipeAction, SwipeRow, toast, useDay, useNav } from './ui'
@@ -482,14 +483,7 @@ function MealSection({ date, meal, label, entries }: { date: string; meal: MealS
         const n = entryTotal(e)
         return (
           <SwipeRow key={e.id} onClick={() => nav.push(<EntryEditor entry={e} />, { sheet: true })} onDelete={() => void remove(e)}>
-            <div className="row-main">
-              <div className="row-title">{e.name}</div>
-              {e.sub && <div className="row-sub">{e.sub}</div>}
-            </div>
-            <div className="sv-side">
-              <div className="sv-kcal">{Math.round(n.kcal ?? 0)} cal</div>
-              <div className="row-sub">{Math.round(n.protein ?? 0)}g protein</div>
-            </div>
+            <FoodFacts name={e.name} sub={e.sub} n={n} />
           </SwipeRow>
         )
       })}
@@ -503,9 +497,9 @@ function MealSection({ date, meal, label, entries }: { date: string; meal: MealS
 }
 
 /** What the day adds up to so far. */
-function DaySum({ t }: { t: Nutrients }) {
+export function DaySum({ t, label = 'Eaten so far' }: { t: Nutrients; label?: string }) {
   return (
-    <section className="day-sum" aria-label="Eaten so far">
+    <section className="day-sum" aria-label={label}>
       <div>
         <FoodBowl />
         <b>{Math.round(t.kcal ?? 0)}</b>

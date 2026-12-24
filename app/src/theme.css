@@ -362,9 +362,9 @@
 .saved .list { padding: 4px 20px; border-radius: 30px; background: var(--glass); box-shadow: inset 0 0 0 1px var(--glass-edge); }
 .saved .list .row { gap: 20px; padding: 22px 0; border-radius: 0; background: none; box-shadow: none; }
 .saved .list .row + .row { border-top: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); }
-:is(.saved, .diary) .row :is(.row-title, .row-sub, .sv-kcal) { display: block; line-height: 1.3; }
-:is(.saved, .diary) .row :is(.row-title, .sv-kcal) { font-size: 16px; font-weight: 600; }
-:is(.saved, .diary) .row-sub { margin-top: 6px; font-size: 14px; font-weight: 500; }
+:is(.saved, .diary, .fl) .row :is(.row-title, .row-sub, .sv-kcal) { display: block; line-height: 1.3; }
+:is(.saved, .diary, .fl) .row :is(.row-title, .sv-kcal) { font-size: 16px; font-weight: 600; }
+:is(.saved, .diary, .fl) .row-sub { margin-top: 6px; font-size: 14px; font-weight: 500; }
 .sv-side { flex: none; text-align: right; font-variant-numeric: tabular-nums; }
 
 /* Page titles sit at the same spot on every tab. */
@@ -421,8 +421,8 @@
 /* Past the line, letting go copies straight away: the icon grows to say so. */
 .swipe-go svg { transition: transform 0.15s; }
 .swipe-act.armed .swipe-go svg { transform: scale(1.25); }
-.diary .swipe-face, .diary .row:active { background: none; }
-.diary .row:active { opacity: 0.6; }
+:is(.diary, .fl) .swipe-face, :is(.diary, .fl) .row:active { background: none; }
+:is(.diary, .fl) .row:active { opacity: 0.6; }
 /* The action behind a row exists on screen only while the row is being moved. */
 .swipe:not(.moving) { overflow: visible; }
 .swipe:not(.moving) > :is(.swipe-del, .swipe-go) { visibility: hidden; }
@@ -445,7 +445,6 @@
 .entry-sheet .sheet-title > div { min-width: 0; }
 .entry-sheet .sheet-title h2 { font-size: 22px; line-height: 28px; }
 .entry-sheet .sheet-title p { margin: 2px 0 0; font-size: 15px; color: var(--ink-2); }
-.es-del { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -6px -10px 0 0; color: var(--ink-2); }
 :is(.entry-sheet, .fe-amount) .segmented { margin-top: 24px; border-radius: 26px; background: color-mix(in srgb, var(--primary) 9%, transparent); }
 :is(.entry-sheet, .fe-amount) .segmented button { min-width: 0; height: 44px; padding: 0 8px; border-radius: 22px; font-size: 15px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; }
 :is(.entry-sheet, .fe-amount) .segmented button.on { color: var(--ink); background: color-mix(in srgb, var(--primary) 28%, transparent); box-shadow: none; }
@@ -473,7 +472,9 @@
 .panel.swiping { box-shadow: -12px 0 40px rgba(0, 0, 0, 0.28); }
 
 /* Settings: a list of what is set. Each row opens the place to change it. */
-.st-group h2 { margin: 0 20px 12px; font-size: 20px; font-weight: 700; line-height: 1.3; }
+/* Small, quiet name above a card. */
+h2.label { margin: 0 20px 12px; font-family: var(--text); font-size: 14px; font-weight: 500; line-height: 1.3; letter-spacing: normal; color: var(--muted); }
+.saved.settings { gap: 40px; }
 .saved.settings .list .row { gap: 12px; min-height: 64px; padding: 16px 0; }
 .settings .row > svg { flex: none; color: var(--muted); }
 .st-value { flex: none; font-size: 15px; font-weight: 500; color: var(--ink-2); font-variant-numeric: tabular-nums; }
@@ -508,12 +509,10 @@
 
 /* Edit food: who it is, how much, then what's in that much. */
 .food-edit { gap: 24px; }
-.fe-del { margin: 0; }
 .fe-text { display: grid; grid-template-columns: 72px 1fr; align-items: center; min-height: 60px; font-size: 16px; }
 .fe-text + .fe-text { border-top: 1px solid var(--hair); }
 .fe-text span { font-weight: 500; color: var(--ink-2); }
 .fe-text input { width: 100%; height: 44px; padding: 0; border: 0; background: none; font-size: 16px; font-weight: 600; color: var(--ink); text-align: right; }
-.fe-text input::placeholder, .fe-weight input::placeholder { color: var(--muted); font-weight: 500; }
 .fe-amount .segmented { margin-top: 0; }
 .st-page .fe-amount .es-amount { margin: 24px 0 0; }
 .fe-weight { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 20px; font-size: 15px; font-weight: 500; color: var(--ink-2); }
@@ -521,7 +520,6 @@
 .fe-weight input:first-child { width: 112px; }
 .fe-weight input:not(:first-child) { width: 72px; }
 .fe-weight em, .fe-line em { font-style: normal; }
-.fe-values h2 { margin: 0 20px 12px; font-size: 20px; font-weight: 700; line-height: 1.3; }
 .st-line.fe-line { grid-template-columns: 1fr 88px 28px; }
 .fe-more { padding-bottom: 12px; }
 .fe-more .fe-line { min-height: 56px; }
@@ -553,3 +551,24 @@
 .day-prev { --tab-from: -36px; animation: tab-in 0.34s var(--glide); }
 .tab-pane { animation-duration: 0.36s; }
 .sv-group { animation: fade-in 0.28s ease; }
+
+/* A list of foods inside a page: Edit meal, Add food. */
+.fl { padding: 4px 20px; border-radius: 30px; background: var(--solid-card); box-shadow: none; }
+.fl .row { gap: 20px; padding: 20px 0; border-radius: 0; background: none; box-shadow: none; }
+.fl > * + * { border-top: 1px solid var(--hair); }
+.fl .swipe:first-child { border: 0; }
+.fl .fl-add { justify-content: flex-start; gap: 8px; min-height: 64px; font-size: 16px; font-weight: 600; color: var(--on-tint); }
+.fl-pick { display: flex; align-items: center; gap: 16px; }
+.fl-pick .row { flex: 1; min-width: 0; gap: 12px; }
+.fl-plus { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -4px; border: 4px solid transparent; border-radius: 22px; color: var(--on-tint); background: var(--plus) padding-box; }
+.st-page .day-sum { background: var(--solid-card); box-shadow: none; }
+.meal-edit { gap: 28px; }
+.fe-end { display: grid; gap: 12px; margin-top: 4px; }
+.danger-btn { height: 48px; font-size: 16px; color: var(--over-text); }
+
+/* The caret already shows where you type. Fields with a box get a stronger tint, open ones nothing. */
+.fe-text input, .es-input { outline: none; caret-color: var(--primary); }
+.fe-weight input:focus, .st-line .input:focus { outline: none; box-shadow: none; background: color-mix(in srgb, var(--primary) 22%, transparent); }
+:is(input, .search input)::placeholder { opacity: 1; font-weight: 400; color: color-mix(in srgb, var(--ink) 34%, transparent); }
+.search:focus-within, .input:focus { box-shadow: none; background: color-mix(in srgb, var(--primary) 12%, var(--solid-card)); }
+.macro-preview { grid-template-columns: 1.5fr 1fr 1fr 1fr; column-gap: 8px; }

@@ -283,7 +283,7 @@ function RecipeList({ recipes, onPick }: { recipes: Recipe[]; onPick: (r: Recipe
           <div className="row-main">
             <div className="row-title">{clipName(r.name)}</div>
             <div className="row-sub">
-              {r.items.length} ingredient{r.items.length === 1 ? '' : 's'}, makes {r.servings}
+              {r.items.length} food{r.items.length === 1 ? '' : 's'}
             </div>
           </div>
           <Icon name="chevron-right" size={18} />

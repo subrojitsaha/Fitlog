@@ -265,7 +265,8 @@ async function syncMeals(url: string): Promise<number> {
   for (const [id, g] of groups) {
     const cur = await db.recipes.get(id)
     const src = JSON.stringify([g.name, g.servings, g.sig, g.items.map((i) => i.n)])
-    if (cur && !cur.deleted && (cur as Recipe & { src?: string }).src === src) continue
+    // Unchanged in the sheet: keep the app's version, including a meal deleted there by hand.
+    if (cur && (!cur.deleted || cur.removed) && (cur as Recipe & { src?: string }).src === src) continue
     await save(db.recipes, { id, name: g.name, items: g.items, servings: g.servings, lastUsed: cur?.lastUsed ?? Date.now(), updatedAt: 0, src } as Recipe)
     n++
   }
