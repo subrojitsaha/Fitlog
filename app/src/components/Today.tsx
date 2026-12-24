@@ -138,7 +138,7 @@ export function Today({ date, setDate }: { date: string; setDate: (d: string) =>
 }
 
 /** Illustrated bowl for the calorie card, drawn in the same glossy style as the streak flame. */
-function FoodBowl() {
+export function FoodBowl() {
   return (
     <svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true">
       <defs>
@@ -172,7 +172,7 @@ function FoodBowl() {
   )
 }
 
-export function Meter({ value, max, color }: { value: number; max: number; color: string }) {
+function Meter({ value, max, color }: { value: number; max: number; color: string }) {
   const p = max > 0 ? Math.min(1, value / max) : 0
   return (
     <div className="meter">
@@ -430,7 +430,7 @@ function Flame() {
   )
 }
 
-function MiniRing({ value, max, color, label, children }: { value: number; max: number; color: string; label: string; children?: ReactNode }) {
+export function MiniRing({ value, max, color, label, children }: { value: number; max: number; color: string; label: string; children?: ReactNode }) {
   const r = 34
   const c = 2 * Math.PI * r
   const p = max > 0 ? Math.min(1, value / max) : 0

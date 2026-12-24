@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { friendlyDate, shiftDate } from '../lib/dates'
 import { fmt, NUTRIENTS, type NutrientKey, type Nutrients } from '../lib/nutrients'
 import { totals, useDayKcal, useEntries, useGoals } from '../lib/stats'
-import { MacroArt, Meter } from './Today'
+import { FoodBowl, MacroArt, MiniRing } from './Today'
 import { Icon, PanelHeader } from './ui'
 
 /** Limits sit apart from targets, because less is better there. */
@@ -24,8 +24,6 @@ export function NutrientsDay({ date: start }: { date: string }) {
   const dayKcal = useDayKcal(date)
   const goals = useGoals()
   const t = totals(entries)
-  const kcal = t.kcal ?? 0
-  const kcalLeft = Math.round(dayKcal.goal) - Math.round(kcal)
   // Only what the day's foods actually list. A row with no data says nothing, so it's left out.
   const groups = GROUPS.map((g) => ({ ...g, keys: g.keys.filter((k) => t[k] != null) })).filter((g) => g.keys.length)
 
@@ -47,24 +45,17 @@ export function NutrientsDay({ date: start }: { date: string }) {
       <div className="panel-body nutrients">
         <h2 className="detail-title">Nutrients</h2>
 
-        <section className="nu-card nu-sum" aria-label="Calories and macros">
-          <h3>Calories</h3>
-          <Amount left={kcalLeft} target={dayKcal.goal} unit="" />
-          <Meter value={kcal} max={dayKcal.goal} color={kcalLeft < 0 ? 'var(--over)' : 'var(--primary)'} />
-          <div className="nu-macros">
-            {MACROS.map(({ kind, label }) => (
-              <div key={kind} className={kind}>
-                <h3><MacroArt kind={kind} /> {label}</h3>
-                <Amount left={Math.round(goals[kind]) - Math.round(t[kind] ?? 0)} target={goals[kind]} unit="g" />
-              </div>
-            ))}
-          </div>
-        </section>
+        <ul className="nu-card nu-sum" aria-label="Calories and macros">
+          <SumRow name="Calories" art={<FoodBowl />} value={t.kcal} target={dayKcal.goal} color="var(--primary)" unit="" />
+          {MACROS.map(({ kind, label }) => (
+            <SumRow key={kind} name={label} art={<MacroArt kind={kind} />} value={t[kind]} target={goals[kind]} color={`var(--${kind})`} unit="g" />
+          ))}
+        </ul>
 
         {groups.length > 0 && (
           <div className="nu-card nu-groups">
-            {groups.map((g) => (
-              <Group key={g.title} {...g} t={t} />
+            {groups.map((g, i) => (
+              <Group key={g.title} {...g} t={t} startOpen={i === 0} />
             ))}
           </div>
         )}
@@ -78,17 +69,25 @@ export function NutrientsDay({ date: start }: { date: string }) {
   )
 }
 
-function Amount({ left, target, unit }: { left: number; target: number; unit: string }) {
+function SumRow({ name, art, value = 0, target, color, unit }: { name: string; art: ReactNode; value?: number; target: number; color: string; unit: string }) {
+  const left = Math.round(target) - Math.round(value)
   return (
-    <p className={left < 0 ? 'over' : ''}>
-      <b>{Math.abs(left)}{unit}</b> {left < 0 ? 'over' : 'left of'} {Math.round(target)}{unit}
-    </p>
+    <li>
+      <MiniRing value={value} max={target} color={color} label="">
+        {art}
+      </MiniRing>
+      <h3>{name}</h3>
+      <p className={left < 0 ? 'over' : ''}>
+        <b>{Math.abs(left)}{unit} {left < 0 ? 'over' : 'left'}</b>
+        <span>of {Math.round(target)}{unit}</span>
+      </p>
+    </li>
   )
 }
 
 /** One line that answers "am I fine?"; the numbers open under it. */
-function Group({ title, goal, keys, t }: { title: string; goal: string; keys: NutrientKey[]; t: Nutrients }) {
-  const [open, setOpen] = useState(false)
+function Group({ title, goal, keys, t, startOpen }: { title: string; goal: string; keys: NutrientKey[]; t: Nutrients; startOpen: boolean }) {
+  const [open, setOpen] = useState(startOpen)
   const rows = keys.map((key) => ({ ...NUTRIENTS.find((n) => n.key === key)!, v: t[key] ?? 0 }))
   const over = rows.filter((d) => d.limit && d.v > d.dv!).length
   const met = rows.filter((d) => !d.limit && d.v >= d.dv!).length
