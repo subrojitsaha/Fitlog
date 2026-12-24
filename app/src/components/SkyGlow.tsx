@@ -28,7 +28,7 @@ function randomPaths(): Keyframe[][] {
   const samples = STOPS * 8
   return LIGHTS.map((_, light) => {
     const x = lanes.map((l) => l[light] * 50 + (Math.random() - 0.5) * 24)
-    const y = lanes.map(() => 25 + Math.random() * 165)
+    const y = lanes.map(() => 30 + Math.random() * 290)
     const size = lanes.map(() => 0.85 + Math.random() * 0.5)
     const turn = (Math.random() < 0.5 ? -1 : 1) * 360 * (2 + Math.floor(Math.random() * 2))
     return Array.from({ length: samples + 1 }, (_, s) => {

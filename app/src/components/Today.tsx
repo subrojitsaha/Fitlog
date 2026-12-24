@@ -48,7 +48,7 @@ export function Today({ date, setDate }: { date: string; setDate: (d: string) =>
       <section className="day-card" aria-label="Calories">
         <div className="dc-top">
           <span className="dc-icon">
-            <Icon name="utensils" size={24} />
+            <FoodBowl />
           </span>
           <div className="dc-main">
             <span className="dc-label">Calories {left >= 0 ? 'left' : 'over'}</span>
@@ -125,6 +125,41 @@ export function Today({ date, setDate }: { date: string; setDate: (d: string) =>
         <p className="nudge">Log anything today to keep your {streaks.log.current}-day streak.</p>
       )}
     </div>
+  )
+}
+
+/** Illustrated bowl for the calorie card, drawn in the same glossy style as the streak flame. */
+function FoodBowl() {
+  return (
+    <svg viewBox="0 0 36 36" width="42" height="42" aria-hidden="true">
+      <defs>
+        <linearGradient id="fb-bowl" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#B7A3FF" />
+          <stop offset="1" stopColor="#6241EA" />
+        </linearGradient>
+        <linearGradient id="fb-leaf" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#7BE59F" />
+          <stop offset="1" stopColor="#1E9E5B" />
+        </linearGradient>
+        <linearGradient id="fb-tomato" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#FF9A62" />
+          <stop offset="1" stopColor="#F0472E" />
+        </linearGradient>
+        <radialGradient id="fb-yolk" cx="0.4" cy="0.35" r="0.7">
+          <stop offset="0" stopColor="#FFE07A" />
+          <stop offset="1" stopColor="#FFA51F" />
+        </radialGradient>
+      </defs>
+      <path d="M13.5 19C7.5 17.5 5 12.5 6.5 5.5c6 1.5 9.5 6 9 13.5z" fill="url(#fb-leaf)" />
+      <path d="M8.5 8.5c2.2 2.8 3.8 6 4.6 9.5" stroke="#fff" strokeOpacity=".45" strokeWidth="1.1" fill="none" strokeLinecap="round" />
+      <circle cx="17.5" cy="13.5" r="6.3" fill="url(#fb-tomato)" />
+      <path d="M13.8 11.7a4.3 4.3 0 0 1 3.2-2.3" stroke="#fff" strokeOpacity=".6" strokeWidth="1.3" fill="none" strokeLinecap="round" />
+      <ellipse cx="25" cy="16" rx="6.3" ry="5.8" fill="#FFF8EC" />
+      <circle cx="25.2" cy="15.2" r="3.1" fill="url(#fb-yolk)" />
+      <path d="M4 18.5h28c0 6.6-4 11.3-9.5 13h-9C8 29.8 4 25.1 4 18.5z" fill="url(#fb-bowl)" />
+      <rect x="3" y="17" width="30" height="3.2" rx="1.6" fill="#D9CEFF" />
+      <path d="M7.3 23c.8 2.4 2.3 4.3 4.5 5.6" stroke="#fff" strokeOpacity=".5" strokeWidth="1.4" fill="none" strokeLinecap="round" />
+    </svg>
   )
 }
 

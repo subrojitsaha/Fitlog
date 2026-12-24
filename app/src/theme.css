@@ -10,7 +10,10 @@
   --ink-2: #443d57;
   --muted: #5f5878;
   --sky-top: #ddd5fb;
-  --sky-strength: 0.42;
+  --sky-strength: 0.36;
+  --glass: rgba(255, 255, 255, 0.62);
+  --glass-edge: rgba(60, 40, 120, 0.07);
+  --card: rgba(255, 255, 255, 0.9);
   --line: #e6e1f1;
   --track: #ebe7f4;
   --edge: rgba(60, 40, 120, 0.07);
@@ -28,7 +31,10 @@
     --ink-2: #ddd8ea;
     --muted: #b0a9c2;
     --sky-top: #2a2150;
-    --sky-strength: 0.5;
+    --sky-strength: 0.42;
+    --glass: rgba(22, 19, 31, 0.5);
+    --glass-edge: rgba(241, 241, 241, 0.06);
+    --card: rgba(22, 19, 31, 0.88);
     --line: #272235;
     --track: #262133;
     --edge: rgba(255, 255, 255, 0.09);
@@ -71,17 +77,17 @@
   position: fixed;
   z-index: -1;
   inset: 0 0 auto;
-  height: calc(var(--safe-top) + 400px);
+  height: calc(var(--safe-top) + 540px);
   overflow: hidden;
-  background: linear-gradient(var(--sky-top), color-mix(in srgb, var(--sky-top) 58%, var(--bg)) 30%, color-mix(in srgb, var(--sky-top) 18%, var(--bg)) 68%, var(--bg));
+  background: linear-gradient(var(--sky-top), color-mix(in srgb, var(--sky-top) 58%, var(--bg)) 24%, color-mix(in srgb, var(--sky-top) 22%, var(--bg)) 58%, var(--bg));
   pointer-events: none;
 }
 /* The lights fade out at both ends, so the top edge matches the status bar and the bottom melts into the canvas. */
 .sky-lights {
   position: absolute;
   inset: 0;
-  -webkit-mask-image: linear-gradient(transparent, #000 24%, #000 60%, transparent);
-  mask-image: linear-gradient(transparent, #000 24%, #000 60%, transparent);
+  -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 64%, transparent);
+  mask-image: linear-gradient(transparent, #000 18%, #000 64%, transparent);
 }
 /* Wide, dim and soft-edged, so the base colour stays in charge. Slightly oval, so the turning shows. */
 .sky-lights i {
@@ -131,8 +137,8 @@
 .day-card {
   padding: 24px 20px;
   border-radius: 30px;
-  background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--edge);
+  background: var(--glass);
+  box-shadow: inset 0 0 0 1px var(--glass-edge);
 }
 .dc-top { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
 .dc-icon {
@@ -143,7 +149,7 @@
   height: 52px;
   border-radius: 50%;
   color: var(--primary);
-  background: color-mix(in srgb, var(--primary) 16%, transparent);
+  background: color-mix(in srgb, var(--primary) 18%, transparent);
 }
 .dc-main { flex: 1; }
 .dc-label { display: block; }
@@ -168,8 +174,8 @@
   align-items: center;
   padding: 20px 8px;
   border-radius: 26px;
-  background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--edge);
+  background: var(--glass);
+  box-shadow: inset 0 0 0 1px var(--glass-edge);
 }
 .macro-tile .mini-ring,
 .macro-tile .mini-ring > svg { width: 56px; height: 56px; }
@@ -186,7 +192,8 @@
 /* Meals and tracker */
 .meal-card,
 .steps-widget { border-radius: 30px; }
-.home .meal-add { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--edge); }
+.home :is(.meal-card, .steps-widget) { background: var(--card); box-shadow: none; }
+.home .meal-add { background: var(--surface-2); box-shadow: none; }
 
 @media (prefers-color-scheme: dark) {
   .segmented { background: var(--surface); }
