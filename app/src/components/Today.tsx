@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { db, getSetting, MEAL_SLOTS, entryTotal, save, uid, type Entry, type MealSlot } from '../lib/db'
 import { friendlyDate, shiftDate, today } from '../lib/dates'
-import { fmt } from '../lib/nutrients'
+import { fmt, type Nutrients } from '../lib/nutrients'
 import { totals, useDayKcal, useEntries, useGoals, useSteps, useStreaks } from '../lib/stats'
 import { AddFood } from './AddFood'
 import { EntryEditor } from './EntryEditor'
@@ -25,6 +25,7 @@ export function Today({ date, setDate }: { date: string; setDate: (d: string) =>
 
   return (
     <div className="screen home">
+      <SkyGlow t={t} />
       <header className="today-head">
         <button
           className="today-title"
@@ -45,24 +46,30 @@ export function Today({ date, setDate }: { date: string; setDate: (d: string) =>
       </header>
       <WeekStrip date={date} setDate={setDate} logged={streaks?.loggedDays ?? new Set()} />
 
-      <section className="day-card" aria-label="Calories and macros">
-        <span className="dc-label">Calories {left >= 0 ? 'left' : 'over'}</span>
+      <section className="day-card" aria-label="Calories">
         <div className="dc-top">
-          <b className={left < 0 ? 'over' : undefined}>{Math.round(Math.abs(left)).toLocaleString()}</b>
-          <span>
+          <span className="dc-icon">
+            <Icon name="utensils" size={24} />
+          </span>
+          <div className="dc-main">
+            <span className="dc-label">Calories {left >= 0 ? 'left' : 'over'}</span>
+            <b className={left < 0 ? 'over' : undefined}>{Math.round(Math.abs(left)).toLocaleString()}</b>
+          </div>
+          <span className="dc-eaten">
             {Math.round(eaten).toLocaleString()} of {day.goal.toLocaleString()} eaten
           </span>
         </div>
         <Meter value={eaten} max={day.goal} color={left < 0 ? 'var(--over)' : 'var(--primary)'} />
-        <div className="dc-macros">
-          <Macro label="Protein" kind="protein" icon="dumbbell" value={t.protein ?? 0} goal={goals.protein} />
-          <Macro label="Carbs" kind="carbs" icon="wheat" value={t.carbs ?? 0} goal={goals.carbs} />
-          <Macro label="Fat" kind="fat" icon="drop" value={t.fat ?? 0} goal={goals.fat} />
-        </div>
-        <button className="dc-more" onClick={() => nav.push(<NutrientsDay date={date} />)}>
-          More nutrients <Icon name="chevron-right" size={16} />
-        </button>
       </section>
+
+      <section className="macro-tiles" aria-label="Macros">
+        <Macro label="Protein" kind="protein" icon="dumbbell" value={t.protein ?? 0} goal={goals.protein} />
+        <Macro label="Carbs" kind="carbs" icon="wheat" value={t.carbs ?? 0} goal={goals.carbs} />
+        <Macro label="Fat" kind="fat" icon="drop" value={t.fat ?? 0} goal={goals.fat} />
+      </section>
+      <button className="more-link" onClick={() => nav.push(<NutrientsDay date={date} />)}>
+        More nutrients <Icon name="chevron-right" size={14} />
+      </button>
 
       <section className="meals-section">
         <div className="section-head">
@@ -117,6 +124,17 @@ export function Today({ date, setDate }: { date: string; setDate: (d: string) =>
   )
 }
 
+/** Light spilling in from above the screen, coloured by where the day's calories came from. Violet until something is logged. */
+function SkyGlow({ t }: { t: Nutrients }) {
+  const cals = [(t.fat ?? 0) * 9, (t.protein ?? 0) * 4, (t.carbs ?? 0) * 4]
+  const sum = cals[0] + cals[1] + cals[2]
+  const lights = ['fat', 'protein', 'carbs']
+    .map((k, i) => ({ k, at: [50, 8, 92][i], share: sum > 0 ? cals[i] / sum : 0 }))
+    .filter((l) => l.share > 0)
+    .map((l) => `radial-gradient(ellipse ${Math.round(42 + l.share * 40)}% ${Math.round(64 + l.share * 36)}% at ${l.at}% 0%, var(--glow-${l.k}), transparent)`)
+  return <div className="sky-glow" aria-hidden="true" style={lights.length ? { backgroundImage: lights.join(', ') } : undefined} />
+}
+
 function Meter({ value, max, color }: { value: number; max: number; color: string }) {
   const p = max > 0 ? Math.min(1, value / max) : 0
   return (
@@ -129,13 +147,12 @@ function Meter({ value, max, color }: { value: number; max: number; color: strin
 function Macro({ label, kind, icon, value, goal }: { label: string; kind: 'protein' | 'carbs' | 'fat'; icon: string; value: number; goal: number }) {
   const left = goal - value
   return (
-    <div className={`dc-macro ${kind}`}>
-      <span className="dc-name">
-        <Icon name={icon} size={16} />
-        {label}
-      </span>
-      <Meter value={value} max={goal} color={`var(--${kind})`} />
-      <span className={`dc-val${left < 0 ? ' over' : ''}`}>
+    <div className={`macro-tile ${kind}`}>
+      <MiniRing value={value} max={goal} color={`var(--${kind})`} label="">
+        <Icon name={icon} size={22} />
+      </MiniRing>
+      <span className="mt-label">{label}</span>
+      <span className={`mt-val${left < 0 ? ' over' : ''}`}>
         {Math.round(Math.abs(left))}g <small>{left >= 0 ? 'left' : 'over'}</small>
       </span>
     </div>
