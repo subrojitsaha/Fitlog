@@ -67,15 +67,8 @@ export function Today({ date, setDate }: { date: string; setDate: (d: string) =>
           <span>
             <b>{Math.round(eaten)}</b> eaten
           </span>
-          <span className="dc-target">
-            <span>
-              <b>{Math.round(day.goal)}</b> target
-            </span>
-            {day.added > 0 && (
-              <span>
-                {Math.round(day.base)} + {day.added} burned
-              </span>
-            )}
+          <span>
+            <b>{Math.round(day.goal)}</b> target
           </span>
         </div>
       </section>
@@ -312,7 +305,7 @@ function MealCard({ date, meal, label, entries }: { date: string; meal: MealSlot
         aria-label={`Add to ${label}`}
         onClick={() => nav.push(<AddFood date={date} meal={meal} />)}
       >
-        <Icon name="plus" size={20} />
+        <Icon name="plus" size={18} />
       </button>
     </section>
   )
@@ -382,18 +375,17 @@ function StreakBolt() {
   )
 }
 
-/** Tapering line with a sparkle, one on each side of a centred heading. CSS mirrors the second one. */
+/** Tapering line, one on each side of a centred heading. CSS mirrors the second one. */
 function Flourish() {
   return (
-    <svg className="flourish" viewBox="0 0 96 16" width="96" height="16" aria-hidden="true">
+    <svg className="flourish" viewBox="0 0 74 4" width="74" height="4" aria-hidden="true">
       <defs>
         <linearGradient id="fl-line" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="74" y2="0">
           <stop offset="0" stopColor="currentColor" stopOpacity="0" />
           <stop offset="1" stopColor="currentColor" />
         </linearGradient>
       </defs>
-      <path d="M0 8 74 6.9v2.2z" fill="url(#fl-line)" />
-      <path d="M87 1c.7 4.6 2.4 6.3 7 7-4.6.7-6.3 2.4-7 7-.7-4.6-2.4-6.3-7-7 4.6-.7 6.3-2.4 7-7z" fill="currentColor" />
+      <path d="M0 2 74 1v2z" fill="url(#fl-line)" />
     </svg>
   )
 }

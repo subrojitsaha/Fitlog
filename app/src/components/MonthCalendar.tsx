@@ -17,17 +17,21 @@ export function MonthCalendar({ date, logged, onPick }: { date: string; logged: 
   ]
   const shift = (n: number) => setMonth(new Date(month.getFullYear(), month.getMonth() + n, 1))
   const count = cells.filter((c) => c && logged.has(c)).length
+  const awayFromToday = date !== t || toISODate(month).slice(0, 7) !== t.slice(0, 7)
   return (
     <div className="cal">
       <div className="cal-head">
-        <button className="week-arrow" aria-label="Previous month" onClick={() => shift(-1)}>
-          <Icon name="chevron-left" size={20} />
-        </button>
         <div className="cal-title">
-          <b>{month.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</b>
+          <h2>{month.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</h2>
           <span>{count} {count === 1 ? 'day' : 'days'} logged</span>
         </div>
-        <button className="week-arrow" aria-label="Next month" onClick={() => shift(1)}>
+        {awayFromToday && (
+          <button className="cal-today" onClick={() => { onPick(t); nav.pop() }}>Today</button>
+        )}
+        <button className="cal-arrow" aria-label="Previous month" onClick={() => shift(-1)}>
+          <Icon name="chevron-left" size={20} />
+        </button>
+        <button className="cal-arrow" aria-label="Next month" onClick={() => shift(1)}>
           <Icon name="chevron-right" size={20} />
         </button>
       </div>
@@ -39,6 +43,8 @@ export function MonthCalendar({ date, logged, onPick }: { date: string; logged: 
           d ? (
             <button
               key={d}
+              aria-label={parseISODate(d).toDateString() + (logged.has(d) ? ', logged' : '')}
+              aria-pressed={d === date}
               className={['cal-day', d === date ? 'sel' : '', d === t ? 'today' : '', d > t ? 'future' : ''].join(' ')}
               onClick={() => {
                 onPick(d)
@@ -53,7 +59,6 @@ export function MonthCalendar({ date, logged, onPick }: { date: string; logged: 
           ),
         )}
       </div>
-      <button className="btn ghost cal-today" onClick={() => { onPick(t); nav.pop() }}>Go to today</button>
     </div>
   )
 }

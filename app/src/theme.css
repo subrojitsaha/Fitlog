@@ -11,6 +11,7 @@
   --muted: #5f5878;
   --sky-top: #ddd5fb;
   --sky-strength: 0.36;
+  --scrim: rgba(16, 10, 36, 0.45);
   --glass: rgba(255, 255, 255, 0.62);
   --glass-edge: rgba(60, 40, 120, 0.07);
   --line: #e6e1f1;
@@ -31,6 +32,7 @@
     --muted: #b0a9c2;
     --sky-top: #2a2150;
     --sky-strength: 0.42;
+    --scrim: rgba(5, 3, 10, 0.6);
     --glass: rgba(22, 19, 31, 0.5);
     --glass-edge: rgba(241, 241, 241, 0.06);
     --line: #272235;
@@ -68,6 +70,13 @@
   pointer-events: none;
 }
 .status-tint.sky { background-color: var(--sky-top); }
+/* Same values as BAR_DIM in App.tsx. */
+.status-tint.dim { background-color: #8d899a; }
+.status-tint.sky.dim { background-color: #817a9a; }
+@media (prefers-color-scheme: dark) {
+  .status-tint.dim { background-color: #07050c; }
+  .status-tint.sky.dim { background-color: #140f26; }
+}
 
 .app { isolation: isolate; }
 .sky-glow {
@@ -104,14 +113,14 @@
 /*
   Home text: page and section headings use the display font, everything else the system one.
   One style per role, shared by every card.
-  Page 34, section 20, card name 16/600, value 22/700 (40 for calories left), subtext 15/500.
+  Page 34, section 20, card name 16/600, value 22/700 (40 for calories left), subtext 14/500 muted.
 */
 .home { gap: 32px; }
 .home :is(.mc-head h3, b, small, .mc-kcal) { font-family: var(--text); letter-spacing: normal; }
 .home .section-head h2 { font-size: 20px; font-weight: 700; }
 .home :is(.dc-label, .mt-label, .mc-head h3, .sw-label) { font-size: 16px; font-weight: 600; line-height: 1.3; color: var(--ink); white-space: nowrap; }
 .home :is(.mt-val, .mc-kcal, .tt-val) { font-size: 22px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.home :is(.dc-foot, .mc-items, .mc-more, .mt-val small, .mc-kcal small, .tt-val small) { font-size: 15px; font-weight: 500; line-height: 1.3; color: var(--ink-2); }
+.home :is(.dc-foot, .mc-items, .mc-more, .mt-val small, .mc-kcal small, .tt-val small) { font-size: 14px; font-weight: 500; line-height: 1.3; color: var(--muted); }
 
 .home .week { grid-template-columns: 28px minmax(0, 1fr) 28px; margin: -4px -12px; }
 .home .week-day.future { opacity: 1; }
@@ -157,8 +166,7 @@
 }
 .dc-main b.over { color: var(--over); }
 .dc-foot { display: flex; justify-content: space-between; margin-top: 12px; font-variant-numeric: tabular-nums; }
-.dc-target { display: grid; gap: 4px; text-align: right; }
-.dc-foot b { font-weight: 700; color: var(--ink); }
+.dc-foot b { font-size: 15px; font-weight: 600; color: var(--ink); }
 .meter { height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; }
 .meter i { display: block; height: 100%; border-radius: 4px; transition: transform 0.5s var(--ease); }
 
@@ -208,9 +216,9 @@
 .home .meal-card { padding: 22px 0; border-radius: 0; background: none; box-shadow: none; }
 .home .meal-card + .meal-card { border-top: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); }
 /* Centred heading between two flourishes. */
-.home .section-head.ornate { justify-content: center; gap: 10px; }
+.home .section-head.ornate { justify-content: center; gap: 14px; }
 .home .ornate h2 { font-size: 17px; font-weight: 600; color: var(--ink-2); }
-.flourish { flex: none; width: 72px; height: 12px; color: var(--primary); opacity: 0.5; }
+.flourish { flex: none; color: var(--primary); opacity: 0.5; }
 .ornate h2 + .flourish { transform: scaleX(-1); }
 
 /* Tracker: two faintly tinted, flat tiles side by side, so it never reads as more meals. */
@@ -230,7 +238,7 @@
 .tt-top .aw-icon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: color-mix(in srgb, var(--tt) 14%, transparent); }
 .tt-top .aw-icon svg { width: 22px; height: 26px; }
 .tt-val { margin-top: 4px; }
-.home .meal-add { background: var(--surface-2); box-shadow: none; }
+.home .meal-add { width: 36px; height: 36px; background: color-mix(in srgb, var(--primary) 14%, transparent); color: var(--primary); box-shadow: none; }
 
 @media (prefers-color-scheme: dark) {
   .segmented { background: var(--surface); }
@@ -247,6 +255,35 @@
 
 /* Empty-state messages aren't headings, so they stay in the system font. */
 .empty h3 { font-family: var(--text); letter-spacing: normal; }
+
+/* Sheets: Home's purple, flat, with a backdrop that matches the status bar tint. */
+.sheet-scrim { background: var(--scrim); }
+.sheet { --bg: #ece7fb; background: var(--bg); box-shadow: inset 0 1px 0 var(--glass-edge); }
+.sheet-grab { padding: 12px 0 8px; }
+.sheet-grab span { background: color-mix(in srgb, var(--ink) 22%, transparent); }
+@media (prefers-color-scheme: dark) {
+  .sheet { --bg: #1a1530; --surface: #262040; --surface-2: #2e274b; --line: #362e55; --track: #362e55; }
+}
+
+/* Calendar */
+.cal { padding: 12px 20px 16px; }
+.cal-head { display: flex; align-items: center; gap: 8px; margin-bottom: 24px; }
+.cal-title { flex: 1; min-width: 0; }
+.cal-title h2 { font-size: 20px; font-weight: 700; line-height: 1.2; }
+.cal-title span { display: block; margin-top: 4px; font-size: 14px; font-weight: 500; color: var(--muted); }
+.cal-arrow, .cal-today { display: grid; place-items: center; height: 44px; border-radius: 22px; color: var(--primary); background: color-mix(in srgb, var(--primary) 14%, transparent); }
+.cal-arrow { width: 44px; }
+.cal-today { padding: 0 16px; font-size: 15px; font-weight: 600; }
+.cal-grid { gap: 8px 4px; }
+.cal-wd { padding-bottom: 8px; font-size: 14px; }
+.cal-day { gap: 6px; padding: 8px 0 10px; border-radius: 18px; }
+.cal-day .done-tick, .cal-day .tick-empty { width: 20px; height: 20px; }
+.cal-day .tick-empty { border-color: color-mix(in srgb, var(--ink) 26%, transparent); }
+.cal-day.sel { background: color-mix(in srgb, var(--primary) 20%, transparent); box-shadow: inset 0 0 0 1.5px var(--primary); }
+.cal-day.sel > span { color: var(--ink); }
+.cal-day.sel .tick-empty { border-color: var(--primary); }
+.cal-day.future { opacity: 1; font-weight: 500; color: var(--muted); }
+.cal-day.future .tick-empty { opacity: 0.5; }
 
 /* Narrow phones */
 @media (max-width: 392px) {
