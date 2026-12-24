@@ -48,6 +48,7 @@ export default function App() {
   const [tab, setTabRaw] = useState<Tab>('today')
   const [dir, setDir] = useState<'left' | 'right'>('right')
   const tabIndex = TABS.findIndex((t) => t.key === tab)
+  const hasSky = tab !== 'settings'
   const setTab = (next: Tab) => {
     if (next === tab) return
     setDir(TABS.findIndex((t) => t.key === next) > tabIndex ? 'right' : 'left')
@@ -101,7 +102,7 @@ export default function App() {
   return (
     <NavContext.Provider value={api}>
       <div className="app" aria-hidden={stack.length > 0 && !stack[stack.length - 1].closing}>
-        {tab === 'today' && <SkyGlow />}
+        {hasSky && <SkyGlow soft={tab === 'library'} />}
         <main className="tab-content">
           <div key={tab} className={`tab-pane from-${dir}`}>
             {tab === 'today' && <Today date={date} setDate={setDate} />}
@@ -149,7 +150,7 @@ export default function App() {
           </Panel>
         ),
       )}
-      <StatusBarTint sky={tab === 'today' && !stack.some((p) => !p.sheet && !p.closing)} dim={stack.some((p) => p.sheet && !p.closing)} />
+      <StatusBarTint sky={hasSky && !stack.some((p) => !p.sheet && !p.closing)} dim={stack.some((p) => p.sheet && !p.closing)} />
       <ToastHost />
     </NavContext.Provider>
   )

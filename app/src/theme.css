@@ -18,10 +18,11 @@
   --track: #ebe7f4;
   --edge: rgba(60, 40, 120, 0.07);
   --protein-text: #1f7a50;
-  --carbs-text: #8a5f00;
-  --fat-text: #1c6bb8;
+  --carbs-text: #a5480c;
+  --fat-text: #7a6000;
   --over-text: #c2321f;
   --met-text: #1f7a50;
+  --on-tint: #4b30c9;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -41,10 +42,11 @@
     --track: #262133;
     --edge: rgba(255, 255, 255, 0.09);
     --protein-text: #62d29b;
-    --carbs-text: #f7c04a;
-    --fat-text: #7cc3ff;
+    --carbs-text: #ffa96f;
+    --fat-text: #fbdc4f;
     --over-text: #ff8576;
     --met-text: #62d29b;
+    --on-tint: #cabdff;
   }
 }
 
@@ -112,6 +114,12 @@
 .sky-lights .amber { --c: #f59a1b; }
 .sky-lights .blue { --c: #1f7bff; }
 .sky-lights .violet { --c: #8b5cff; }
+/* Saved: same lights, greyer and fainter, so a long list stays easy to read. */
+.sky-lights { transition: opacity 0.6s; }
+.soft .sky-lights { opacity: 0.55; }
+.soft .sky-lights .amber { --c: #dd9f50; }
+.soft .sky-lights .blue { --c: #4f88e6; }
+.soft .sky-lights .violet { --c: #9478e6; }
 
 /*
   Home text: page and section headings use the display font, everything else the system one.
@@ -302,42 +310,60 @@
   Only two numbers per item: what's left (bold) and the target (quiet).
 */
 .panel-body.nutrients { gap: 16px; }
-.nu-card { padding: 20px; border-radius: 30px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--glass-edge); }
-.nu-card p { margin: 0; font-size: 14px; font-weight: 500; line-height: 1.3; color: var(--muted); white-space: nowrap; }
-.nu-card p b { font-size: 20px; font-weight: 700; line-height: 1.2; color: var(--ink); font-variant-numeric: tabular-nums; }
-.nu-card p.over, .nu-card p.over b { color: var(--over-text); }
+.nu-card { padding: 24px 20px; border-radius: 30px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--glass-edge); }
+.nu-card h3 { font-family: var(--text); font-size: 16px; font-weight: 600; line-height: 1.3; letter-spacing: normal; }
 
-/* Calories across the top, macros in three columns under it. */
-.nu-sum h3 { display: flex; align-items: center; gap: 6px; font-family: var(--text); font-size: 15px; font-weight: 600; line-height: 1.3; letter-spacing: normal; }
-.nu-sum h3 svg { flex: none; width: 20px; height: 20px; }
-.nu-kcal { display: grid; grid-template-columns: 1fr auto; align-items: baseline; row-gap: 4px; margin-bottom: 14px; }
-.nu-kcal h3 { grid-column: 1 / -1; }
-.nu-kcal p b { font-size: 32px; line-height: 1.1; }
-.nu-macros { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 12px; margin-top: 24px; }
-.nu-macros h3 { margin-bottom: 6px; }
-.nu-macros p + p { margin-top: 2px; }
+/* Calories across the top, macros in three columns under a hairline. */
+.nu-sum p { margin: 6px 0 0; font-size: 14px; font-weight: 500; line-height: 1.3; color: var(--muted); white-space: nowrap; }
+.nu-sum p b { font-size: 34px; font-weight: 700; line-height: 1.1; color: var(--ink); font-variant-numeric: tabular-nums; }
+.nu-sum p.over, .nu-sum p.over b { color: var(--over-text); }
+.nu-sum > .meter { margin-top: 18px; }
+.nu-macros { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 12px; margin-top: 28px; }
+.nu-macros h3 { display: flex; align-items: center; gap: 6px; font-size: 15px; }
+.nu-macros h3 svg { flex: none; width: 20px; height: 20px; }
+.nu-macros p b { display: block; margin-bottom: 2px; font-size: 22px; line-height: 1.2; }
 .nu-macros .protein h3 { color: var(--protein-text); }
 .nu-macros .carbs h3 { color: var(--carbs-text); }
 .nu-macros .fat h3 { color: var(--fat-text); }
 
-.nu-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
+/* Everything else is one line per group until it's opened. */
+.nu-groups { padding-block: 4px; }
+.nu-groups section + section { border-top: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); }
+.nu-toggle { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 64px; text-align: left; }
+.nu-toggle h3 { flex: 1; }
+.nu-toggle span { font-size: 14px; font-weight: 500; color: var(--muted); }
+.nu-toggle span.over { font-weight: 600; color: var(--over-text); }
+.nu-toggle svg { flex: none; color: var(--muted); transition: transform 0.2s var(--ease); }
+.nu-toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
+
+.nu-table { width: 100%; margin-bottom: 14px; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
 .nu-table :is(th, td) { padding: 10px 0; font-size: 15px; font-weight: 500; line-height: 1.3; text-align: right; color: var(--muted); }
-.nu-table thead th { padding: 0 0 8px; font-size: 14px; vertical-align: baseline; }
-.nu-table thead th:first-child { width: 44%; }
-.nu-table thead th:last-child { width: 33%; }
-.nu-table h3 { font-size: 17px; font-weight: 700; line-height: 1.2; color: var(--ink); white-space: nowrap; }
-.nu-table th:first-child { text-align: left; }
-.nu-table tbody th { color: var(--ink-2); }
-.nu-table tbody tr:last-child > * { padding-bottom: 0; }
-.nu-table :is(.left, .over, .met) { font-weight: 600; white-space: nowrap; }
+.nu-table thead :is(th, td) { padding: 0 0 4px; font-size: 14px; }
+.nu-table thead td { width: 40%; }
+.nu-table thead th:last-child { width: 34%; }
+.nu-table tbody th { text-align: left; color: var(--ink-2); }
+.nu-table :is(.left, .over, .met) { font-weight: 600; }
 .nu-table .left { color: var(--ink); }
-.nu-table .over { padding-left: 8px; color: var(--over-text); white-space: normal; }
+.nu-table .over { padding-left: 8px; color: var(--over-text); }
 .nu-table .met { color: var(--met-text); }
 .nu-note { margin: 0 4px; font-size: 14px; font-weight: 500; line-height: 1.4; color: var(--muted); }
 @media (max-width: 359px) {
   .nu-card { padding-inline: 16px; }
-  .nu-table h3 { white-space: normal; }
   .nu-macros { gap: 6px; }
   .nu-macros p { font-size: 13px; }
-  .nu-macros p b { font-size: 18px; }
 }
+
+/* Saved: Home's glass cards and text sizes on a long list. */
+.saved { gap: 16px; }
+.saved .pill-btn { height: 44px; padding: 0 18px; border-radius: 22px; font-size: 15px; font-weight: 600; color: var(--on-tint); background: color-mix(in srgb, var(--primary) 14%, transparent); box-shadow: none; }
+.saved .segmented { padding: 4px; border-radius: 26px; background: var(--glass); box-shadow: inset 0 0 0 1px var(--glass-edge); }
+.saved .segmented button { height: 44px; border-radius: 22px; font-size: 15px; }
+.saved .segmented button.on { color: var(--ink); background: color-mix(in srgb, var(--primary) 24%, transparent); box-shadow: none; }
+.saved .list { padding: 4px 20px; border-radius: 30px; background: var(--glass); box-shadow: inset 0 0 0 1px var(--glass-edge); }
+.saved .list .row { gap: 16px; padding: 18px 0; border-radius: 0; background: none; box-shadow: none; }
+.saved .list .row + .row { border-top: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); }
+.saved .row-title { font-size: 16px; line-height: 1.3; }
+.saved .row-sub { margin-top: 6px; font-size: 14px; font-weight: 500; line-height: 1.3; }
+.saved .row-sub .p-tag { font-weight: 600; color: var(--protein-text); }
+.sv-kcal { flex: none; font-size: 22px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sv-kcal small { font-size: 14px; font-weight: 500; color: var(--muted); }

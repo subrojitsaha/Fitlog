@@ -13,7 +13,7 @@ export function Library() {
   const recipes = useLiveQuery(() => db.recipes.filter((r) => !r.deleted).sortBy('name'), []) ?? []
 
   return (
-    <div className="screen">
+    <div className="screen saved">
       <div className="screen-title">
         <h1>Saved</h1>
         <button
@@ -44,10 +44,9 @@ export function Library() {
                     <span className="per">/100g</span>
                   </div>
                 </div>
-                <div className="row-side">
-                  <div className="num">{fmt(f.n.kcal)}</div>
-                  <div className="pcf">cal</div>
-                </div>
+                <span className="sv-kcal">
+                  {Math.round(f.n.kcal ?? 0)} <small>cal</small>
+                </span>
               </button>
             ))}
           </div>
@@ -64,13 +63,13 @@ export function Library() {
                   <div className="row-main">
                     <div className="row-title">{r.name}</div>
                     <div className="row-sub">
-                      {r.items.length} ingredients, makes {r.servings}
+                      {r.items.length} ingredient{r.items.length === 1 ? '' : 's'}
+                      {r.servings > 1 && <><i className="sep">|</i>1 of {r.servings} servings</>}
                     </div>
                   </div>
-                  <div className="row-side">
-                    <div className="num">{fmt(per.kcal)}</div>
-                    <div className="pcf">cal/serving</div>
-                  </div>
+                  <span className="sv-kcal">
+                    {Math.round(per.kcal ?? 0)} <small>cal</small>
+                  </span>
                 </button>
               )
             })}
