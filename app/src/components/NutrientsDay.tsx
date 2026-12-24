@@ -78,7 +78,7 @@ function SumRow({ name, art, value = 0, target, color, unit }: { name: string; a
       <h3>{name}</h3>
       <p className={left < 0 ? 'over' : ''}>
         <b>{Math.abs(left)}{unit} {left < 0 ? 'over' : 'left'}</b>
-        <span>{Math.round(target)}{unit} target</span>
+        <span>of {Math.round(target)}{unit}</span>
       </p>
     </li>
   )
