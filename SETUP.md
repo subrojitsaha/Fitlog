@@ -117,7 +117,7 @@ Fitlog estimates burned calories from your steps. To send the real number from A
 
 - Your own foods and meals come first.
 - IFCT 2017 (Indian Food Composition Tables): 542 raw ingredients, included in the app and available offline. It has no cooked dishes, so build those under **Saved > My meals**.
-- Open Food Facts and USDA FoodData Central are searched online. USDA uses a shared demo key with an hourly limit. You can get a free key at https://fdc.nal.usda.gov/api-key-signup and add it in Settings.
+- Open Food Facts and USDA FoodData Central are searched online. USDA uses a shared demo key with an hourly limit.
 
 ## Changing the code
 
