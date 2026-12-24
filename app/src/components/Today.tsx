@@ -138,7 +138,7 @@ export function Today({ date, setDate }: { date: string; setDate: (d: string) =>
 }
 
 /** Illustrated bowl for the calorie card, drawn in the same glossy style as the streak flame. */
-function FoodBowl() {
+export function FoodBowl() {
   return (
     <svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true">
       <defs>
@@ -172,7 +172,7 @@ function FoodBowl() {
   )
 }
 
-function Meter({ value, max, color }: { value: number; max: number; color: string }) {
+export function Meter({ value, max, color }: { value: number; max: number; color: string }) {
   const p = max > 0 ? Math.min(1, value / max) : 0
   return (
     <div className="meter">
@@ -193,7 +193,7 @@ const GRAINS = [
 ] as const
 
 /** Illustrated macro icons, same glossy style as the food bowl and streak flame. */
-function MacroArt({ kind }: { kind: MacroKind }) {
+export function MacroArt({ kind }: { kind: MacroKind }) {
   if (kind === 'protein')
     return (
       <svg viewBox="0 0 36 36" aria-hidden="true">
@@ -241,18 +241,25 @@ function MacroArt({ kind }: { kind: MacroKind }) {
   return (
     <svg viewBox="0 0 36 36" aria-hidden="true">
       <defs>
-        <linearGradient id="ma-drop" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#A6DEFF" />
-          <stop offset="1" stopColor="#1C78E6" />
+        <linearGradient id="ma-skin" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#5FA83C" />
+          <stop offset="1" stopColor="#2C6B22" />
         </linearGradient>
-        <linearGradient id="ma-drop-in" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#D9F1FF" stopOpacity=".15" />
-          <stop offset="1" stopColor="#8FD3FF" stopOpacity=".85" />
+        <linearGradient id="ma-flesh" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#C9E86F" />
+          <stop offset="1" stopColor="#FBF3A6" />
+        </linearGradient>
+        <linearGradient id="ma-pit" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#C98247" />
+          <stop offset="1" stopColor="#7A4218" />
         </linearGradient>
       </defs>
-      <path d="M18 2.5c5 6.3 10.5 12 10.5 19a10.5 10.5 0 0 1-21 0c0-7 5.5-12.7 10.5-19z" fill="url(#ma-drop)" />
-      <path d="M19.5 15c2.6 3 4.5 5.3 4.5 8.200a5.3 5.3 0 0 1-8.8 4c4.3-1.5 5.8-6.2 4.3-12.200z" fill="url(#ma-drop-in)" />
-      <path d="M11.4 21.500c.2-3.2 1.9-6 3.9-8.8" stroke="#fff" strokeOpacity=".7" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+      <g transform="rotate(18 18 18)">
+        <path d="M18 1.500c4.5 0 6.2 4 7.3 8.2 1 3.9 4.2 6.6 4.2 12.300a11.5 11.5 0 0 1-23 0c0-5.7 3.2-8.4 4.2-12.300C11.8 5.5 13.5 1.5 18 1.500z" fill="url(#ma-skin)" />
+        <path d="M18 4.300c2.8 0 3.9 3 4.7 6.2 1 4 4 6.5 4 11.400a8.7 8.7 0 0 1-17.4 0c0-4.9 3-7.4 4-11.4.8-3.2 1.9-6.2 4.7-6.200z" fill="url(#ma-flesh)" />
+        <circle cx="18" cy="21.8" r="5.2" fill="url(#ma-pit)" />
+        <path d="M15.2 20.800c.4-1.2 1.2-1.9 2.3-2.1" stroke="#fff" strokeOpacity=".75" strokeWidth="1.4" fill="none" strokeLinecap="round" />
+      </g>
     </svg>
   )
 }
@@ -430,7 +437,7 @@ function Flame() {
   )
 }
 
-function MiniRing({ value, max, color, label, children }: { value: number; max: number; color: string; label: string; children?: ReactNode }) {
+export function MiniRing({ value, max, color, label, children }: { value: number; max: number; color: string; label: string; children?: ReactNode }) {
   const r = 34
   const c = 2 * Math.PI * r
   const p = max > 0 ? Math.min(1, value / max) : 0

@@ -3160,26 +3160,6 @@ body:has(.tray) .toast {
 
 /* Nutrients screen v2: summary card, then plain value lists. */
 .panel-body.nutrients { gap: 20px; padding-top: 16px; }
-.nut-head { display: flex; flex-direction: column; gap: 6px; }
-.nut-section {
-  background: var(--surface);
-  border-radius: var(--r-lg);
-  padding: 20px 20px 8px;
-}
-.nut-section h3 { font-size: 15px; font-weight: 650; margin-bottom: 6px; }
-.nut-list { display: flex; flex-direction: column; }
-.nut-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  padding: 13px 0;
-  font-size: 15px;
-  border-top: 0.5px solid var(--line);
-}
-.nut-item:first-child { border-top: 0; }
-.nut-item > span { color: var(--muted); }
-.nut-item > b { font-weight: 600; font-variant-numeric: tabular-nums; }
-.nut-item > b.over { color: #E5484D; }
 
 /* Home: more breathing room between blocks. */
 .screen { gap: 22px; }
