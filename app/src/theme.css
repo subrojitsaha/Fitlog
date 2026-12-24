@@ -380,12 +380,15 @@
 .panel-header h1 { flex: 1; min-width: 0; font-family: var(--display); font-size: 34px; font-weight: 700; line-height: 44px; letter-spacing: -0.02em; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .back-btn { flex: none; width: 44px; height: 44px; border-radius: 22px; background: color-mix(in srgb, var(--primary) 14%, transparent); }
 .panel-header-right { flex: none; }
-.day-switch { gap: 0; margin-right: -8px; }
-.day-switch button { width: 44px; height: 44px; border-radius: 22px; }
+/* Day pages: centred on the screen, whatever the back button takes. The minimum width keeps the arrows still between Today and Yesterday. */
+.day-switch { position: absolute; left: 50%; transform: translateX(-50%); gap: 0; }
+.panel-header .day-switch h1 { flex: none; min-width: 160px; text-align: center; overflow: visible; }
+.day-switch button { flex: none; width: 36px; height: 44px; border-radius: 18px; }
 .panel-body { padding-top: 12px; }
 .panel-body.nutrients { padding-top: 12px; }
-/* Over the sky the header is the sky's own colour, fading out so rows slide under it. */
-.panel:has(> .sky-glow) .panel-header { background: linear-gradient(var(--sky-top) 84%, transparent); backdrop-filter: none; -webkit-backdrop-filter: none; }
+/* Over the sky the header repeats the sky's own fade, then melts away below, so rows slide under it without a hard edge. */
+.panel:has(> .sky-glow) .panel-header { --sky-low: color-mix(in srgb, var(--sky-top) 74%, var(--bg)); background: linear-gradient(var(--sky-top), var(--sky-low)); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.panel:has(> .sky-glow) .panel-header::after { content: ''; position: absolute; inset: 100% 0 auto; height: 28px; background: linear-gradient(var(--sky-low), transparent); pointer-events: none; }
 
 /* Diary: Home's glass cards, Saved's rows. */
 .panel-body.diary, .diary-meals { gap: 16px; }
@@ -416,4 +419,5 @@
 @media (max-width: 359px) {
   .panel-header { gap: 8px; }
   .panel-header h1 { font-size: 27px; }
+  .panel-header .day-switch h1 { min-width: 113px; font-size: 24px; }
 }

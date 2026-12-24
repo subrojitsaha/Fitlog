@@ -118,22 +118,24 @@ export function PanelHeader({ title, onBack, right, backLabel = 'Back' }: { titl
   )
 }
 
-/** Header for pages that show one day: the date sits where Home's does, and the arrows step a day. */
+/** Header for pages that show one day: the date is centred on the same line as every other title, with an arrow on each side. */
 export function DayHeader({ date, setDate }: { date: string; setDate: (d: string) => void }) {
+  const nav = useNav()
   return (
-    <PanelHeader
-      title={friendlyDate(date)}
-      right={
-        <span className="day-switch">
-          <button aria-label="Previous day" onClick={() => setDate(shiftDate(date, -1))}>
-            <Icon name="chevron-left" size={20} />
-          </button>
-          <button aria-label="Next day" onClick={() => setDate(shiftDate(date, 1))}>
-            <Icon name="chevron-right" size={20} />
-          </button>
-        </span>
-      }
-    />
+    <header className="panel-header day-header">
+      <button className="back-btn" onClick={nav.pop} aria-label="Back">
+        <Icon name="chevron-left" size={24} />
+      </button>
+      <div className="day-switch">
+        <button aria-label="Previous day" onClick={() => setDate(shiftDate(date, -1))}>
+          <Icon name="chevron-left" size={20} />
+        </button>
+        <h1>{friendlyDate(date)}</h1>
+        <button aria-label="Next day" onClick={() => setDate(shiftDate(date, 1))}>
+          <Icon name="chevron-right" size={20} />
+        </button>
+      </div>
+    </header>
   )
 }
 
