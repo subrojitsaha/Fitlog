@@ -58,10 +58,11 @@ export function FoodEditor({ food, onSaved }: { food?: Food; onSaved?: (f: Food)
   // A food without a serving still offers "Pack": it becomes real once it has a weight.
   const [servings, setServings] = useState<Serving[]>(food?.servings.length ? food.servings : [{ label: '1 pack', grams: 0 }])
   const choices = [...servings, GRAMS].map(choice)
-  const [idx, setIdx] = useState(servings.length)
+  // Opens on the serving, the same amount the Saved list shows.
+  const [idx, setIdx] = useState(food?.servings.length ? 0 : servings.length)
   const { unit, count } = choices[idx]
   const isG = idx === servings.length
-  const [value, setValue] = useState<number | undefined>(100)
+  const [value, setValue] = useState<number | undefined>(isFine(unit) ? 100 : count)
   /** Grams the numbers below are for. */
   const basis = ((value ?? 0) / count) * unit.grams
   // An existing food keeps its values per 100g and shows them for the chosen amount.

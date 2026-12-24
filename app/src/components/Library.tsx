@@ -33,24 +33,28 @@ export function Library() {
       />
       {tab === 'foods' &&
         (foods.length ? (
-          <SavedList key="foods" note="Per 100g">
-            {foods.map((f) => (
-              <SavedRow key={f.id} name={f.name} sub={f.brand} kcal={f.n.kcal} protein={f.n.protein} onOpen={() => nav.push(<FoodEditor food={f} />)} />
-            ))}
+          <SavedList key="foods">
+            {foods.map((f) => {
+              // One pack, bowl or slice pair, as you'd eat it. Only a food without a serving falls back to 100g, and says so.
+              const serving = f.servings[0]
+              const n = serving ? scale(f.n, serving.grams / 100) : f.n
+              const sub = [f.brand, !serving && '100g'].filter(Boolean).join(', ')
+              return <SavedRow key={f.id} name={f.name} sub={sub} kcal={n.kcal} protein={n.protein} onOpen={() => nav.push(<FoodEditor food={f} />)} />
+            })}
           </SavedList>
         ) : (
           <Empty icon="leaf" title="Nothing saved yet" body="Create a food by hand, or scan a label while logging. It lands here for next time." />
         ))}
       {tab === 'meals' &&
         (recipes.length ? (
-          <SavedList key="meals" note="Per serving">
+          <SavedList key="meals">
             {recipes.map((r) => {
               const per = scale(recipeTotal(r), 1 / (r.servings || 1))
               return (
                 <SavedRow
                   key={r.id}
                   name={r.name}
-                  sub={`${r.items.length} ingredient${r.items.length === 1 ? '' : 's'}`}
+                  sub={`${r.items.length} ingredient${r.items.length === 1 ? '' : 's'}${r.servings > 1 ? `, 1 of ${r.servings} servings` : ''}`}
                   kcal={per.kcal}
                   protein={per.protein}
                   onOpen={() => nav.push(<RecipeEditor recipe={r} />)}
@@ -65,14 +69,8 @@ export function Library() {
   )
 }
 
-/** The unit is said once above the list, so the rows don't repeat it. */
-function SavedList({ note, children }: { note: string; children: ReactNode }) {
-  return (
-    <section className="sv-group">
-      <p className="sv-note">{note}</p>
-      <div className="card list">{children}</div>
-    </section>
-  )
+function SavedList({ children }: { children: ReactNode }) {
+  return <div className="card list sv-group">{children}</div>
 }
 
 /** What it is on the left, what's in it on the right. */
