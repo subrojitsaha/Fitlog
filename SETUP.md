@@ -2,17 +2,17 @@
 
 Fitlog is a food, macro and step tracker that runs as a web app on your iPhone Home Screen. This guide gets you your own copy, with your own data. It costs nothing, and you don't need a Mac or a paid Apple developer account.
 
-**You need:** an iPhone, a GitHub account, a Google account, and a computer for steps 1, 3 and 5.
+**You need:** an iPhone, a GitHub account, a Google account, and a computer for steps 1, 4 and 5.
 
 | Step | What you get |
 |---|---|
 | 1. Copy the app | Your own link to Fitlog |
 | 2. Add it to your iPhone | An app icon on your Home Screen |
-| 3. Make your food sheet | A place for your foods that the app reads |
-| 4. Add foods from photos | Foods without typing out the label |
-| 5. Connect your steps (optional) | Steps from Apple Health |
+| 3. Scan your first food | Foods without typing out the label |
+| 4. Make your food sheet (optional) | Foods, meals and diary entries you can add from a spreadsheet |
+| 5. Connect your steps (optional) | Steps from Apple Health. Needs the sheet from step 4 |
 
-You can stop after step 2 and add foods by hand. Steps 3 to 5 are extras.
+Fitlog is ready to use after step 3.
 
 ## 1. Copy the app
 
@@ -31,7 +31,21 @@ Decide on the repo name before step 2. The link comes from that name, and your i
 
 What you type into the app is stored on your phone only. Use **Settings > Backup > Save a backup** now and then, and always before you delete the icon or change the link.
 
-## 3. Make your food sheet
+## 3. Scan your first food
+
+1. On Home, tap the plus button and pick the meal at the top.
+2. Tap **Scan** and take or choose up to three photos. Use one of the nutrition table, and one of the front of the pack for the name.
+3. Write how much you had, for example `40g` or `half a pack`.
+4. Tap **Fill in the details** and check the numbers against the pack. The name and brand are a guess, so check those too.
+5. Turn on **Save to My foods** if you eat it often, then tap the **Add to** button.
+
+The photos are read on your phone and aren't sent anywhere. The first scan downloads the reader, about 10 MB, so do it with internet. After that it works offline.
+
+If a photo can't be read, take it closer, flat and without glare. For food without a label, tap **Add** and type the values in. Only the calories are needed.
+
+## 4. Make your food sheet (optional)
+
+A Google Sheet is handy when you want to add many foods at once, or have an AI chat add them for you. It's also how steps reach the app.
 
 1. Download [fitlog-sheet-template.xlsx](https://github.com/subrojitsaha/Fitlog/raw/HEAD/fitlog-sheet-template.xlsx).
 2. Upload it to [Google Drive](https://drive.google.com), open it, and choose **File > Save as Google Sheets**. Use that new copy from here on.
@@ -46,7 +60,7 @@ The sheet has four tabs. Keep their names and the first row as they are.
 |---|---|---|
 | **Foods** | A food, with values per 100 g | Name, Brand, Serving label, Serving g, calories, macros, vitamins and minerals, Notes, Category, My foods |
 | **Log** | Something you ate | ID, Date, Meal, Food, Brand, Amount, Unit, Notes |
-| **Meals** | One ingredient of a saved meal | Meal, Food, Brand, Amount, Unit, Servings, Notes |
+| **Meals** | One food in a saved meal | Meal, Food, Brand, Amount, Unit, Servings, Notes |
 | **Steps** | A day | Date, Steps, Active |
 
 - **My foods:** `Yes` shows the food in your list. `No` keeps it for diary entries only.
@@ -56,9 +70,7 @@ The sheet has four tabs. Keep their names and the first row as they are.
 
 The app checks the sheet every 15 seconds while it's open.
 
-## 4. Add foods from photos
-
-Send a photo of the nutrition label to Claude, or any AI chat that can read images, with this message:
+**Adding rows with an AI chat:** send a photo of the nutrition label to Claude, or any AI chat that can read images, with this message:
 
 ```text
 Read this nutrition label and give me one tab-separated row that I can paste into a spreadsheet.
@@ -107,6 +119,7 @@ Fitlog estimates burned calories from your steps. To send the real number from A
 
 | What you see | Try this |
 |---|---|
+| "No nutrition table found" | Take that photo closer, flat and without glare |
 | The link shows a 404 | Wait a minute, check the capital F, and check that Pages uses the `/docs` folder |
 | "Got a sign-in page instead of data" | Set the sheet to **Anyone with the link** |
 | A Log row doesn't show up | Check that the food's name and brand match the Foods tab, and that the date is `YYYY-MM-DD` |
