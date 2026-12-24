@@ -10,14 +10,14 @@ export function AmountField({ value, onChange, step, least, most = Infinity, lab
   return (
     <div className="es-amount">
       <button className="es-step" aria-label="Less" disabled={v <= least} onClick={() => go(-1)}>
-        <Icon name="minus" size={22} />
+        <Icon name="minus" size={26} />
       </button>
       <div className="es-value">
         <NumberInput value={value} onChange={onChange} className="es-input" placeholder="0" label={label} />
         <span className="es-unit">{note}</span>
       </div>
       <button className="es-step" aria-label="More" disabled={v >= most} onClick={() => go(1)}>
-        <Icon name="plus" size={22} />
+        <Icon name="plus" size={26} />
       </button>
     </div>
   )

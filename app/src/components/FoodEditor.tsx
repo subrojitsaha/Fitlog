@@ -218,8 +218,7 @@ export function FoodEditor({ food, onSaved, inMeal }: { food?: Food; onSaved?: (
           <p className="st-note">Enter the weight to see and edit its values.</p>
         ) : (
           <>
-            <section className="fe-values">
-              <h2 className="label">In {amountName}</h2>
+            <section className="fe-values" aria-label={`Values in ${amountName}`}>
               <div className="card st-lines">{MAIN.map(field)}</div>
             </section>
             <div className="nu-card nu-groups">

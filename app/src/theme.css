@@ -450,16 +450,17 @@
 :is(.entry-sheet, .fe-amount, .browse) .segmented button.on { color: var(--ink); background: color-mix(in srgb, var(--primary) 28%, transparent); box-shadow: none; }
 :is(.entry-sheet, .fe-amount) .segmented + .es-amount { margin-top: 24px; }
 .es-amount { display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; gap: 12px; margin: 32px 0; }
-.es-step { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 28px; color: var(--on-tint); background: color-mix(in srgb, var(--primary) 20%, transparent); transition: opacity 0.15s; }
+.es-step { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 28px; color: var(--on-tint); background: var(--plus); transition: opacity 0.15s; }
+.es-step svg { stroke-width: 2.5; }
 .es-step:disabled { opacity: 0.35; }
 .es-value { display: flex; flex-direction: column; align-items: center; min-width: 0; }
-.es-input { width: 100%; height: 56px; padding: 0; border: 0; background: none; text-align: center; font-family: var(--display); font-size: 52px; font-weight: 700; line-height: 56px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.es-input { width: 100%; height: 50px; padding: 0; border: 0; background: none; text-align: center; font-family: var(--display); font-size: 52px; font-weight: 700; line-height: 50px; color: var(--ink); font-variant-numeric: tabular-nums; }
 .es-pick { position: relative; display: inline-flex; align-items: center; gap: 4px; max-width: 100%; height: 44px; font-size: 16px; font-weight: 500; color: var(--on-tint); }
 .es-pick span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .es-pick svg { flex: none; }
 .es-pick select { position: absolute; inset: 0; width: 100%; opacity: 0; font-size: 16px; }
 .es-pick:focus-within { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 8px; }
-.es-unit { height: 28px; line-height: 28px; font-size: 16px; font-weight: 500; color: var(--ink-2); }
+.es-unit { line-height: 22px; font-size: 16px; font-weight: 500; color: var(--ink-2); }
 .es-rows { margin-bottom: 24px; }
 .es-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; font-size: 16px; font-weight: 500; border-top: 1px solid var(--hair); }
 .es-row > b { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -480,7 +481,7 @@ h2.label { margin: 0 20px 12px; font-family: var(--text); font-size: 14px; font-
 .st-value { flex: none; font-size: 15px; font-weight: 500; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .st-page { gap: 20px; }
 .st-page .es-amount { margin: 20px 0; }
-.st-page .es-input { font-size: 44px; }
+.st-page .es-input { height: 42px; font-size: 44px; line-height: 42px; }
 .st-lines { padding: 4px 20px; border-radius: 30px; background: var(--solid-card); box-shadow: none; }
 .st-line { display: grid; grid-template-columns: 1fr 64px 16px 56px; align-items: center; gap: 8px; min-height: 64px; font-size: 16px; font-weight: 500; }
 .st-line + .st-line { border-top: 1px solid var(--hair); }
