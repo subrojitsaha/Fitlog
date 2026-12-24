@@ -448,10 +448,10 @@
 .entry-sheet .sheet-title h2 { font-size: 22px; line-height: 28px; }
 .entry-sheet .sheet-title p { margin: 2px 0 0; font-size: 15px; color: var(--ink-2); }
 .es-del { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -6px -10px 0 0; color: var(--ink-2); }
-.entry-sheet .segmented { margin-top: 24px; border-radius: 26px; background: color-mix(in srgb, var(--primary) 9%, transparent); }
-.entry-sheet .segmented button { min-width: 0; height: 44px; padding: 0 8px; border-radius: 22px; font-size: 15px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; }
-.entry-sheet .segmented button.on { color: var(--ink); background: color-mix(in srgb, var(--primary) 28%, transparent); box-shadow: none; }
-.entry-sheet .segmented + .es-amount { margin-top: 24px; }
+:is(.entry-sheet, .fe-amount) .segmented { margin-top: 24px; border-radius: 26px; background: color-mix(in srgb, var(--primary) 9%, transparent); }
+:is(.entry-sheet, .fe-amount) .segmented button { min-width: 0; height: 44px; padding: 0 8px; border-radius: 22px; font-size: 15px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; }
+:is(.entry-sheet, .fe-amount) .segmented button.on { color: var(--ink); background: color-mix(in srgb, var(--primary) 28%, transparent); box-shadow: none; }
+:is(.entry-sheet, .fe-amount) .segmented + .es-amount { margin-top: 24px; }
 .es-amount { display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; gap: 12px; margin: 32px 0; }
 .es-step { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 28px; color: var(--on-tint); background: color-mix(in srgb, var(--primary) 20%, transparent); transition: opacity 0.15s; }
 .es-step:disabled { opacity: 0.35; }
@@ -508,3 +508,27 @@
 .fab.away { width: 0; margin-left: -10px; opacity: 0; transform: scale(0.4); pointer-events: none; }
 
 .add-to { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; font-size: 16px; font-weight: 500; }
+
+/* Edit food: who it is, how much, then what's in that much. */
+.food-edit { gap: 24px; }
+.fe-del { margin: 0; }
+.fe-text { display: grid; grid-template-columns: 72px 1fr; align-items: center; min-height: 60px; font-size: 16px; }
+.fe-text + .fe-text { border-top: 1px solid var(--hair); }
+.fe-text span { font-weight: 500; color: var(--ink-2); }
+.fe-text input { width: 100%; height: 44px; padding: 0; border: 0; background: none; font-size: 16px; font-weight: 600; color: var(--ink); text-align: right; }
+.fe-text input::placeholder, .fe-weight input::placeholder { color: var(--muted); font-weight: 500; }
+.fe-amount .segmented { margin-top: 0; }
+.st-page .fe-amount .es-amount { margin: 24px 0 0; }
+.fe-weight { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 20px; font-size: 15px; font-weight: 500; color: var(--ink-2); }
+.fe-weight input { height: 44px; padding: 0 12px; border: 0; border-radius: 14px; font-size: 16px; font-weight: 600; text-align: center; color: var(--ink); background: color-mix(in srgb, var(--primary) 10%, transparent); }
+.fe-weight input:first-child { width: 112px; }
+.fe-weight input:not(:first-child) { width: 72px; }
+.fe-weight em, .fe-line em { font-style: normal; }
+.fe-values h2 { margin: 0 20px 12px; font-size: 20px; font-weight: 700; line-height: 1.3; }
+.st-line.fe-line { grid-template-columns: 1fr 88px 28px; }
+.fe-more { padding-bottom: 12px; }
+.fe-more .fe-line { min-height: 56px; }
+
+/* Plain pages: rows pass under the title without showing through it. */
+.panel:not(:has(> .sky-glow)) .panel-header { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.panel:not(:has(> .sky-glow)) .panel-header::after { content: ''; position: absolute; inset: 100% 0 auto; height: 20px; background: linear-gradient(var(--bg), transparent); pointer-events: none; }

@@ -1,0 +1,29 @@
+import type { Unit } from './FoodDetail'
+
+/** A unit as the amount control shows it. */
+export interface Choice {
+  unit: Unit
+  name: string
+  /** Pieces in one serving: "2 slices" is entered as slices, so 2 on screen is 1 serving. */
+  count: number
+}
+
+export const GRAMS: Unit = { label: 'g', grams: 1 }
+
+export function choice(unit: Unit): Choice {
+  if (unit.label === 'g') return { unit, name: 'Grams', count: 1 }
+  const [, n, rest] = unit.label.trim().match(/^(\d+(?:\.\d+)?)\s+(\D.*)$/) ?? [, '1', unit.label.trim() || 'Serving']
+  const name = rest === 'ml' ? rest : rest[0].toUpperCase() + rest.slice(1)
+  return { unit, name, count: Number(n) || 1 }
+}
+
+/** Units counted in tens rather than ones. */
+export const isFine = (u: Unit) => u.label === 'g' || u.label === 'ml'
+
+/** Whole servings, with a half below one. */
+export const servingStep = (dir: 1 | -1, v: number) => (dir > 0 && v < 1 ? 1 : v + dir)
+
+export const tidy = (v: number) => Math.round(v * 100) / 100
+
+/** "1 pack", "2 packs". Sizes and spoon measures stay as they are. */
+export const many = (v: number, name: string) => `${v} ${name}${v > 1 && !/(s|ml|tbsp|tsp|small|medium|large|\W)$/.test(name) ? 's' : ''}`

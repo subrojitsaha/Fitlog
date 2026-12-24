@@ -369,7 +369,8 @@ export function NumberInput({ value, onChange, placeholder, autoFocus, step = 'a
   const [text, setText] = useState(value == null ? '' : String(round(value)))
   const last = useRef(value)
   useEffect(() => {
-    if (value !== last.current) {
+    // Scaling a value there and back leaves tiny differences; those must not rewrite what is being typed.
+    if (value !== last.current && !(value != null && last.current != null && Math.abs(value - last.current) < 1e-6)) {
       setText(value == null ? '' : String(round(value)))
       last.current = value
     }

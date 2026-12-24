@@ -2,25 +2,9 @@ import { useState } from 'react'
 import { db, MEAL_SLOTS, save, type Entry, type MealSlot } from '../lib/db'
 import { scale } from '../lib/nutrients'
 import { AmountField } from './AmountField'
-import type { Unit } from './FoodDetail'
+import { choice, isFine, servingStep, tidy, type Choice } from './units'
 import { MealMacros } from './MealMacros'
 import { Icon, Segmented, toast, useNav } from './ui'
-
-interface Choice {
-  unit: Unit
-  name: string
-  /** Pieces in one serving: "2 slices" is entered as slices, so 2 on screen is 1 serving. */
-  count: number
-}
-
-function choice(unit: Unit): Choice {
-  if (unit.label === 'g') return { unit, name: 'Grams', count: 1 }
-  const [, n, rest] = unit.label.match(/^(\d+(?:\.\d+)?)\s+(\D.*)$/) ?? [, '1', unit.label]
-  const name = rest === 'ml' ? rest : rest[0].toUpperCase() + rest.slice(1)
-  return { unit, name, count: Number(n) || 1 }
-}
-
-const tidy = (v: number) => Math.round(v * 100) / 100
 
 /** A logged food: change how much was eaten or which meal it belongs to, or take it out of the diary. */
 export function EntryEditor({ entry }: { entry: Entry }) {
@@ -38,17 +22,15 @@ export function EntryEditor({ entry }: { entry: Entry }) {
   const amount = (value ?? 0) / count
   const per = entry.per100 ? scale(entry.per100, unit.grams / 100) : entry.per
   const total = scale(per, amount)
-  const fine = unit.label === 'g' || unit.label === 'ml'
+  const fine = isFine(unit)
   const least = fine ? 1 : 0.5
-
-  const step = (dir: 1 | -1, v: number) => (fine ? v + dir * 10 : dir > 0 && v < 1 ? 1 : v + dir)
 
   function changeUnit(i: number) {
     if (i === idx) return
     setIdx(i)
     // Start from a round amount: 100g, or one serving. Going back to the logged unit brings the logged amount back.
     if (i === found) setValue(tidy(entry.amount * choices[i].count))
-    else setValue(choices[i].unit.label === 'g' || choices[i].unit.label === 'ml' ? 100 : choices[i].count)
+    else setValue(isFine(choices[i].unit) ? 100 : choices[i].count)
   }
 
   async function update() {
@@ -87,7 +69,7 @@ export function EntryEditor({ entry }: { entry: Entry }) {
       <AmountField
         value={value}
         onChange={setValue}
-        step={step}
+        step={fine ? 10 : servingStep}
         least={least}
         label={`Amount, ${choices[idx].name}`}
         note={unit.label === 'g' || choices.length === 1 || !unit.grams ? choices[idx].name.toLowerCase() : `${Math.round(amount * unit.grams)}g in total`}

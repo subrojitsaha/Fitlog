@@ -1,16 +1,10 @@
 import { useState, type ReactNode } from 'react'
-import { fmt, NUTRIENTS, type NutrientKey, type Nutrients } from '../lib/nutrients'
+import { NUTRIENT_GROUPS, fmt, NUTRIENTS, type NutrientKey, type Nutrients } from '../lib/nutrients'
 import { totals, useDayKcal, useEntries, useGoals } from '../lib/stats'
 import { FoodBowl, MacroArt, MiniRing } from './Today'
 import { Icon, DayHeader } from './ui'
 
 /** Limits sit apart from targets, because less is better there. */
-const GROUPS: { title: string; goal: 'Target' | 'Limit'; keys: NutrientKey[] }[] = [
-  { title: 'Sugar, fats and salt', goal: 'Limit', keys: ['sugar', 'satFat', 'transFat', 'cholesterol', 'sodium'] },
-  { title: 'Fibre and minerals', goal: 'Target', keys: ['fiber', 'potassium', 'calcium', 'iron', 'magnesium', 'zinc', 'phosphorus'] },
-  { title: 'Vitamins', goal: 'Target', keys: ['vitA', 'vitC', 'vitD', 'vitE', 'vitB6', 'vitB12', 'folate'] },
-]
-
 const MACROS = [
   { kind: 'protein', label: 'Protein' },
   { kind: 'carbs', label: 'Carbs' },
@@ -24,7 +18,7 @@ export function NutrientsDay({ date: start }: { date: string }) {
   const goals = useGoals()
   const t = totals(entries)
   // Only what the day's foods actually list. A row with no data says nothing, so it's left out.
-  const groups = GROUPS.map((g) => ({ ...g, keys: g.keys.filter((k) => t[k] != null) })).filter((g) => g.keys.length)
+  const groups = NUTRIENT_GROUPS.map((g) => ({ ...g, keys: g.keys.filter((k) => t[k] != null) })).filter((g) => g.keys.length)
 
   return (
     <>
