@@ -1,6 +1,9 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { friendlyDate, shiftDate } from '../lib/dates'
+import { Icon } from './icons'
 import { useSwipeBack } from './useSwipeBack'
+
+export { Icon }
 
 // ---------- Navigation: a stack of full-screen panels and bottom sheets ----------
 
@@ -324,44 +327,6 @@ export function SwipeRow({ children, onDelete, onClick }: { children: ReactNode;
         </button>
       </div>
     </div>
-  )
-}
-
-// ---------- Icons (hand-drawn, 24px grid): thick round lines, soft corners, a light fill inside closed shapes ----------
-
-const PATHS: Record<string, string> = {
-  'chevron-left': 'M14.6 5.8l-4.9 5.1a1.6 1.6 0 0 0 0 2.2l4.9 5.1',
-  'chevron-right': 'M9.4 5.8l4.9 5.1a1.6 1.6 0 0 1 0 2.2l-4.9 5.1',
-  plus: 'M12 5.5v13M5.5 12h13',
-  minus: 'M5.5 12h13',
-  close: 'M7 7l10 10M17 7L7 17',
-  search: 'M11 4.2a6.8 6.8 0 1 1 0 13.6 6.8 6.8 0 0 1 0-13.6zM16.2 16.2l3.6 3.6',
-  camera: 'M3.5 10.8a3.3 3.3 0 0 1 3.3-3.3h.4c.7 0 1.3-.3 1.7-.9l.3-.5A2.3 2.3 0 0 1 11.1 5h1.8a2.3 2.3 0 0 1 1.9 1.1l.3.5c.4.6 1 .9 1.7.9h.4a3.3 3.3 0 0 1 3.3 3.3v4.9a3.3 3.3 0 0 1-3.3 3.3H6.8a3.3 3.3 0 0 1-3.3-3.3zM12 10.2a2.9 2.9 0 1 1 0 5.8 2.9 2.9 0 0 1 0-5.8z',
-  home: 'M4 11.3c0-1 .4-1.9 1.2-2.5l4.9-4a3 3 0 0 1 3.8 0l4.9 4c.8.6 1.2 1.5 1.2 2.5v5.4a3.8 3.8 0 0 1-3.8 3.8H7.8A3.8 3.8 0 0 1 4 16.7zM9.6 16.2h4.8',
-  gear: 'M12.0 2.8L12.6 2.9L13.2 3.2L13.6 4.2L13.9 5.1L14.2 5.5L14.6 5.7L15.1 5.8L15.6 5.8L16.4 5.3L17.4 5.0L18.0 5.2L18.5 5.5L18.8 6.0L19.0 6.6L18.7 7.6L18.2 8.4L18.2 8.9L18.3 9.4L18.5 9.8L18.9 10.1L19.8 10.4L20.8 10.8L21.1 11.4L21.1 12.0L21.1 12.6L20.8 13.2L19.8 13.6L18.9 13.9L18.5 14.2L18.3 14.6L18.2 15.1L18.2 15.6L18.7 16.4L19.0 17.4L18.8 18.0L18.5 18.5L18.0 18.8L17.4 19.0L16.4 18.7L15.6 18.2L15.1 18.2L14.6 18.3L14.2 18.5L13.9 18.9L13.6 19.8L13.2 20.8L12.6 21.1L12.0 21.1L11.4 21.1L10.8 20.8L10.4 19.8L10.1 18.9L9.8 18.5L9.4 18.3L8.9 18.2L8.4 18.2L7.6 18.7L6.6 19.0L6.0 18.8L5.5 18.5L5.2 18.0L5.0 17.4L5.3 16.4L5.8 15.6L5.8 15.1L5.7 14.6L5.5 14.2L5.1 13.9L4.2 13.6L3.2 13.2L2.9 12.6L2.8 12.0L2.9 11.4L3.2 10.8L4.2 10.4L5.1 10.1L5.5 9.8L5.7 9.4L5.8 8.9L5.8 8.4L5.3 7.6L5.0 6.6L5.2 6.0L5.5 5.5L6.0 5.2L6.6 5.0L7.6 5.3L8.4 5.8L8.9 5.8L9.4 5.7L9.8 5.5L10.1 5.1L10.4 4.2L10.8 3.2L11.4 2.9zM12 9.2a2.8 2.8 0 1 1 0 5.6 2.8 2.8 0 0 1 0-5.6z',
-  trash: 'M4.8 7.2h14.4M9 7V6.2A2.2 2.2 0 0 1 11.2 4h1.6A2.2 2.2 0 0 1 15 6.2V7M6.4 7.2l.6 10a3.2 3.2 0 0 0 3.2 3h3.6a3.2 3.2 0 0 0 3.2-3l.6-10M10.4 11.6v4M13.6 11.6v4',
-  edit: 'M5 16.1L15 6.1a2.7 2.7 0 0 1 3.9 3.9l-10 10c-.3.3-.6.4-1 .4H5.7a1.2 1.2 0 0 1-1.2-1.2v-2.1c0-.4.2-.7.5-1zM13.4 7.8l3.8 3.8',
-  check: 'M5.3 12.8l3.6 3.6a1.3 1.3 0 0 0 1.9 0l7.9-8.6',
-  copy: 'M12.2 8.8h4.6a3.4 3.4 0 0 1 3.4 3.4v4.6a3.4 3.4 0 0 1-3.4 3.4h-4.6a3.4 3.4 0 0 1-3.4-3.4v-4.6a3.4 3.4 0 0 1 3.4-3.4zM5.6 15A3.2 3.2 0 0 1 3.8 12V7.2a3.4 3.4 0 0 1 3.4-3.4H12a3.2 3.2 0 0 1 3 1.8',
-  sync: 'M19.6 9.6A8 8 0 0 0 5.3 7.7M4.6 4.2v3.2c0 .5.4.9.9.9h3.2M4.4 14.4a8 8 0 0 0 14.3 1.9M19.4 19.8v-3.2c0-.5-.4-.9-.9-.9h-3.2',
-  bowl: 'M5 11h14c1 0 1.8.9 1.6 1.9a8.8 8.8 0 0 1-17.2 0C3.2 11.9 4 11 5 11zM9 7.6c-1-1.3 1-2.4 0-3.8M14 7.6c-1-1.3 1-2.4 0-3.8',
-  'chevron-down': 'M5.8 9.4l5.1 4.9a1.6 1.6 0 0 0 2.2 0l5.1-4.9',
-  bookmark: 'M6.2 7.4A3.4 3.4 0 0 1 9.6 4h4.8a3.4 3.4 0 0 1 3.4 3.4v11.2c0 1-1.1 1.6-1.9 1l-3.1-2.2a1.4 1.4 0 0 0-1.6 0l-3.1 2.2c-.8.6-1.9 0-1.9-1z',
-  leaf: 'M5.2 18.8c-1.3-7 2.6-13.5 12.5-14.3a1.7 1.7 0 0 1 1.8 1.8c-.8 9.9-7.3 13.8-14.3 12.5zM5.2 18.8l7.3-7.3',
-}
-
-/** The body of each closed shape, tinted so the icon reads as a soft object rather than a wire. */
-const FILLED: Record<string, string> = Object.fromEntries(
-  ['home', 'gear', 'bowl', 'search', 'camera', 'bookmark', 'leaf', 'edit', 'copy'].map((k) => [k, PATHS[k].slice(0, PATHS[k].indexOf('z') + 1)]),
-)
-FILLED.trash = 'M6.4 7.2l.6 10a3.2 3.2 0 0 0 3.2 3h3.6a3.2 3.2 0 0 0 3.2-3l.6-10z'
-
-export function Icon({ name, size = 20 }: { name: keyof typeof PATHS | string; size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.3} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      {FILLED[name] && <path d={FILLED[name]} fill="currentColor" stroke="none" opacity={0.22} />}
-      <path d={PATHS[name]} />
-    </svg>
   )
 }
 

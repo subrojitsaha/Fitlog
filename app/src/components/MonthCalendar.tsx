@@ -61,7 +61,7 @@ export function MonthCalendar({ date, logged, onPick }: { date: string; logged: 
 /** Calendar page showing today's date. */
 function TodayIcon({ day }: { day: number }) {
   return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" aria-hidden="true">
+    <svg className="ic ic-pop" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
       <rect x="3.5" y="5" width="17" height="16" rx="4.5" />
       <path d="M8 2.8v4M16 2.8v4" />
       <text x="12" y="17.3" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="currentColor" stroke="none">{day}</text>

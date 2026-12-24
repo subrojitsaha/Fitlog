@@ -6,6 +6,7 @@ import { SkyGlow } from './components/SkyGlow'
 import { Today } from './components/Today'
 import { AddFood } from './components/AddFood'
 import { Icon, NavContext, Panel, Sheet, ToastHost, useNavStack } from './components/ui'
+import { playIcon } from './components/icons'
 import type { MealSlot } from './lib/db'
 
 /** Guess the meal from the time of day, so the + button needs no extra choice. */
@@ -22,7 +23,7 @@ type Tab = 'today' | 'library' | 'settings'
 const TABS: { key: Tab; label: string; icon: string }[] = [
   { key: 'today', label: 'Home', icon: 'home' },
   { key: 'library', label: 'Saved', icon: 'bowl' },
-  { key: 'settings', label: 'Settings', icon: 'gear' },
+  { key: 'settings', label: 'Settings', icon: 'sliders' },
 ]
 
 /**
@@ -82,6 +83,13 @@ export default function App() {
     setDragX(null)
     setTab(TABS[i].key)
   }
+  // Sliding the pill to a tab moves its icon too, not only a tap.
+  const shownTab = useRef(tab)
+  useEffect(() => {
+    if (shownTab.current === tab) return
+    shownTab.current = tab
+    playIcon(barRef.current?.querySelector('button.on'))
+  }, [tab])
   const [date, setDate] = useState(today())
   const { stack, api } = useNavStack()
   const topPanel = stack.filter((p) => !p.sheet && !p.closing).pop()

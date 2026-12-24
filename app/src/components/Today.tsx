@@ -353,7 +353,7 @@ async function runStepsShortcut() {
 /** Streak icon: a gold bolt, so the flame belongs to burned calories alone. */
 function StreakBolt() {
   return (
-    <svg className="streak-icon" viewBox="0 0 24 28" width="20" height="24" aria-hidden="true">
+    <svg className="ic ic-pop streak-icon" viewBox="0 0 24 28" width="20" height="24" aria-hidden="true">
       <defs>
         <linearGradient id="sb-body" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#FFE98A" />

@@ -572,3 +572,58 @@ h2.label { margin: 0 20px 12px; font-family: var(--text); font-size: 14px; font-
 :is(input, .search input)::placeholder { opacity: 1; font-weight: 400; color: color-mix(in srgb, var(--ink) 34%, transparent); }
 .search:focus-within, .input:focus { box-shadow: none; background: color-mix(in srgb, var(--primary) 12%, var(--solid-card)); }
 .macro-preview { grid-template-columns: 1.5fr 1fr 1fr 1fr; column-gap: 8px; }
+
+/* Icon taps: the icon gives under the finger, then the part that means something moves once. */
+:is(button, label) .ic { transition: scale 0.18s var(--ease); }
+:is(button, label):active .ic { scale: 0.86; }
+.ic * { transform-box: view-box; transform-origin: 12px 12px; }
+.ic.play :is(path, circle, g) { animation-duration: 0.5s; animation-timing-function: var(--glide); }
+.ic.play .i-house { animation-name: i-hop; }
+.ic .i-door { transform-origin: 12px 20.4px; }
+.ic.play .i-door { animation-name: i-door; animation-duration: 0.6s; }
+.ic.play .i-bowl { animation-name: i-rock; animation-duration: 0.6s; transform-origin: 12px 20px; }
+.ic.play .i-steam { animation-name: i-steam; animation-duration: 0.75s; }
+.ic.play .i-late { animation-delay: 0.09s; }
+.ic.play :is(.i-k1, .i-k2, .i-l1, .i-l2, .i-r1, .i-r2) { animation-duration: 0.65s; }
+.ic.play .i-k1 { animation-name: i-k1; }
+.ic.play .i-l1 { animation-name: i-l1; transform-origin: 4px 8px; }
+.ic.play .i-r1 { animation-name: i-r1; transform-origin: 20px 8px; }
+.ic.play .i-k2 { animation-name: i-k2; }
+.ic.play .i-l2 { animation-name: i-l2; transform-origin: 4px 16px; }
+.ic.play .i-r2 { animation-name: i-r2; transform-origin: 20px 16px; }
+.ic.play .i-left { animation-name: i-left; }
+.ic.play .i-right { animation-name: i-right; }
+.ic.play .i-down { animation-name: i-down; }
+.ic.play .i-turn { animation-name: i-turn; }
+.ic.play .i-squash { animation-name: i-squash; }
+.ic.play .i-pop, .ic-pop.play { animation: i-pop 0.45s var(--glide); }
+.ic.play .i-spin { animation-name: i-spin; animation-duration: 0.7s; }
+.ic.play .i-write { animation-name: i-write; }
+.ic .i-lid { transform-origin: 5px 7px; }
+.ic.play .i-lid, .swipe-del[tabindex='0'] .i-lid { animation: i-lid 0.6s var(--glide); }
+.ic.play .i-front, .swipe-go[tabindex='0'] .i-front { animation: i-front 0.5s var(--glide); }
+.search:focus-within .i-look { animation: i-look 0.5s var(--glide); }
+.i-draw { stroke-dasharray: 1; animation: i-draw 0.32s var(--glide); }
+
+@keyframes i-hop { 35% { transform: translateY(-1.8px); } 70% { transform: translateY(0.5px); } }
+@keyframes i-door { 0% { transform: scaleY(0); } 35% { transform: translateY(-1.8px) scaleY(0.4); } 75% { transform: scaleY(1.12); } }
+@keyframes i-rock { 25% { transform: rotate(-8deg); } 60% { transform: rotate(6deg); } }
+@keyframes i-steam { 0% { opacity: 0; transform: translateY(3px); } 45% { opacity: 1; transform: translateY(-1.2px); } }
+@keyframes i-k1 { 45% { transform: translateX(-4px); } }
+@keyframes i-l1 { 45% { transform: scaleX(0.445); } }
+@keyframes i-r1 { 45% { transform: scaleX(2.25); } }
+@keyframes i-k2 { 45% { transform: translateX(4px); } }
+@keyframes i-l2 { 45% { transform: scaleX(2.25); } }
+@keyframes i-r2 { 45% { transform: scaleX(0.445); } }
+@keyframes i-left { 40% { transform: translateX(-3px); } }
+@keyframes i-right { 40% { transform: translateX(3px); } }
+@keyframes i-down { 40% { transform: translateY(2.5px); } }
+@keyframes i-turn { from { transform: rotate(-90deg); } }
+@keyframes i-squash { 40% { transform: scaleX(0.6); } }
+@keyframes i-pop { 40% { transform: scale(1.18); } }
+@keyframes i-spin { from { transform: rotate(-360deg); } }
+@keyframes i-write { 30% { transform: translate(1.5px, -1px) rotate(7deg); } 65% { transform: translate(-1px, 0.5px) rotate(-5deg); } }
+@keyframes i-lid { 40% { transform: rotate(-22deg) translateY(-1px); } }
+@keyframes i-front { 40% { transform: translate(1.6px, 1.6px); } }
+@keyframes i-look { 30% { transform: translate(-1.5px, 1px); } 65% { transform: translate(1.5px, -1px); } }
+@keyframes i-draw { from { stroke-dashoffset: 1; } }
