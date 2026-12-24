@@ -7,7 +7,7 @@ import { Icon, PanelHeader } from './ui'
 
 /** Limits sit apart from targets, because less is better there. */
 const GROUPS: { title: string; goal: 'Target' | 'Limit'; keys: NutrientKey[] }[] = [
-  { title: 'Daily limits', goal: 'Limit', keys: ['sugar', 'satFat', 'transFat', 'cholesterol', 'sodium'] },
+  { title: 'Sugar, fats and salt', goal: 'Limit', keys: ['sugar', 'satFat', 'transFat', 'cholesterol', 'sodium'] },
   { title: 'Fibre and minerals', goal: 'Target', keys: ['fiber', 'potassium', 'calcium', 'iron', 'magnesium', 'zinc', 'phosphorus'] },
   { title: 'Vitamins', goal: 'Target', keys: ['vitA', 'vitC', 'vitD', 'vitE', 'vitB6', 'vitB12', 'folate'] },
 ]
@@ -61,7 +61,7 @@ export function NutrientsDay({ date: start }: { date: string }) {
         <p className="nu-note">
           {groups.length
             ? 'These use general daily values for adults, and count only the foods that list them.'
-            : 'Vitamins, minerals and daily limits show here once a food that lists them is logged.'}
+            : 'Vitamins, minerals, sugar and salt show here once a food that lists them is logged.'}
         </p>
       </div>
     </>
@@ -102,16 +102,16 @@ function Group({ title, goal, keys, t, startOpen }: { title: string; goal: strin
           <thead>
             <tr>
               <td />
-              <th scope="col">{goal}</th>
               <th scope="col">Left</th>
+              <th scope="col">{goal}</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((d) => (
               <tr key={d.key}>
                 <th scope="row">{d.label}</th>
-                <td>{fmt(d.dv) + d.unit}</td>
                 <Left value={d.v} goal={d.dv!} unit={d.unit} limit={d.limit} />
+                <td>{fmt(d.dv) + d.unit}</td>
               </tr>
             ))}
           </tbody>

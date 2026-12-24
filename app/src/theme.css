@@ -342,7 +342,7 @@
 .nu-table :is(th, td) { padding: 10px 0; font-size: 15px; font-weight: 500; line-height: 1.3; text-align: right; color: var(--muted); }
 .nu-table thead :is(th, td) { padding: 0 0 4px; font-size: 14px; }
 .nu-table thead td { width: 40%; }
-.nu-table thead th:last-child { width: 34%; }
+.nu-table thead th:last-child { width: 27%; }
 .nu-table tbody th { text-align: left; color: var(--ink-2); }
 .nu-table :is(.left, .over, .met) { font-weight: 600; }
 .nu-table .left { color: var(--ink); }
