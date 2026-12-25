@@ -65,11 +65,5 @@ export function MonthCalendar({ date, logged, onPick }: { date: string; logged: 
 
 /** Calendar page showing today's date. */
 function TodayIcon({ day }: { day: number }) {
-  return (
-    <Icon name="calendar" size={24}>
-      <text x="12" y="17" textAnchor="middle" fontSize="9" fontWeight="600" fill="currentColor" stroke="none">
-        {day}
-      </text>
-    </Icon>
-  )
+  return <Icon name="calendar" size={24} day={day} />
 }

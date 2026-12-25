@@ -142,7 +142,7 @@ export function Today({ date, setDate }: { date: string; setDate: (d: string) =>
 /** Illustrated bowl for the calorie card, drawn in the same glossy style as the streak flame. */
 export function FoodBowl() {
   return (
-    <svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true">
+    <svg className="art a-bowl" viewBox="0 0 36 36" width="34" height="34" aria-hidden="true">
       <defs>
         <linearGradient id="fb-bowl" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#B7A3FF" />
@@ -161,12 +161,14 @@ export function FoodBowl() {
           <stop offset="1" stopColor="#FFA51F" />
         </radialGradient>
       </defs>
-      <path d="M13.5 19C7.5 17.5 5 12.5 6.5 5.5c6 1.5 9.5 6 9 13.5z" fill="url(#fb-leaf)" />
-      <path d="M8.5 8.5c2.2 2.8 3.8 6 4.6 9.5" stroke="#fff" strokeOpacity=".45" strokeWidth="1.1" fill="none" strokeLinecap="round" />
-      <circle cx="17.5" cy="13.5" r="6.3" fill="url(#fb-tomato)" />
-      <path d="M13.8 11.7a4.3 4.3 0 0 1 3.2-2.3" stroke="#fff" strokeOpacity=".6" strokeWidth="1.3" fill="none" strokeLinecap="round" />
-      <ellipse cx="25" cy="16" rx="6.3" ry="5.8" fill="#FFF8EC" />
-      <circle cx="25.2" cy="15.2" r="3.1" fill="url(#fb-yolk)" />
+      <g className="a-food">
+        <path d="M13.5 19C7.5 17.5 5 12.5 6.5 5.5c6 1.5 9.5 6 9 13.5z" fill="url(#fb-leaf)" />
+        <path d="M8.5 8.5c2.2 2.8 3.8 6 4.6 9.5" stroke="#fff" strokeOpacity=".45" strokeWidth="1.1" fill="none" strokeLinecap="round" />
+        <circle cx="17.5" cy="13.5" r="6.3" fill="url(#fb-tomato)" />
+        <path d="M13.8 11.7a4.3 4.3 0 0 1 3.2-2.3" stroke="#fff" strokeOpacity=".6" strokeWidth="1.3" fill="none" strokeLinecap="round" />
+        <ellipse cx="25" cy="16" rx="6.3" ry="5.8" fill="#FFF8EC" />
+        <circle cx="25.2" cy="15.2" r="3.1" fill="url(#fb-yolk)" />
+      </g>
       <path d="M4 18.5h28c0 6.6-4 11.3-9.5 13h-9C8 29.8 4 25.1 4 18.5z" fill="url(#fb-bowl)" />
       <rect x="3" y="17" width="30" height="3.2" rx="1.6" fill="#D9CEFF" />
       <path d="M7.3 23c.8 2.4 2.3 4.3 4.5 5.6" stroke="#fff" strokeOpacity=".5" strokeWidth="1.4" fill="none" strokeLinecap="round" />
@@ -198,7 +200,7 @@ const GRAINS = [
 export function MacroArt({ kind }: { kind: MacroKind }) {
   if (kind === 'protein')
     return (
-      <svg viewBox="0 0 36 36" aria-hidden="true">
+      <svg className="art a-lift" viewBox="0 0 36 36" aria-hidden="true">
         <defs>
           <linearGradient id="ma-plate" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#8CF0B4" />
@@ -222,7 +224,7 @@ export function MacroArt({ kind }: { kind: MacroKind }) {
     )
   if (kind === 'carbs')
     return (
-      <svg viewBox="0 0 36 36" aria-hidden="true">
+      <svg className="art a-wheat" viewBox="0 0 36 36" aria-hidden="true">
         <defs>
           <linearGradient id="ma-grain" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#FFC994" />
@@ -241,7 +243,7 @@ export function MacroArt({ kind }: { kind: MacroKind }) {
       </svg>
     )
   return (
-    <svg viewBox="0 0 36 36" aria-hidden="true">
+    <svg className="art a-drop" viewBox="0 0 36 36" aria-hidden="true">
       <defs>
         <linearGradient id="ma-oil" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#FFF29A" />
@@ -354,7 +356,7 @@ async function runStepsShortcut() {
 /** Streak icon: a gold bolt, so the flame belongs to burned calories alone. */
 function StreakBolt() {
   return (
-    <svg className="ic ic-pop streak-icon" viewBox="0 0 24 28" width="20" height="24" aria-hidden="true">
+    <svg className="art a-bolt streak-icon" viewBox="0 0 24 28" width="20" height="24" aria-hidden="true">
       <defs>
         <linearGradient id="sb-body" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#FFE98A" />
@@ -385,7 +387,7 @@ function Flourish() {
 /** Illustrated running shoe for the steps tile. */
 function Shoe() {
   return (
-    <svg viewBox="0 0 36 36" aria-hidden="true">
+    <svg className="art a-shoe" viewBox="0 0 36 36" aria-hidden="true">
       <defs>
         <linearGradient id="sh-body" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#8BE3FF" />
@@ -404,7 +406,7 @@ function Shoe() {
 
 function Flame() {
   return (
-    <svg viewBox="0 0 24 28" width="20" height="24" aria-hidden="true">
+    <svg className="art a-flame" viewBox="0 0 24 28" width="20" height="24" aria-hidden="true">
       <defs>
         <linearGradient id="flame-out" x1="0" y1="1" x2="0" y2="0">
           <stop offset="0" stopColor="#F2542D" />

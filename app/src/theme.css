@@ -618,58 +618,100 @@ h2.label { margin: 0 20px 12px; font-family: var(--text); font-size: 14px; font-
 .tabbar button.on .i-fill { opacity: 1; }
 .tabbar button.on .i-door { opacity: 0; }
 
-/* Icon taps: the icon gives under the finger, then the part that means something moves once. */
-:is(button, label) .ic { transition: scale 0.18s var(--ease); }
-:is(button, label):active .ic { scale: 0.86; }
+/* Icon taps: the icon gives under the finger, then acts out what it does, once. Moves are big because the icons are small. */
+.ic, .art { overflow: visible; }
+:is(button, label) .ic { transition: scale 0.25s var(--ease); }
+:is(button, label):active .ic { scale: 0.78; transition-duration: 0.08s; }
 .ic * { transform-box: view-box; transform-origin: 12px 12px; }
-.ic.play :is(path, circle, g) { animation-duration: 0.5s; animation-timing-function: var(--glide); }
+.ic.play * { animation-duration: 0.65s; animation-timing-function: ease-in-out; }
+
+/* Home: the house jumps and its door swings open. */
+.ic .i-house { transform-origin: 12px 20.5px; }
 .ic.play .i-house { animation-name: i-hop; }
-.ic .i-door { transform-origin: 12px 20.5px; }
-.ic.play .i-door { animation-name: i-door; animation-duration: 0.6s; }
-.ic.play .i-bowl { animation-name: i-rock; animation-duration: 0.6s; transform-origin: 12px 20px; }
-.ic.play .i-steam { animation-name: i-steam; animation-duration: 0.75s; }
-.ic.play .i-late { animation-delay: 0.09s; }
-.ic.play :is(.i-k1, .i-k2, .i-l1, .i-l2, .i-r1, .i-r2) { animation-duration: 0.65s; }
+.ic .i-leaf { transform: scaleX(0); transform-origin: 9.25px 17px; }
+.ic.play .i-leaf { animation-name: i-leaf; animation-duration: 0.9s; }
+/* Saved: the bowl rocks while steam puffs off it. */
+.ic .i-bowl { transform-origin: 12px 20.5px; }
+.ic.play .i-bowl { animation-name: i-rock; animation-duration: 0.8s; }
+.ic.play .i-steam { animation-name: i-steam; animation-duration: 0.9s; }
+.ic.play .i-late { animation-delay: 0.1s; }
+/* Settings: the knobs swap sides and slide back. */
+.ic.play :is(.i-k1, .i-k2, .i-l1, .i-l2, .i-r1, .i-r2) { animation-duration: 0.85s; }
 .ic.play .i-k1 { animation-name: i-k1; }
-.ic.play .i-l1 { animation-name: i-l1; transform-origin: 4px 8px; }
-.ic.play .i-r1 { animation-name: i-r1; transform-origin: 20px 8px; }
 .ic.play .i-k2 { animation-name: i-k2; }
-.ic.play .i-l2 { animation-name: i-l2; transform-origin: 4px 16px; }
-.ic.play .i-r2 { animation-name: i-r2; transform-origin: 20px 16px; }
+.ic .i-l1 { transform-origin: 3.75px 8px; }
+.ic .i-r1 { transform-origin: 20.25px 8px; }
+.ic .i-l2 { transform-origin: 3.75px 16px; }
+.ic .i-r2 { transform-origin: 20.25px 16px; }
+.ic.play :is(.i-l1, .i-r2) { animation-name: i-long; }
+.ic.play :is(.i-r1, .i-l2) { animation-name: i-short; }
+/* Arrows shoot off the way they point and come in again from behind. */
+.ic.play :is(.i-left, .i-right, .i-down) { animation-duration: 0.5s; }
 .ic.play .i-left { animation-name: i-left; }
 .ic.play .i-right { animation-name: i-right; }
 .ic.play .i-down { animation-name: i-down; }
 .ic.play .i-turn { animation-name: i-turn; }
-.ic.play .i-squash { animation-name: i-squash; }
-.ic.play .i-pop, .ic-pop.play { animation: i-pop 0.45s var(--glide); }
-.ic.play .i-spin { animation-name: i-spin; animation-duration: 0.7s; }
-.ic .i-lid { transform-origin: 5px 7px; }
-.ic.play .i-lid, .swipe-del[tabindex='0'] .i-lid { animation: i-lid 0.6s var(--glide); }
-.ic.play .i-front, .swipe-go[tabindex='0'] .i-front { animation: i-front 0.5s var(--glide); }
-.search:focus-within .i-look { animation: i-look 0.5s var(--glide); }
-.i-draw { stroke-dasharray: 1; animation: i-draw 0.32s var(--glide); }
+.ic.play .i-squash { animation-name: i-squash; animation-duration: 0.45s; }
+.ic.play .i-look { animation-name: i-look; animation-duration: 0.8s; }
+.search:focus-within .i-look { animation: i-look 0.8s ease-in-out; }
+/* Camera: the body jolts and the lens shuts and opens. */
+.ic .i-lens { transform-origin: 12px 13px; }
+.ic.play .i-body { animation-name: i-jolt; }
+.ic.play .i-lens { animation-name: i-shut; }
+.ic.play .i-mark { animation-name: i-mark; fill: currentColor; }
+.ic.play .i-spin { animation-name: i-spin; animation-duration: 0.9s; }
+.ic .i-lid { transform-origin: 4.5px 7px; }
+.ic.play .i-lid, .swipe-del[tabindex='0'] .i-lid { animation: i-lid 0.7s ease-in-out; }
+.ic.play .i-front, .swipe-go[tabindex='0'] .i-front { animation: i-front 0.6s ease-in-out; }
+/* Calendar: the page swings from its rings. */
+.ic .i-page { transform-origin: 12px 3px; }
+.ic.play .i-page { animation-name: i-swing; animation-duration: 0.8s; }
+.i-draw { stroke-dasharray: 1; animation: i-draw 0.4s ease-out; }
+.ic.play .i-draw { animation-name: i-draw; animation-duration: 0.45s; }
 
-@keyframes i-hop { 35% { transform: translateY(-1.8px); } 70% { transform: translateY(0.5px); } }
-@keyframes i-door { 0% { transform: scaleY(0); } 35% { transform: translateY(-1.8px) scaleY(0.4); } 75% { transform: scaleY(1.12); } }
-@keyframes i-rock { 25% { transform: rotate(-8deg); } 60% { transform: rotate(6deg); } }
-@keyframes i-steam { 0% { opacity: 0; transform: translateY(3px); } 45% { opacity: 1; transform: translateY(-1.2px); } }
-@keyframes i-k1 { 45% { transform: translateX(-4px); } }
-@keyframes i-l1 { 45% { transform: scaleX(0.445); } }
-@keyframes i-r1 { 45% { transform: scaleX(2.25); } }
-@keyframes i-k2 { 45% { transform: translateX(4px); } }
-@keyframes i-l2 { 45% { transform: scaleX(2.25); } }
-@keyframes i-r2 { 45% { transform: scaleX(0.445); } }
-@keyframes i-left { 40% { transform: translateX(-3px); } }
-@keyframes i-right { 40% { transform: translateX(3px); } }
-@keyframes i-down { 40% { transform: translateY(2.5px); } }
-@keyframes i-turn { from { transform: rotate(-90deg); } }
-@keyframes i-squash { 40% { transform: scaleX(0.6); } }
-@keyframes i-pop { 40% { transform: scale(1.18); } }
-@keyframes i-spin { from { transform: rotate(-360deg); } }
-@keyframes i-lid { 40% { transform: rotate(-22deg) translateY(-1px); } }
-@keyframes i-front { 40% { transform: translate(1.6px, 1.6px); } }
-@keyframes i-look { 30% { transform: translate(-1.5px, 1px); } 65% { transform: translate(1.5px, -1px); } }
+/* The illustrated icons act too, when their card, row or day is tapped. */
+.art * { transform-box: view-box; }
+.art.play { animation-duration: 0.8s; animation-timing-function: ease-in-out; }
+.art.play .a-food { animation: a-toss 0.8s ease-in-out; }
+.a-bowl.play { transform-origin: 50% 88%; animation-name: i-rock; }
+.a-lift.play { animation-name: a-lift; animation-duration: 0.95s; }
+.a-wheat.play { transform-origin: 50% 96%; animation-name: a-sway; animation-duration: 0.95s; }
+.a-drop.play { transform-origin: 50% 90%; animation-name: a-drop; }
+.a-shoe.play { transform-origin: 85% 82%; animation-name: a-step; }
+.a-flame.play { transform-origin: 50% 94%; animation-name: a-flicker; animation-duration: 0.95s; }
+.a-bolt.play { animation-name: a-zap; animation-duration: 0.6s; }
+.a-tick.play { animation-name: a-pop; animation-duration: 0.5s; }
+
+@keyframes i-hop { 18% { transform: scale(1.1, 0.82); } 45% { transform: translateY(-5px) scale(0.95, 1.06); } 70% { transform: scale(1.08, 0.88); } 86% { transform: translateY(-1px); } }
+@keyframes i-leaf { 0%, 40% { transform: none; } }
+@keyframes i-rock { 20% { transform: rotate(-17deg); } 45% { transform: rotate(14deg); } 68% { transform: rotate(-8deg); } 86% { transform: rotate(4deg); } }
+@keyframes i-steam { 0% { opacity: 1; } 35% { opacity: 0; transform: translateY(-4px); } 36% { opacity: 0; transform: translateY(4px); } 75% { opacity: 1; transform: translateY(-1.5px); } }
+@keyframes i-k1 { 42% { transform: translateX(-6px); } 78% { transform: translateX(1.2px); } }
+@keyframes i-k2 { 42% { transform: translateX(6px); } 78% { transform: translateX(-1.2px); } }
+@keyframes i-long { 42% { transform: scaleX(0.226); } 78% { transform: scaleX(1.155); } }
+@keyframes i-short { 42% { transform: scaleX(2.6); } 78% { transform: scaleX(0.68); } }
+@keyframes i-left { 40% { opacity: 0; transform: translateX(-9px); } 41% { opacity: 0; transform: translateX(9px); } 80% { opacity: 1; transform: translateX(-1.5px); } }
+@keyframes i-right { 40% { opacity: 0; transform: translateX(9px); } 41% { opacity: 0; transform: translateX(-9px); } 80% { opacity: 1; transform: translateX(1.5px); } }
+@keyframes i-down { 40% { opacity: 0; transform: translateY(8px); } 41% { opacity: 0; transform: translateY(-8px); } 80% { opacity: 1; transform: translateY(1.5px); } }
+@keyframes i-turn { from { transform: rotate(-180deg) scale(0.6); } 65% { transform: rotate(14deg) scale(1.18); } }
+@keyframes i-squash { 35% { transform: scaleX(0.3); } 70% { transform: scaleX(1.18); } }
+@keyframes i-look { 25% { transform: translate(-3px, 1px) rotate(-14deg); } 50% { transform: translate(0, -3px); } 75% { transform: translate(3px, 1px) rotate(10deg); } }
+@keyframes i-jolt { 25% { transform: scale(0.9); } 55% { transform: scale(1.08); } }
+@keyframes i-shut { 30% { transform: scale(0); } 65% { transform: scale(1.35); } }
+@keyframes i-mark { 0% { fill-opacity: 0; } 30% { transform: translateY(-4px) scale(0.92, 1.08); } 60% { transform: translateY(1.5px) scale(1.14, 0.88); } }
+@keyframes i-spin { from { transform: rotate(-360deg); } 75% { transform: rotate(18deg); } }
+@keyframes i-lid { 35% { transform: translateY(-2.5px) rotate(-36deg); } 60% { transform: translateY(-2.5px) rotate(-28deg); } 85% { transform: translateY(0.5px); } }
+@keyframes i-front { 0% { transform: translate(-5px, -5px); } 55% { transform: translate(2px, 2px); } }
+@keyframes i-swing { 20% { transform: rotate(-16deg); } 45% { transform: rotate(12deg); } 70% { transform: rotate(-7deg); } 86% { transform: rotate(3deg); } }
 @keyframes i-draw { from { stroke-dashoffset: 1; } }
+@keyframes a-toss { 20% { transform: translateY(2px); } 48% { transform: translateY(-6px) rotate(6deg); } 76% { transform: translateY(1px); } }
+@keyframes a-lift { 15% { transform: translateY(8%); } 35% { transform: translateY(-18%) rotate(-6deg); } 55% { transform: translateY(6%); } 75% { transform: translateY(-16%) rotate(6deg); } }
+@keyframes a-sway { 18% { transform: rotate(-16deg); } 42% { transform: rotate(14deg); } 66% { transform: rotate(-8deg); } 85% { transform: rotate(4deg); } }
+@keyframes a-drop { 30% { transform: translateY(-20%) scale(0.92, 1.1); } 55% { transform: scale(1.18, 0.8); } 78% { transform: scale(0.95, 1.06); } }
+@keyframes a-step { 25% { transform: rotate(24deg) translateX(-4%); } 50% { transform: translateX(14%) rotate(-10deg); } 75% { transform: translateX(4%) rotate(4deg); } }
+@keyframes a-flicker { 15% { transform: scale(0.94, 1.16) skewX(-6deg); } 35% { transform: scale(1.08, 0.9) skewX(5deg); } 55% { transform: scale(0.95, 1.14) skewX(4deg); } 78% { transform: scale(1.03, 0.96) skewX(-3deg); } }
+@keyframes a-zap { 15% { transform: translateY(-14%) rotate(10deg) scale(1.1); } 35% { transform: translateY(8%) rotate(-10deg) scale(1.25); } 60% { transform: rotate(6deg) scale(1.1); } 80% { transform: rotate(-3deg); } }
+@keyframes a-pop { 30% { transform: scale(0.7); } 62% { transform: scale(1.22); } 84% { transform: scale(0.95); } }
 
 /* Finding food: Add to diary, and Add food in a meal. */
 .browse { gap: 16px; }

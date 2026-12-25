@@ -57,7 +57,8 @@ export function PortionSheet({ food, to, onAdd }: { food: Food; to: string; onAd
 
   async function keep() {
     await save(db.foods, { ...food, mine: true })
-    setKept(true)
+    // Leave the bookmark in place while it fills in.
+    setTimeout(() => setKept(true), 700)
     toast('Saved to My foods')
   }
 

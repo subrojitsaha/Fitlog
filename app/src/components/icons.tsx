@@ -17,6 +17,7 @@ const ICONS: Record<string, ReactNode> = {
       <g className="i-house">
         <path d={`${HOUSE}${DOOR}z`} fillRule="evenodd" className="i-fill" />
         {p(HOUSE)}
+        <rect x="9.25" y="14.5" width="5.5" height="6" className="i-fill i-leaf" />
       </g>
       {p(DOOR, 'i-door')}
     </>
@@ -62,8 +63,8 @@ const ICONS: Record<string, ReactNode> = {
   ),
   camera: (
     <>
-      {p('M3.5 9.5A2.5 2.5 0 0 1 6 7h1.6L9 4.9a1 1 0 0 1 .8-.4h4.4a1 1 0 0 1 .8.4L16.4 7H18a2.5 2.5 0 0 1 2.5 2.5V17a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 17z')}
-      <circle cx="12" cy="13" r="3" className="i-pop" />
+      {p('M3.5 9.5A2.5 2.5 0 0 1 6 7h1.6L9 4.9a1 1 0 0 1 .8-.4h4.4a1 1 0 0 1 .8.4L16.4 7H18a2.5 2.5 0 0 1 2.5 2.5V17a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 17z', 'i-body')}
+      <circle cx="12" cy="13" r="3" className="i-lens" />
     </>
   ),
   calendar: (
@@ -85,32 +86,41 @@ const ICONS: Record<string, ReactNode> = {
     </>
   ),
   sync: <g className="i-spin">{p('M19.5 10A8 8 0 0 0 5 8M4.5 4v4.5H9M4.5 14a8 8 0 0 0 14.5 2M19.5 20v-4.5H15')}</g>,
-  bookmark: p('M6 6.5A2.5 2.5 0 0 1 8.5 4h7A2.5 2.5 0 0 1 18 6.5V20l-6-4.5L6 20z', 'i-pop'),
+  bookmark: p('M6 6.5A2.5 2.5 0 0 1 8.5 4h7A2.5 2.5 0 0 1 18 6.5V20l-6-4.5L6 20z', 'i-mark'),
   leaf: p('M6 18C4.5 10.5 9 5 19.5 4.5 19 15 13.5 19.5 6 18zM4.5 19.5l8-8'),
 }
 
 /** The line looks equally thick at every size, except where a small icon would clog up. */
 const lineAt = (size: number) => Math.min(2.3, Math.round((1.8 * 24 * 100) / size) / 100)
 
-export function Icon({ name, size = 20, children }: { name: string; size?: number; children?: ReactNode }) {
+export function Icon({ name, size = 20, day }: { name: string; size?: number; day?: number }) {
   return (
-    <svg className={children ? 'ic ic-pop' : 'ic'} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={lineAt(size)} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      {ICONS[name]}
-      {children}
+    <svg className="ic" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={lineAt(size)} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      {day ? (
+        <g className="i-page">
+          {ICONS[name]}
+          <text x="12" y="17" textAnchor="middle" fontSize="9" fontWeight="600" fill="currentColor" stroke="none">
+            {day}
+          </text>
+        </g>
+      ) : (
+        ICONS[name]
+      )}
     </svg>
   )
 }
 
 /** Run an icon's movement from the start, also when it is tapped again halfway. */
 export function playIcon(root: Element | null | undefined) {
-  root?.querySelectorAll('svg.ic').forEach((svg) => {
+  root?.querySelectorAll(root.matches('button, label') ? 'svg.ic, svg.art' : 'svg.art').forEach((svg) => {
     svg.classList.remove('play')
     svg.getBoundingClientRect()
     svg.classList.add('play')
   })
 }
 
-/** One listener for the whole app: every button with an icon moves it when tapped. */
+/** One listener for the whole app: tapping a button, or a card with an illustrated icon, moves the icon in it. */
+const TAPPABLE = 'button, label, .day-card, .macro-tile, .track-tile, .day-sum > div, .nu-sum > li'
 export function animateIconTaps() {
-  document.addEventListener('click', (e) => playIcon((e.target as Element).closest?.('button, label')), true)
+  document.addEventListener('click', (e) => playIcon((e.target as Element).closest?.(TAPPABLE)), true)
 }
