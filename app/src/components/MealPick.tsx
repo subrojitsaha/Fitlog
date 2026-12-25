@@ -6,6 +6,15 @@ import { Icon } from './ui'
 
 export const mealName = (m: MealSlot) => MEAL_SLOTS.find((x) => x.key === m)!.label
 
+/** Guess the meal from the time of day, so the + button needs no extra choice. */
+export function mealNow(): MealSlot {
+  const h = new Date().getHours()
+  if (h < 11) return 'breakfast'
+  if (h < 16) return 'lunch'
+  if (h < 19) return 'snacks'
+  return 'dinner'
+}
+
 /** Which meal, as a word you tap to change. */
 export function MealPick({ meal, setMeal, iconSize = 16 }: { meal: MealSlot; setMeal: (m: MealSlot) => void; iconSize?: number }) {
   return (

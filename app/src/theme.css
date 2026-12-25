@@ -589,6 +589,47 @@ h2.label { margin: 0 20px 12px; font-family: var(--text); font-size: 14px; font-
 .st-page .day-sum { background: var(--solid-card); box-shadow: none; }
 .meal-edit { gap: 28px; }
 .fe-end { display: grid; gap: 12px; margin-top: 4px; }
+/* The buttons of a form: they float at the bottom like the navigation, the page fades out behind. */
+.cta { position: sticky; z-index: 4; bottom: 0; margin: 0 -16px; padding: 0 16px max(16px, calc(var(--safe-bottom) + 4px)); }
+.cta::before { content: ''; position: absolute; z-index: -1; inset: -36px 0 0; background: linear-gradient(transparent, var(--bg) 40px); pointer-events: none; }
+.panel-body:has(> .cta) { padding-bottom: 0; }
+.cta .st-note { margin: 0 0 14px; }
+.cta-row { display: flex; gap: 10px; }
+.cta-row button { display: flex; align-items: center; justify-content: center; gap: 8px; height: 56px; padding: 0 22px; border-radius: 28px; font-size: 17px; font-weight: 600; white-space: nowrap; }
+.cta-row .primary-btn { flex: 1; min-width: 0; padding: 0 12px; }
+@media (max-width: 350px) {
+  .cta-row .second-btn { padding: 0 16px; }
+  .ms .fe-keep > .ic { display: none; }
+}
+.second-btn { flex: none; color: var(--on-tint); background: color-mix(in srgb, var(--primary) 24%, var(--bg)); transition: transform 0.3s var(--glide), opacity 0.25s ease; }
+.second-btn:active { opacity: 0.7; transform: scale(0.97); }
+.fe-known { margin: 0 0 8px; padding: 0 16px; border-radius: 22px; background: color-mix(in srgb, var(--primary) 12%, transparent); }
+.fe-known .row { gap: 16px; padding: 12px 0; border-radius: 0; background: none; box-shadow: none; }
+.fe-known .sv-side { display: grid; gap: 4px; flex: none; text-align: right; }
+.fe-known .row + .row { border-top: 1px solid var(--hair); }
+
+/* Which meal: heading, meals, saving and the button are four separate groups. */
+.ms { display: grid; gap: 24px; padding: 12px 20px 8px; }
+.ms header { display: grid; gap: 6px; text-align: center; }
+.ms h2 { margin: 0; font-size: 24px; line-height: 30px; }
+.ms header p { margin: 0; font-size: 15px; font-weight: 500; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ms-meals { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ms-meals button { position: relative; display: grid; justify-items: start; gap: 4px; padding: 18px; border-radius: 26px; text-align: left; color: var(--ink); background: var(--ms-tile); box-shadow: inset 0 0 0 2px transparent; transition: background 0.3s ease, box-shadow 0.3s ease, transform 0.3s var(--glide); }
+.ms-meals button:active { transform: scale(0.97); }
+.ms-meals .art { margin-bottom: 12px; }
+.ms-meals b { font-size: 17px; font-weight: 600; line-height: 1.3; }
+.ms-meals span { font-size: 14px; font-weight: 500; color: var(--ink-2); }
+.ms-meals i { position: absolute; top: 16px; right: 16px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: var(--on-primary); background: var(--primary); opacity: 0; transform: scale(0.4); transition: opacity 0.25s ease, transform 0.35s var(--glide); }
+.ms-meals [aria-checked='true'] { background: color-mix(in srgb, var(--primary) 26%, transparent); box-shadow: inset 0 0 0 2px var(--primary); }
+.ms-meals [aria-checked='true'] i { opacity: 1; transform: none; }
+.ms .fe-keep { gap: 12px; padding: 0 18px; border-radius: 26px; background: var(--ms-tile); }
+.ms .fe-keep > .ic { flex: none; color: var(--on-tint); }
+.ms .fe-keep span { flex: 1; }
+.ms .primary-btn { height: 56px; border-radius: 28px; font-size: 17px; font-weight: 600; }
+.ms { --ms-tile: rgba(255, 255, 255, 0.62); }
+@media (prefers-color-scheme: dark) {
+  .ms { --ms-tile: rgba(255, 255, 255, 0.06); }
+}
 .danger-btn { height: 48px; font-size: 16px; color: var(--over-text); }
 
 /* The caret already shows where you type. Fields with a box get a stronger tint, open ones nothing. */
@@ -668,7 +709,8 @@ h2.label { margin: 0 20px 12px; font-family: var(--text); font-size: 14px; font-
 .ic .i-lens { transform-origin: 12px 13px; }
 .ic.play .i-body { animation-name: i-jolt; }
 .ic.play .i-lens { animation-name: i-shut; }
-.ic.play .i-mark { animation-name: i-mark; fill: currentColor; }
+.ic.play .i-mark { animation-name: i-mark; }
+:is(.es-keep .play, .fe-keep:has(input:checked)) .i-mark { fill: currentColor; }
 .ic.play .i-spin { animation-name: i-spin; animation-duration: 0.9s; }
 .ic .i-lid { transform-origin: 4.5px 7px; }
 .ic.play .i-lid, .swipe-del[tabindex='0'] .i-lid { animation: i-lid 0.7s ease-in-out; }
@@ -690,6 +732,8 @@ h2.label { margin: 0 20px 12px; font-family: var(--text); font-size: 14px; font-
 .a-shoe.play { transform-origin: 85% 82%; animation-name: a-step; }
 .a-flame.play { transform-origin: 50% 94%; animation-name: a-flicker; animation-duration: 0.95s; }
 .a-bolt.play { animation-name: a-zap; animation-duration: 0.6s; }
+.a-turn.play { animation-name: a-turn; }
+.a-rise.play .a-sun { animation: a-rise 0.8s var(--glide); }
 .a-tick.play { animation-name: a-pop; animation-duration: 0.5s; }
 
 @keyframes i-hop { 18% { transform: scale(1.1, 0.82); } 45% { transform: translateY(-5px) scale(0.95, 1.06); } 70% { transform: scale(1.08, 0.88); } 86% { transform: translateY(-1px); } }
@@ -722,6 +766,8 @@ h2.label { margin: 0 20px 12px; font-family: var(--text); font-size: 14px; font-
 @keyframes a-step { 25% { transform: rotate(24deg) translateX(-4%); } 50% { transform: translateX(14%) rotate(-10deg); } 75% { transform: translateX(4%) rotate(4deg); } }
 @keyframes a-flicker { 15% { transform: scale(0.94, 1.16) skewX(-6deg); } 35% { transform: scale(1.08, 0.9) skewX(5deg); } 55% { transform: scale(0.95, 1.14) skewX(4deg); } 78% { transform: scale(1.03, 0.96) skewX(-3deg); } }
 @keyframes a-zap { 15% { transform: translateY(-14%) rotate(10deg) scale(1.1); } 35% { transform: translateY(8%) rotate(-10deg) scale(1.25); } 60% { transform: rotate(6deg) scale(1.1); } 80% { transform: rotate(-3deg); } }
+@keyframes a-turn { 70% { transform: rotate(100deg) scale(1.06); } to { transform: rotate(90deg); } }
+@keyframes a-rise { from { transform: translateY(18px); } 70% { transform: translateY(-1.5px); } }
 @keyframes a-pop { 30% { transform: scale(0.7); } 62% { transform: scale(1.22); } 84% { transform: scale(0.95); } }
 
 /* Finding food: Add to diary, and Add food in a meal. */

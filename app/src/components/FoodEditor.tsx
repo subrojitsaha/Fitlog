@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { db, itemServing, save, softDelete, uid, type Food, type RecipeItem, type Serving } from '../lib/db'
 import { renameInSheet, sheetFoodId } from '../lib/sheet'
 import { NUTRIENT_GROUPS, NUTRIENTS, scale, withKcal, type NutrientKey, type Nutrients } from '../lib/nutrients'
+import { Cta } from './Cta'
 import { AmountField } from './AmountField'
 import { choice, GRAMS, isFine, many, servingStep, tidy } from './units'
 import { Fold } from './motion'
@@ -191,22 +192,17 @@ export function FoodEditor({ food, onSaved, inMeal }: { food?: Food; onSaved?: (
             </div>
           </>
         )}
-        <Fold open={!!error} gap={20}>
-          <p className="st-note bad" role="alert">
-            {error}
-          </p>
-        </Fold>
-        <div className="fe-end">
-          {inMeal && <p className="st-note">Changes here stay in this meal.</p>}
+        {food && !inMeal && (
+          <button className="danger-btn" onClick={remove}>
+            Delete food
+          </button>
+        )}
+        {inMeal && <p className="st-note">Changes here stay in this meal.</p>}
+        <Cta error={error}>
           <button className="primary-btn" onClick={submit} disabled={saving} aria-busy={saving}>
             {saving ? 'Saving' : inMeal ? 'Done' : food ? 'Save' : 'Save to My foods'}
           </button>
-          {food && !inMeal && (
-            <button className="danger-btn" onClick={remove}>
-              Delete food
-            </button>
-          )}
-        </div>
+        </Cta>
       </div>
     </>
   )

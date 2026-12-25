@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { db, recipeTotal, save, uid, type Recipe, type RecipeItem } from '../lib/db'
 import { scale } from '../lib/nutrients'
+import { Cta } from './Cta'
 import { FoodEditor } from './FoodEditor'
 import { FoodFacts } from './FoodFacts'
 import { FoodPicker } from './FoodPicker'
-import { Fold, watchList } from './motion'
+import { watchList } from './motion'
 import { DaySum } from './Today'
 import { Icon, PanelHeader, SwipeRow, toast, useNav } from './ui'
 
@@ -95,21 +96,16 @@ export function RecipeEditor({ recipe, isNew }: { recipe: Recipe; isNew?: boolea
             </button>
           </div>
         </section>
-        <Fold open={!!error} gap={28}>
-          <p className="st-note bad" role="alert">
-            {error}
-          </p>
-        </Fold>
-        <div className="fe-end">
+        {!isNew && (
+          <button className="danger-btn" onClick={remove}>
+            Delete meal
+          </button>
+        )}
+        <Cta error={error}>
           <button className="primary-btn" onClick={submit}>
             Save
           </button>
-          {!isNew && (
-            <button className="danger-btn" onClick={remove}>
-              Delete meal
-            </button>
-          )}
-        </div>
+        </Cta>
       </div>
     </>
   )

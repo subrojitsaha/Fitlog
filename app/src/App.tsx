@@ -1,30 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 import { today } from './lib/dates'
 import { AddActions } from './components/AddActions'
-import { FoodEditor } from './components/FoodEditor'
 import { Library, type SavedTab } from './components/Library'
 import { Settings } from './components/Settings'
 import { SkyGlow } from './components/SkyGlow'
 import { Today } from './components/Today'
-import { AddFood } from './components/AddFood'
+import { FoodForm } from './components/FoodForm'
 import { RecipeEditor } from './components/RecipeEditor'
 import { ScanFood } from './components/ScanFood'
-import { ScanToDiary } from './components/ScanToDiary'
 import { useBackupWarning } from './components/BackupPage'
 import { whenRestored } from './lib/backup'
 import { Icon, NavContext, Panel, Sheet, toast, ToastHost, useNavStack } from './components/ui'
 import { Swap } from './components/motion'
 import { playIcon } from './components/icons'
-import { uid, type MealSlot } from './lib/db'
-
-/** Guess the meal from the time of day, so the + button needs no extra choice. */
-function mealNow(): MealSlot {
-  const h = new Date().getHours()
-  if (h < 11) return 'breakfast'
-  if (h < 16) return 'lunch'
-  if (h < 19) return 'snacks'
-  return 'dinner'
-}
+import { uid } from './lib/db'
 
 type Tab = 'today' | 'library' | 'settings'
 
@@ -159,15 +148,15 @@ export default function App() {
           {tab === 'library' ? (
             <AddActions
               key="acts"
-              scan={{ label: 'Scan a label to My foods', onPick: (files) => api.push(<ScanFood files={files} />) }}
-              add={{ label: 'Create food', onTap: () => api.push(<FoodEditor />) }}
+              scan={{ label: 'Scan a label to My foods', onPick: (files) => api.push(<ScanFood files={files} ask={{ date, first: 'foods' }} />) }}
+              add={{ label: 'Add food to My foods', onTap: () => api.push(<FoodForm ask={{ date, first: 'foods' }} />) }}
               meal={{ on: savedTab === 'meals', onTap: () => api.push(<RecipeEditor recipe={{ id: uid(), name: '', items: [], servings: 1, updatedAt: 0 }} isNew />) }}
             />
           ) : (
             <AddActions
               key="acts"
-              scan={{ label: 'Scan a label to the diary', onPick: (files) => api.push(<ScanToDiary files={files} date={date} meal={mealNow()} />) }}
-              add={{ label: 'Add to diary', onTap: () => api.push(<AddFood date={date} meal={mealNow()} />) }}
+              scan={{ label: 'Scan a label to the diary', onPick: (files) => api.push(<ScanFood files={files} ask={{ date, first: 'diary' }} />) }}
+              add={{ label: 'Add to diary', onTap: () => api.push(<FoodForm ask={{ date, first: 'diary' }} />) }}
               meal={{ on: false, onTap: () => {} }}
             />
           )}

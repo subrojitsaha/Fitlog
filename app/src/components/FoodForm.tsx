@@ -2,11 +2,18 @@ import { useRef, useState, type ReactNode } from 'react'
 import { db, save, uid, type Food, type Serving } from '../lib/db'
 import { NUTRIENT_GROUPS, scale, withKcal, type NutrientKey, type Nutrients } from '../lib/nutrients'
 import type { LabelFood } from '../lib/ocr/label'
+import { matchScore } from '../lib/search'
+import { useFoods } from '../lib/live'
+import { logNew } from './AddFood'
+import { FoodFacts } from './FoodFacts'
+import { mealName } from './MealPick'
+import { Cta } from './Cta'
+import { MealSheet } from './MealSheet'
 import { AmountField } from './AmountField'
 import { MAIN, MoreGroup, NutrientLine } from './FoodEditor'
 import { Fold } from './motion'
 import { choice, GRAMS, isFine, servingStep, tidy, type Unit } from './units'
-import { NumberInput, PanelHeader, Segmented, toast, useNav } from './ui'
+import { Icon, NumberInput, PanelHeader, Segmented, toast, useNav } from './ui'
 
 export interface NewFood {
   food: Food
@@ -14,6 +21,11 @@ export interface NewFood {
   unit: Unit
   /** False when nobody said what a serving weighs: the food's grams are then only a stand-in. */
   weighed: boolean
+}
+/** Nobody chose a meal yet, so the end of the form asks where the food goes. `first` is the main button. */
+export interface Ask {
+  date: string
+  first: 'diary' | 'foods'
 }
 export type AddNewFood = (f: NewFood) => void
 
@@ -27,24 +39,30 @@ const STAND_IN = 100
 
 /**
  * A food that isn't in any list: typed in, or read from a label. Only the calories are needed.
- * Without `to` it goes to My foods and nowhere else. `pick` is the row that chooses the meal.
+ * With `to` the meal is known. With `ask` the two buttons at the end decide.
  */
-export function FoodForm({ to, name: typed = '', scan, top, pick, onAdd }: { to?: string; name?: string; scan?: Scanned; top?: ReactNode; pick?: ReactNode; onAdd?: AddNewFood }) {
+export function FoodForm({ to, name: typed = '', scan, top, ask, onAdd }: { to?: string; name?: string; scan?: Scanned; top?: ReactNode; ask?: Ask; onAdd?: AddNewFood }) {
   const nav = useNav()
   const [name, setName] = useState(scan?.name || typed)
   const [brand, setBrand] = useState(scan?.brand ?? '')
-  const [serving, setServing] = useState<Serving>(scan?.serving ?? { label: '1 serving', grams: 0 })
+  const [serving, setServing] = useState<Serving>(scan?.serving ?? { label: ask?.first === 'foods' ? '1 pack' : '1 serving', grams: 0 })
+  // Saving needs a weight, logging doesn't, so it is only asked for when it matters.
+  const [weigh, setWeigh] = useState(ask?.first === 'foods')
   const choices = [serving, GRAMS].map(choice)
   const start = scan ? firstAmount(scan) : { idx: 0, value: 1 }
   const [idx, setIdx] = useState(start.idx)
   const [value, setValue] = useState<number | undefined>(start.value)
   const { unit, count } = choices[idx]
+  const patch = (change: Partial<Serving>) => {
+    setServing({ ...serving, ...change })
+    setSame(false)
+  }
   const isG = idx === 1
   // The numbers belong to an amount. Change the amount and they follow.
   const [facts, setFacts] = useState<{ n: Nutrients; idx: number; value: number }>(
     scan ? (scan.per === '100g' ? { n: scan.n, idx: 1, value: 100 } : { n: scan.n, idx: 0, value: count }) : { n: {}, idx: 0, value: 1 },
   )
-  const [keep, setKeep] = useState(!to)
+  const [keep, setKeep] = useState(false)
   const [error, setError] = useState('')
   const busy = useRef(false)
 
@@ -55,25 +73,69 @@ export function FoodForm({ to, name: typed = '', scan, top, pick, onAdd }: { to?
   const factor = facts.idx === idx ? now / facts.value : serving.grams > 0 ? grams(idx, now) / grams(facts.idx, facts.value) : 1
   const shown = scale(facts.n, factor)
   const setNutrient = (k: NutrientKey, v: number | undefined) => {
+    setSame(false)
     const next = { ...shown }
     if (v == null) delete next[k]
     else next[k] = v
     setFacts({ n: next, idx, value: now })
   }
 
-  async function add() {
+  // Something you already have is quicker to pick than to type again.
+  const foods = useFoods()
+  const [from, setFrom] = useState<Food | null>(null)
+  /** False once the picked food's own details were changed: then it is a new food. */
+  const [same, setSame] = useState(true)
+  const term = name.trim()
+  const known = ask?.first === 'diary' && !scan && !from && term.length > 1 ? foods.map((f) => ({ f, s: matchScore(f.name, term) })).filter((x) => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 3).map((x) => x.f) : []
+  function use(f: Food) {
+    const sv = f.servings[0]
+    setFrom(f)
+    setSame(true)
+    setName(f.name)
+    setBrand(f.brand ?? '')
+    setServing(sv ?? { label: '1 serving', grams: 0 })
+    setFacts({ n: f.n, idx: 1, value: 100 })
+    setIdx(sv ? 0 : 1)
+    setValue(sv ? choice(sv).count : 100)
+  }
+
+  async function add(go?: 'diary' | 'foods', keep_ = keep) {
+    const keep = go === 'foods' || keep_
     if (busy.current) return
     if (!value) return setError(to ? 'Enter how much you had.' : 'Enter the amount.')
     const all = withKcal(shown)
     if (all.kcal == null) return setError('Enter the calories, or the macros.')
     const weighed = isG || serving.grams > 0
     if (keep && !name.trim()) return setError('Give it a name to save it.')
-    if (keep && !weighed) return setError(`Enter what ${serving.label || '1 serving'} weighs to save it.`)
+    if (keep && !weighed) {
+      setWeigh(true)
+      return setError(`Enter what ${serving.label || '1 serving'} weighs to save it.`)
+    }
+    if (go === 'diary')
+      return nav.push(
+        <MealSheet
+          date={ask!.date}
+          about={<>{name.trim() || 'Food'}, {Math.round(all.kcal)} cal</>}
+          canKeep={!(from?.mine && same) && !!name.trim() && weighed}
+          onPick={(meal, keep) => void finish(keep, async (f) => {
+            await logNew(f, ask!.date, meal)
+            toast(`Added to ${mealName(meal).toLowerCase()}`)
+          })}
+        />,
+        { sheet: true },
+      )
+    await finish(keep, go ? () => toast('Saved to My foods') : onAdd!)
+  }
+
+  async function finish(keep: boolean, done: (f: NewFood) => unknown) {
+    if (busy.current || !value) return
     busy.current = true
+    const all = withKcal(shown)
+    const weighed = isG || serving.grams > 0
     const sv = { label: serving.label.trim() || '1 serving', grams: serving.grams > 0 ? serving.grams : STAND_IN }
     const used: Unit = isG ? GRAMS : sv
     const total = (value / count) * used.grams
-    const food: Food = {
+    const food: Food = from && same ? { ...from, mine: keep || from.mine } : {
       id: uid(),
       name: name.trim() || 'Food',
       brand: brand.trim() || undefined,
@@ -83,25 +145,38 @@ export function FoodForm({ to, name: typed = '', scan, top, pick, onAdd }: { to?
       mine: keep,
       updatedAt: 0,
     }
-    const kept = keep ? await save(db.foods, food) : food
-    if (!to) toast('Saved to My foods')
-    onAdd?.({ food: kept, amount: tidy(value / count), unit: used, weighed })
-    nav.pop()
+    done({ food: keep ? await save(db.foods, food) : food, amount: tidy(value / count), unit: used, weighed })
+    nav[ask ? 'popAll' : 'pop']()
   }
 
   return (
     <>
-      <PanelHeader title={to ? 'Add food' : 'Create food'} />
+      <PanelHeader title="Add food" />
       <div className="panel-body st-page food-edit" onChange={() => setError('')}>
         {top}
         <div className="card st-lines">
           <label className="fe-text">
             <span>Name</span>
-            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Food name" />
+            <input value={name} onChange={(e) => {
+                setName(e.target.value)
+                setFrom(null)
+              }} placeholder="Food name" />
           </label>
+          <Fold open={known.length > 0}>
+            <div className="fe-known">
+              {known.map((f) => (
+                <button key={f.id} className="row" onClick={() => use(f)}>
+                  <FoodFacts name={f.name} sub={f.brand} n={scale(f.n, (f.servings[0]?.grams ?? 100) / 100)} />
+                </button>
+              ))}
+            </div>
+          </Fold>
           <label className="fe-text">
             <span>Brand</span>
-            <input value={brand} onChange={(e) => setBrand(e.target.value)} placeholder="Optional" />
+            <input value={brand} onChange={(e) => {
+                setBrand(e.target.value)
+                setSame(false)
+              }} placeholder="Optional" />
           </label>
         </div>
 
@@ -128,11 +203,11 @@ export function FoodForm({ to, name: typed = '', scan, top, pick, onAdd }: { to?
             label={`Amount, ${choices[idx].name}`}
             note={isG ? 'grams' : serving.grams > 0 ? `${tidy(grams(0, value ?? 0))}g in total` : choices[idx].name.toLowerCase()}
           />
-          <Fold open={!isG && (keep || serving.grams > 0)}>
+          <Fold open={!isG && (keep || weigh || serving.grams > 0)}>
             <div className="fe-weight">
-              <input value={serving.label} onChange={(e) => setServing({ ...serving, label: e.target.value })} aria-label="Serving name" placeholder="1 serving" />
+              <input value={serving.label} onChange={(e) => patch({ label: e.target.value })} aria-label="Serving name" placeholder="1 serving" />
               <span>weighs</span>
-              <NumberInput value={serving.grams || undefined} onChange={(v) => setServing({ ...serving, grams: v ?? 0 })} label="Serving weight in grams" placeholder="0" />
+              <NumberInput value={serving.grams || undefined} onChange={(v) => patch({ grams: v ?? 0 })} label="Serving weight in grams" placeholder="0" />
               <em>g</em>
             </div>
           </Fold>
@@ -153,7 +228,6 @@ export function FoodForm({ to, name: typed = '', scan, top, pick, onAdd }: { to?
           ))}
         </div>
 
-        {pick}
         {to && (
           <label className="card fe-keep">
             <span>Save to My foods</span>
@@ -161,16 +235,25 @@ export function FoodForm({ to, name: typed = '', scan, top, pick, onAdd }: { to?
             <i aria-hidden />
           </label>
         )}
-        <Fold open={!!error} gap={20}>
-          <p className="st-note bad" role="alert">
-            {error}
-          </p>
-        </Fold>
-        <div className="fe-end">
-          <button className="primary-btn" onClick={add}>
-            {to ? `Add to ${to}` : 'Save to My foods'}
-          </button>
-        </div>
+        <Cta error={error}>
+          {ask ? (
+            (ask.first === 'diary' ? (['foods', 'diary'] as const) : (['diary', 'foods'] as const)).map((go) => {
+              // Something already in My foods, left as it was, has nothing to save.
+              if (go === 'foods' && from?.mine && same) return null
+              return (
+                <button key={go} className={go === ask.first ? 'primary-btn' : 'second-btn'} aria-label={go === 'diary' ? 'Add to diary' : 'Save to My foods'} onClick={() => add(go)}>
+                  <Icon name={go === 'diary' ? 'plus' : 'bookmark'} size={20} />
+                  {go === ask.first ? (go === 'diary' ? 'Add to diary' : 'Save to My foods') : go === 'diary' ? 'Diary' : 'Save'}
+                </button>
+              )
+            })
+          ) : (
+            <button className="primary-btn" onClick={() => add()}>
+              <Icon name="plus" size={20} />
+              Add to {to}
+            </button>
+          )}
+        </Cta>
       </div>
     </>
   )
