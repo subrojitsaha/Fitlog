@@ -1,5 +1,6 @@
 import { MEAL_SLOTS, type MealSlot } from '../lib/db'
 import type { Nutrients } from '../lib/nutrients'
+import { MealArt } from './MealArt'
 import { MealMacros } from './MealMacros'
 import { Num } from './motion'
 import { Icon } from './ui'
@@ -45,7 +46,8 @@ export function AmountRows({ total, meal, setMeal }: { total?: Nutrients; meal?:
         </div>
       )}
       {meal && setMeal && (
-        <div className="es-row">
+        <div className="es-row es-meal">
+          <MealArt key={meal} meal={meal} />
           <span>Meal</span>
           <MealPick meal={meal} setMeal={setMeal} />
         </div>

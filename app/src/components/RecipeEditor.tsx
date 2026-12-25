@@ -103,7 +103,7 @@ export function RecipeEditor({ recipe, isNew }: { recipe: Recipe; isNew?: boolea
         )}
         <Cta error={error}>
           <button className="primary-btn" onClick={submit}>
-            Save
+            {isNew ? 'Save to My meals' : 'Save'}
           </button>
         </Cta>
       </div>

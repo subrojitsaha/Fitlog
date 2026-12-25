@@ -15,7 +15,8 @@ export function NutrientLine({ k, value, onChange }: { k: NutrientKey; value: nu
   return (
     <label className="st-line fe-line">
       <span>{d.label}</span>
-      <NumberInput value={value} onChange={onChange} placeholder="0" />
+      {/* Whole calories and one decimal from 10g up, as in every list. What is typed stays as typed. */}
+      <NumberInput value={value} onChange={onChange} placeholder="0" digits={k === 'kcal' ? 0 : (value ?? 0) >= 10 ? 1 : 2} />
       <em>{d.unit}</em>
     </label>
   )

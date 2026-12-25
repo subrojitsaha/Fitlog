@@ -323,16 +323,16 @@ export function Bar({ value, max, color, limit }: { value: number; max: number; 
 
 // ---------- Inputs ----------
 
-export function NumberInput({ value, onChange, placeholder, autoFocus, step = 'any', className, label }: { label?: string; value: number | undefined; onChange: (v: number | undefined) => void; placeholder?: string; autoFocus?: boolean; step?: string; className?: string }) {
-  const [text, setText] = useState(value == null ? '' : String(round(value)))
+export function NumberInput({ value, onChange, placeholder, autoFocus, step = 'any', className, label, digits = 2 }: { digits?: number; label?: string; value: number | undefined; onChange: (v: number | undefined) => void; placeholder?: string; autoFocus?: boolean; step?: string; className?: string }) {
+  const [text, setText] = useState(value == null ? '' : String(round(value, digits)))
   const last = useRef(value)
   useEffect(() => {
     // Scaling a value there and back leaves tiny differences; those must not rewrite what is being typed.
     if (value !== last.current && !(value != null && last.current != null && Math.abs(value - last.current) < 1e-6)) {
-      setText(value == null ? '' : String(round(value)))
+      setText(value == null ? '' : String(round(value, digits)))
       last.current = value
     }
-  }, [value])
+  }, [value, digits])
   return (
     <input
       className={className ?? 'input'}
@@ -357,8 +357,9 @@ export function NumberInput({ value, onChange, placeholder, autoFocus, step = 'a
   )
 }
 
-function round(v: number) {
-  return Math.round(v * 100) / 100
+function round(v: number, digits: number) {
+  const by = 10 ** digits
+  return Math.round(v * by) / by
 }
 
 export function Segmented<T extends string>({ options, value, onChange }: { options: { key: T; label: string }[]; value: T; onChange: (v: T) => void }) {

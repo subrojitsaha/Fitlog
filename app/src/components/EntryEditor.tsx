@@ -4,6 +4,7 @@ import { scale } from '../lib/nutrients'
 import { AmountField } from './AmountField'
 import { choice, isFine, servingStep, tidy, type Choice } from './units'
 import { AmountRows } from './MealPick'
+import { SheetHead } from './SheetParts'
 import { Segmented, toast, useNav } from './ui'
 
 /** A logged food: change how much was eaten or which meal it belongs to. Taking it out of the diary is a swipe on its row. */
@@ -45,13 +46,8 @@ export function EntryEditor({ entry }: { entry: Entry }) {
   }
 
   return (
-    <div className="sheet-body entry-sheet">
-      <div className="sheet-title">
-        <div>
-          <h2>{entry.name}</h2>
-          {entry.sub && <p>{entry.sub}</p>}
-        </div>
-      </div>
+    <div className="sheet-body">
+      <SheetHead title={entry.name} sub={entry.sub} />
 
       {choices.length > 1 && (
         <Segmented options={choices.map((c, i) => ({ key: String(i), label: c.name }))} value={String(idx)} onChange={(k) => changeUnit(Number(k))} />

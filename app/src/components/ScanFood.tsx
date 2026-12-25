@@ -3,6 +3,7 @@ import { useFoods } from '../lib/live'
 import { eaten, labelFood } from '../lib/ocr/label'
 import type { TextLine } from '../lib/ocr/engine'
 import { closeReader, openReader, readPhoto } from '../lib/ocr/reader'
+import { Cta } from './Cta'
 import { FoodForm, type AddNewFood, type Ask, type Scanned } from './FoodForm'
 import { Swap } from './motion'
 import { Icon, PanelHeader } from './ui'
@@ -123,13 +124,15 @@ export function ScanFood({ files, to, name = '', ask, onAdd }: { files: File[]; 
           {(to || ask?.first === 'diary') && <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} placeholder="How much? 40g, half a pack" aria-label="How much did you have" disabled={!!busy} />}
         </div>
         <p className="st-note" role="status">
-          <span key={busy || error} className="fade">
-            {busy || error || `One photo of the nutrition table, one of the front for the name.`}
+          <span key={busy} className="fade">
+            {busy || 'One photo of the nutrition table, one of the front for the name.'}
           </span>
         </p>
-        <button className="primary-btn" onClick={read} disabled={!!busy || !photos.length} aria-busy={!!busy}>
-          {busy ? 'Reading' : 'Fill in the details'}
-        </button>
+        <Cta error={error}>
+          <button className="primary-btn" onClick={read} disabled={!!busy || !photos.length} aria-busy={!!busy}>
+            {busy ? 'Reading' : 'Fill in the details'}
+          </button>
+        </Cta>
       </div>
     </>
   )

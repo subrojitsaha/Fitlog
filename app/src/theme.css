@@ -443,15 +443,10 @@
 }
 
 /* A logged food: one job first (how much), then what it adds up to. */
-.entry-sheet { display: flex; flex-direction: column; gap: 0; }
-.entry-sheet .sheet-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin: 0; }
-.entry-sheet .sheet-title > div { min-width: 0; }
-.entry-sheet .sheet-title h2 { font-size: 22px; line-height: 28px; }
-.entry-sheet .sheet-title p { margin: 2px 0 0; font-size: 15px; color: var(--ink-2); }
-:is(.entry-sheet, .fe-amount, .browse) .segmented { margin-top: 24px; border-radius: 26px; background: color-mix(in srgb, var(--primary) 9%, transparent); }
-:is(.entry-sheet, .fe-amount, .browse) .segmented button { min-width: 0; height: 44px; padding: 0 8px; border-radius: 22px; font-size: 15px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; }
-:is(.entry-sheet, .fe-amount, .browse) .segmented button.on { color: var(--ink); }
-:is(.entry-sheet, .fe-amount) .segmented + .es-amount { margin-top: 24px; }
+:is(.sheet-body, .fe-amount, .browse) .segmented { border-radius: 26px; background: color-mix(in srgb, var(--primary) 9%, transparent); }
+:is(.sheet-body, .fe-amount, .browse) .segmented button { min-width: 0; height: 44px; padding: 0 8px; border-radius: 22px; font-size: 15px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; }
+:is(.sheet-body, .fe-amount, .browse) .segmented button.on { color: var(--ink); }
+.fe-amount .segmented + .es-amount { margin-top: 24px; }
 .es-amount { display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; gap: 12px; margin: 32px 0; }
 .es-step { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 28px; color: var(--on-tint); background: var(--plus); transition: opacity 0.15s; }
 .es-step:disabled { opacity: 0.35; }
@@ -463,10 +458,6 @@
 .es-pick select { position: absolute; inset: 0; width: 100%; opacity: 0; font-size: 16px; }
 .es-pick:focus-within { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 8px; }
 .es-unit { line-height: 22px; font-size: 16px; font-weight: 500; color: var(--ink-2); }
-.es-rows { margin-bottom: 24px; }
-.es-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; font-size: 16px; font-weight: 500; border-top: 1px solid var(--hair); }
-.es-row > b { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.es-row .mh-pcf { margin: 0; font-size: 15px; }
 
 :root { --plus: #cfc6f8; --plus-on: #b9abf5; }
 @media (prefers-color-scheme: dark) { :root { --plus: #3b3059; --plus-on: #4d3f75; } }
@@ -490,7 +481,7 @@ h2.label { margin: 0 20px 12px; font-family: var(--text); font-size: 14px; font-
 .st-line .input { height: 44px; padding: 0 12px; border-radius: 14px; text-align: right; font-size: 16px; font-weight: 600; background: color-mix(in srgb, var(--primary) 10%, transparent); box-shadow: none; }
 .st-line em { font-style: normal; color: var(--ink-2); }
 .st-line strong { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
-.st-text, .st-sheet > p { margin: 0; font-size: 15px; font-weight: 450; line-height: 1.5; color: var(--ink-2); }
+.st-text { margin: 0; font-size: 15px; font-weight: 450; line-height: 1.5; color: var(--ink-2); }
 .st-note { margin: 0; font-size: 14px; font-weight: 500; line-height: 1.4; text-align: center; color: var(--ink-2); }
 .st-note.bad { color: var(--over-text); }
 .st-quiet { display: grid; place-items: center; min-height: 44px; font-size: 15px; font-weight: 600; color: var(--on-tint); cursor: pointer; }
@@ -498,17 +489,13 @@ h2.label { margin: 0 20px 12px; font-family: var(--text); font-size: 14px; font-
 .st-steps section + section { border-top: 1px solid var(--hair); }
 .st-steps section p { margin: 0 0 16px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
 .st-steps .ghost-btn { width: 100%; margin-bottom: 16px; }
-.st-sheet { gap: 12px; padding-bottom: 8px; }
-.st-sheet h2 { font-size: 22px; line-height: 28px; }
-.st-sheet .es-amount { margin: 20px 0 24px; }
-.st-sheet > p + .primary-btn { margin-top: 12px; }
 
 /* Plus slides away where it has nothing to add, and the tab bar moves to the middle. */
 
 /* Edit food: who it is, how much, then what's in that much. */
 .food-edit { gap: 24px; }
 .fe-text { display: grid; grid-template-columns: 72px 1fr; align-items: center; min-height: 60px; font-size: 16px; }
-.fe-text + .fe-text { border-top: 1px solid var(--hair); }
+:is(.fe-text, .fold) + .fe-text { border-top: 1px solid var(--hair); }
 .fe-text span { font-weight: 500; color: var(--ink-2); }
 .fe-text input { width: 100%; height: 44px; padding: 0; border: 0; background: none; font-size: 16px; font-weight: 600; color: var(--ink); text-align: right; }
 :is(.fe-amount, .browse) .segmented { margin-top: 0; }
@@ -588,33 +575,49 @@ h2.label { margin: 0 20px 12px; font-family: var(--text); font-size: 14px; font-
 .fl-plus { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -4px; border: 4px solid transparent; border-radius: 22px; color: var(--on-tint); background: var(--plus) padding-box; }
 .st-page .day-sum { background: var(--solid-card); box-shadow: none; }
 .meal-edit { gap: 28px; }
-.fe-end { display: grid; gap: 12px; margin-top: 4px; }
 /* The buttons of a form: they float at the bottom like the navigation, the page fades out behind. */
 .cta { position: sticky; z-index: 4; bottom: 0; margin: 0 -16px; padding: 0 16px max(16px, calc(var(--safe-bottom) + 4px)); }
 .cta::before { content: ''; position: absolute; z-index: -1; inset: -36px 0 0; background: linear-gradient(transparent, var(--bg) 40px); pointer-events: none; }
-.panel-body:has(> .cta) { padding-bottom: 0; }
+.panel-body:has(> .cta) { min-height: calc(100dvh - var(--safe-top) - 82px); padding-bottom: 0; }
+/* On a short page the buttons still sit at the bottom, where they are on every other page. */
+.panel-body > .cta { margin-top: auto; }
 .cta .st-note { margin: 0 0 14px; }
 .cta-row { display: flex; gap: 10px; }
-.cta-row button { display: flex; align-items: center; justify-content: center; gap: 8px; height: 56px; padding: 0 22px; border-radius: 28px; font-size: 17px; font-weight: 600; white-space: nowrap; }
-.cta-row .primary-btn { flex: 1; min-width: 0; padding: 0 12px; }
+.cta-row button { flex: 1; min-width: 0; height: 56px; padding: 0 4px; border-radius: 28px; font-size: 17px; font-weight: 600; white-space: nowrap; }
 @media (max-width: 350px) {
-  .cta-row .second-btn { padding: 0 16px; }
-  .ms .fe-keep > .ic { display: none; }
+  .cta-row button:not(:only-child) { font-size: 15px; }
 }
-.second-btn { flex: none; color: var(--on-tint); background: color-mix(in srgb, var(--primary) 24%, var(--bg)); transition: transform 0.3s var(--glide), opacity 0.25s ease; }
+.second-btn { color: var(--on-tint); background: color-mix(in srgb, var(--primary) 24%, var(--bg)); transition: transform 0.3s var(--glide), opacity 0.25s ease; }
 .second-btn:active { opacity: 0.7; transform: scale(0.97); }
 .fe-known { margin: 0 0 8px; padding: 0 16px; border-radius: 22px; background: color-mix(in srgb, var(--primary) 12%, transparent); }
 .fe-known .row { gap: 16px; padding: 12px 0; border-radius: 0; background: none; box-shadow: none; }
 .fe-known .sv-side { display: grid; gap: 4px; flex: none; text-align: right; }
 .fe-known .row + .row { border-top: 1px solid var(--hair); }
 
-/* Which meal: heading, meals, saving and the button are four separate groups. */
-.ms { display: grid; gap: 24px; padding: 12px 20px 8px; }
-.ms header { display: grid; gap: 6px; text-align: center; }
-.ms h2 { margin: 0; font-size: 24px; line-height: 30px; }
-.ms header p { margin: 0; font-size: 15px; font-weight: 500; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Bottom sheets: a centred heading, separate groups on their own tiles, one button. All of them, so a new one needs nothing extra. */
+.sheet-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 12px 20px 8px; }
+.sheet-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; text-align: center; }
+.sheet-head h2 { margin: 0; font-size: 24px; line-height: 30px; text-wrap: balance; overflow-wrap: anywhere; }
+.sheet-head p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; margin: 0; font-size: 15px; font-weight: 500; line-height: 1.45; color: var(--ink-2); overflow: hidden; text-wrap: balance; }
+.sheet-body .es-amount { margin: 4px 0; }
+.es-rows { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.es-row { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; padding: 0 18px; border-radius: 26px; font-size: 16px; font-weight: 500; background: var(--tile); }
+.es-row > b { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.es-row .mh-pcf { margin: 0; font-size: 15px; }
+.es-meal { gap: 12px; }
+.es-meal > span { flex: 1; }
+.es-meal .art { flex: none; width: 28px; height: 28px; }
+.es-meal .es-pick { position: static; }
+.es-source { min-height: 72px; }
+.es-source > span { display: grid; gap: 2px; font-size: 14px; line-height: 1.4; color: var(--ink-2); }
+.es-source b { font-size: 16px; font-weight: 600; color: var(--ink); }
+.es-source em { flex: none; font-size: 14px; font-style: normal; color: var(--ink-2); }
+.sheet-body .fe-keep { min-height: 60px; padding: 0 18px; border-radius: 26px; background: var(--tile); }
+.primary-btn { height: 56px; border-radius: 28px; font-size: 17px; font-weight: 600; }
+
+/* Which meal. */
 .ms-meals { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.ms-meals button { position: relative; display: grid; justify-items: start; gap: 4px; padding: 18px; border-radius: 26px; text-align: left; color: var(--ink); background: var(--ms-tile); box-shadow: inset 0 0 0 2px transparent; transition: background 0.3s ease, box-shadow 0.3s ease, transform 0.3s var(--glide); }
+.ms-meals button { position: relative; display: grid; justify-items: start; gap: 4px; padding: 18px; border-radius: 26px; text-align: left; color: var(--ink); background: var(--tile); box-shadow: inset 0 0 0 2px transparent; transition: background 0.3s ease, box-shadow 0.3s ease, transform 0.3s var(--glide); }
 .ms-meals button:active { transform: scale(0.97); }
 .ms-meals .art { margin-bottom: 12px; }
 .ms-meals b { font-size: 17px; font-weight: 600; line-height: 1.3; }
@@ -622,13 +625,9 @@ h2.label { margin: 0 20px 12px; font-family: var(--text); font-size: 14px; font-
 .ms-meals i { position: absolute; top: 16px; right: 16px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: var(--on-primary); background: var(--primary); opacity: 0; transform: scale(0.4); transition: opacity 0.25s ease, transform 0.35s var(--glide); }
 .ms-meals [aria-checked='true'] { background: color-mix(in srgb, var(--primary) 26%, transparent); box-shadow: inset 0 0 0 2px var(--primary); }
 .ms-meals [aria-checked='true'] i { opacity: 1; transform: none; }
-.ms .fe-keep { gap: 12px; padding: 0 18px; border-radius: 26px; background: var(--ms-tile); }
-.ms .fe-keep > .ic { flex: none; color: var(--on-tint); }
-.ms .fe-keep span { flex: 1; }
-.ms .primary-btn { height: 56px; border-radius: 28px; font-size: 17px; font-weight: 600; }
-.ms { --ms-tile: rgba(255, 255, 255, 0.62); }
+.sheet { --tile: rgba(255, 255, 255, 0.62); }
 @media (prefers-color-scheme: dark) {
-  .ms { --ms-tile: rgba(255, 255, 255, 0.06); }
+  .sheet { --tile: rgba(255, 255, 255, 0.06); }
 }
 .danger-btn { height: 48px; font-size: 16px; color: var(--over-text); }
 
@@ -710,7 +709,7 @@ h2.label { margin: 0 20px 12px; font-family: var(--text); font-size: 14px; font-
 .ic.play .i-body { animation-name: i-jolt; }
 .ic.play .i-lens { animation-name: i-shut; }
 .ic.play .i-mark { animation-name: i-mark; }
-:is(.es-keep .play, .fe-keep:has(input:checked)) .i-mark { fill: currentColor; }
+.fe-keep:has(input:checked) .i-mark { fill: currentColor; }
 .ic.play .i-spin { animation-name: i-spin; animation-duration: 0.9s; }
 .ic .i-lid { transform-origin: 4.5px 7px; }
 .ic.play .i-lid, .swipe-del[tabindex='0'] .i-lid { animation: i-lid 0.7s ease-in-out; }
@@ -779,11 +778,9 @@ h2.label { margin: 0 20px 12px; font-family: var(--text); font-size: 14px; font-
 .fl-quick { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fl-add small { flex: none; font-size: 14px; font-weight: 500; color: var(--muted); }
 .fl-empty { margin: 0; padding: 24px 0; font-size: 15px; font-weight: 500; text-align: center; color: var(--ink-2); }
-.es-keep { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -6px -10px 0 0; color: var(--on-tint); }
-.entry-sheet .sheet-title p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
 /* Quick add: calories first, the rest if known. */
-.search .search-close { background: none; }
+.search .search-close { width: 44px; height: 44px; margin-right: -4px; background: none; }
 @media (max-width: 350px) { .fl-add small { display: none; } }
 
 /* Add to diary: the meal is the title, and changing it is one tap. */
@@ -805,8 +802,10 @@ h2.label { margin: 0 20px 12px; font-family: var(--text); font-size: 14px; font-
 .browse.has-tray { padding-bottom: calc(var(--safe-bottom) + 184px); }
 
 /* Save switch at the end of the form. */
-.fe-keep { position: relative; display: flex; align-items: center; justify-content: space-between; min-height: 64px; padding: 0 20px; border-radius: 30px; font-size: 16px; font-weight: 500; background: var(--solid-card); box-shadow: none; }
+.fe-keep { position: relative; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 20px; border-radius: 30px; font-size: 16px; font-weight: 500; background: var(--solid-card); box-shadow: none; }
 .fe-meal { display: flex; align-items: center; justify-content: space-between; min-height: 64px; padding: 0 20px; border-radius: 30px; font-size: 16px; font-weight: 500; background: var(--solid-card); box-shadow: none; }
+.fe-keep > .ic { flex: none; color: var(--on-tint); }
+.fe-keep > span { flex: 1; }
 .fe-keep input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; }
 .fe-keep i { flex: none; width: 52px; height: 32px; padding: 3px; border-radius: 16px; background: color-mix(in srgb, var(--ink) 18%, transparent); transition: background 0.25s; }
 .fe-keep i::before { content: ''; display: block; width: 26px; height: 26px; border-radius: 13px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); transition: transform 0.3s var(--glide); }
@@ -847,3 +846,33 @@ h2.label { margin: 0 20px 12px; font-family: var(--text); font-size: 14px; font-
 .bk-steps ol { margin: 0 0 16px; padding-left: 20px; display: grid; gap: 12px; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
 .bk-steps .ghost-btn { width: 100%; }
 .bk-file label.row { cursor: pointer; }
+
+/* Lone fields in Settings match the cards and their small names. */
+.field { gap: 12px; }
+.field > span { margin: 0 20px; font-size: 14px; font-weight: 500; line-height: 1.3; color: var(--muted); }
+.field > .input { height: 60px; padding: 0 20px; border-radius: 30px; font-size: 16px; font-weight: 500; background: var(--solid-card); box-shadow: none; }
+.fe-weight .input { box-shadow: none; }
+.nu-toggle h3 { font-family: var(--text); font-size: 16px; font-weight: 600; letter-spacing: normal; }
+.st-page .ghost-btn { min-height: 48px; border-radius: 24px; font-size: 15px; color: var(--on-tint); background: color-mix(in srgb, var(--primary) 14%, transparent); box-shadow: none; }
+.tray-info span { font-size: 14px; }
+.tray-done { height: 44px; border-radius: 22px; font-size: 15px; font-weight: 600; }
+.settings .row-title { white-space: normal; }
+.settings .row-sub { white-space: normal; }
+@media (max-width: 350px) {
+  .es-input.long, .st-page .es-input.long { font-size: 38px; }
+  .fe-keep > .ic { display: none; }
+  .cal-head { justify-content: flex-start; }
+}
+.es-source { padding-block: 12px; }
+.st-note { text-wrap: balance; }
+.st-page .es-input { height: 44px; }
+/* Small arrows keep their look but take a finger. */
+.day-switch button { position: relative; }
+.day-switch button::after { content: ''; position: absolute; inset: 0 -4px; }
+.nu-note { text-align: center; text-wrap: balance; }
+/* Messages stand apart from the cards they float over, and a long one wraps. */
+.toast { box-sizing: border-box; width: max-content; max-width: calc(100vw - 32px); min-height: 48px; padding: 0 20px; border-radius: 24px; font-size: 15px; font-weight: 500; line-height: 1.35; white-space: normal; text-wrap: balance; }
+.toast button { flex: none; min-height: 48px; margin: 0 -20px 0 -8px; padding: 0 20px 0 8px; font-size: 15px; font-weight: 600; }
+@media (prefers-color-scheme: dark) {
+  .toast { background: var(--graphite-2); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45); }
+}

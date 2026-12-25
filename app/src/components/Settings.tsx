@@ -7,7 +7,9 @@ import { useGoals } from '../lib/stats'
 import { syncSheet } from '../lib/sheet'
 import { BackupPage, useBackupWord } from './BackupPage'
 import { AmountField } from './AmountField'
+import { Cta } from './Cta'
 import { Fold } from './motion'
+import { SheetHead } from './SheetParts'
 import { Icon, NumberInput, PanelHeader, toast, useNav } from './ui'
 
 /**
@@ -111,20 +113,20 @@ function GoalsPage({ goals }: { goals: Goals }) {
           {row('carbs', 'Carbs')}
           {row('fat', 'Fat')}
         </div>
-        <p className={`st-note${total === 100 ? '' : ' bad'}`} role="status">
-          {total === 100 ? 'Share of your calories. The grams follow.' : `These add up to ${total}%. Make it 100% to save.`}
-        </p>
-        <button
-          className="primary-btn"
-          disabled={total !== 100 || !kcal}
-          onClick={async () => {
-            await saveGoals(goals, { kcal: kcal!, pct: split, ...grams })
-            toast('Goals saved')
-            nav.pop()
-          }}
-        >
-          Save
-        </button>
+        <p className="st-note">Share of your calories. The grams follow.</p>
+        <Cta error={total === 100 ? '' : `These add up to ${total}%. Make it 100% to save.`}>
+          <button
+            className="primary-btn"
+            disabled={total !== 100 || !kcal}
+            onClick={async () => {
+              await saveGoals(goals, { kcal: kcal!, pct: split, ...grams })
+              toast('Goals saved')
+              nav.pop()
+            }}
+          >
+            Save
+          </button>
+        </Cta>
       </div>
     </>
   )
@@ -174,9 +176,8 @@ function BurnedShare({ goals }: { goals: Goals }) {
 
 function SettingSheet({ title, body, children }: { title: string; body?: string; children?: ReactNode }) {
   return (
-    <div className="sheet-body st-sheet">
-      <h2>{title}</h2>
-      {body && <p>{body}</p>}
+    <div className="sheet-body">
+      <SheetHead title={title} sub={body} />
       {children}
     </div>
   )
@@ -224,9 +225,6 @@ function SheetPage({ link, checked }: { link: string; checked: number }) {
             {msg || `Last checked ${new Date(last).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}`}
           </p>
         )}
-        <button className="primary-btn" disabled={!url.trim() || busy} onClick={pull}>
-          {busy ? 'Checking' : form ? 'Save and connect' : 'Check now'}
-        </button>
         {saved && (
           <button
             className="st-quiet"
@@ -238,6 +236,11 @@ function SheetPage({ link, checked }: { link: string; checked: number }) {
             {editing ? 'Cancel' : 'Change sheet link'}
           </button>
         )}
+        <Cta>
+          <button className="primary-btn" disabled={!url.trim() || busy} onClick={pull}>
+            {busy ? 'Checking' : form ? 'Save and connect' : 'Check now'}
+          </button>
+        </Cta>
       </div>
     </>
   )
@@ -277,18 +280,20 @@ function HealthPage() {
           <span>Web app URL, also used for backup and renames</span>
           <input className="input" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://script.google.com/macros/s/…/exec" inputMode="url" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
         </label>
-        <button
-          className="primary-btn"
-          onClick={async () => {
-            await setSetting('stepsShortcut', name.trim() || 'Fitlog steps')
-            await setSetting('scriptUrl', url.trim())
-            void backUp()
-            toast('Saved')
-            nav.pop()
-          }}
-        >
-          Save
-        </button>
+        <Cta>
+          <button
+            className="primary-btn"
+            onClick={async () => {
+              await setSetting('stepsShortcut', name.trim() || 'Fitlog steps')
+              await setSetting('scriptUrl', url.trim())
+              void backUp()
+              toast('Saved')
+              nav.pop()
+            }}
+          >
+            Save
+          </button>
+        </Cta>
       </div>
     </>
   )
@@ -314,11 +319,26 @@ export function copy(text: string, what: string) {
   )
 }
 
+const SOURCES = [
+  ['Indian ingredients', 'Indian Food Composition Tables 2017', 'Offline'],
+  ['Packaged foods', 'Open Food Facts', 'Online'],
+  ['Generic foods', 'USDA FoodData Central', 'Online'],
+]
+
 function AboutData() {
   return (
-    <SettingSheet
-      title="Where food data comes from"
-      body="Your own foods come first. Indian ingredients come from IFCT 2017 (National Institute of Nutrition) and work offline. Packaged products come from Open Food Facts and generic foods from USDA FoodData Central, both searched online."
-    />
+    <SettingSheet title="Where food data comes from" body="Your own foods always come first in a search.">
+      <ul className="es-rows">
+        {SOURCES.map(([name, from, where]) => (
+          <li key={name} className="es-row es-source">
+            <span>
+              <b>{name}</b>
+              {from}
+            </span>
+            <em>{where}</em>
+          </li>
+        ))}
+      </ul>
+    </SettingSheet>
   )
 }

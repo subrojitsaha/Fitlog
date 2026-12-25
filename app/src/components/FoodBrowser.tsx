@@ -131,7 +131,7 @@ export function FoodBrowser({ onAdd, onOpen, onNew, to, meals }: { onAdd: (f: Fo
         {group('Recent', recentHits.map(foodLine(usualPortion)))}
         {group('Indian ingredients', ifct.filter((f) => !known.has(f.id)).map(foodLine(onePortion)))}
         {group('Packaged foods', (online?.off ?? []).filter((f) => !known.has(f.id)).map(foodLine(onePortion)))}
-        {group('USDA', (online?.usda ?? []).filter((f) => !known.has(f.id)).map(foodLine(onePortion)))}
+        {group('Generic foods', (online?.usda ?? []).filter((f) => !known.has(f.id)).map(foodLine(onePortion)))}
         {none && (
           <p className="st-note" role="status">
             {online.failed ? 'The online search did not work. Try again in a moment.' : 'Nothing found online.'}

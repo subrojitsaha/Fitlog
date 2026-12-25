@@ -8,12 +8,13 @@ import { logNew } from './AddFood'
 import { FoodFacts } from './FoodFacts'
 import { mealName } from './MealPick'
 import { Cta } from './Cta'
+import { KeepSwitch } from './SheetParts'
 import { MealSheet } from './MealSheet'
 import { AmountField } from './AmountField'
 import { MAIN, MoreGroup, NutrientLine } from './FoodEditor'
 import { Fold } from './motion'
 import { choice, GRAMS, isFine, servingStep, tidy, type Unit } from './units'
-import { Icon, NumberInput, PanelHeader, Segmented, toast, useNav } from './ui'
+import { NumberInput, PanelHeader, Segmented, toast, useNav } from './ui'
 
 export interface NewFood {
   food: Food
@@ -229,27 +230,20 @@ export function FoodForm({ to, name: typed = '', scan, top, ask, onAdd }: { to?:
         </div>
 
         {to && (
-          <label className="card fe-keep">
-            <span>Save to My foods</span>
-            <input type="checkbox" role="switch" checked={keep} onChange={(e) => setKeep(e.target.checked)} />
-            <i aria-hidden />
-          </label>
+          <KeepSwitch label="Save to My foods" on={keep} onChange={setKeep} />
         )}
         <Cta error={error}>
           {ask ? (
-            (ask.first === 'diary' ? (['foods', 'diary'] as const) : (['diary', 'foods'] as const)).map((go) => {
+            (['foods', 'diary'] as const).map((go) =>
               // Something already in My foods, left as it was, has nothing to save.
-              if (go === 'foods' && from?.mine && same) return null
-              return (
-                <button key={go} className={go === ask.first ? 'primary-btn' : 'second-btn'} aria-label={go === 'diary' ? 'Add to diary' : 'Save to My foods'} onClick={() => add(go)}>
-                  <Icon name={go === 'diary' ? 'plus' : 'bookmark'} size={20} />
-                  {go === ask.first ? (go === 'diary' ? 'Add to diary' : 'Save to My foods') : go === 'diary' ? 'Diary' : 'Save'}
+              go === 'foods' && from?.mine && same ? null : (
+                <button key={go} className={go === ask.first ? 'primary-btn' : 'second-btn'} onClick={() => add(go)}>
+                  {go === 'diary' ? 'Add to diary' : 'Save to My foods'}
                 </button>
-              )
-            })
+              ),
+            )
           ) : (
             <button className="primary-btn" onClick={() => add()}>
-              <Icon name="plus" size={20} />
               Add to {to}
             </button>
           )}

@@ -4,6 +4,7 @@ import { MEAL_SLOTS, type MealSlot } from '../lib/db'
 import { totals, useEntries } from '../lib/stats'
 import { MealArt } from './MealArt'
 import { mealName, mealNow } from './MealPick'
+import { KeepSwitch, SheetHead } from './SheetParts'
 import { Icon, useNav } from './ui'
 
 /** The last step of adding: which meal. The likely one is already picked, so most days it is one tap on the button. */
@@ -13,14 +14,16 @@ export function MealSheet({ date, about, canKeep, onPick }: { date: string; abou
   const [meal, setMeal] = useState<MealSlot>(mealNow)
   const [keep, setKeep] = useState(false)
   return (
-    <div className="sheet-body ms">
-      <header>
-        <h2>Add to diary</h2>
-        <p>
-          {about}
-          {date !== today() && `, ${friendlyDate(date)}`}
-        </p>
-      </header>
+    <div className="sheet-body">
+      <SheetHead
+        title="Add to diary"
+        sub={
+          <>
+            {about}
+            {date !== today() && `, ${friendlyDate(date)}`}
+          </>
+        }
+      />
 
       <div className="ms-meals" role="radiogroup" aria-label="Meal">
         {MEAL_SLOTS.map((m) => {
@@ -38,14 +41,7 @@ export function MealSheet({ date, about, canKeep, onPick }: { date: string; abou
         })}
       </div>
 
-      {canKeep && (
-        <label className="fe-keep">
-          <Icon name="bookmark" size={22} />
-          <span>Also save to My foods</span>
-          <input type="checkbox" role="switch" checked={keep} onChange={(e) => setKeep(e.target.checked)} />
-          <i aria-hidden />
-        </label>
-      )}
+      {canKeep && <KeepSwitch label="Also save to My foods" on={keep} onChange={setKeep} />}
 
       <button
         className="primary-btn"
