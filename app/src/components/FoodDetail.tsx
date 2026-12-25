@@ -3,13 +3,13 @@ import { db, save, uid, type Entry, type Food, type MealSlot } from '../lib/db'
 import { scale } from '../lib/nutrients'
 import { AmountField } from './AmountField'
 import { AmountRows } from './MealPick'
-import { choice, GRAMS, isFine, servingStep, tidy, type Unit } from './units'
+import { amountNote, choice, GRAMS, isFine, servingStep, tidy, unitsOf, type Unit } from './units'
 import { KeepSwitch, SheetHead } from './SheetParts'
 import { Segmented, useNav } from './ui'
 
 /** What + adds: the last portion logged, else one serving, else 100g. */
 export function usualPortion(food: Food): { amount: number; unit: Unit } {
-  const last = [...food.servings, GRAMS].find((u) => u.label === food.lastUnit)
+  const last = unitsOf(food.servings).find((u) => u.label === food.lastUnit)
   if (last && food.lastAmount) return { amount: food.lastAmount, unit: last }
   return onePortion(food)
 }
@@ -47,7 +47,7 @@ export async function logFood(food: Food, date: string, meal: MealSlot, amount: 
 export function PortionSheet({ food, to, onAdd }: { food: Food; to: string; onAdd: (amount: number, unit: Unit) => void }) {
   const nav = useNav()
   const [kept, setKept] = useState(food.mine)
-  const choices = [...food.servings, GRAMS].map(choice)
+  const choices = unitsOf(food.servings).map(choice)
   const usual = usualPortion(food)
   const first = Math.max(0, choices.findIndex((c) => c.unit.label === usual.unit.label))
   const [idx, setIdx] = useState(first)
@@ -84,7 +84,7 @@ export function PortionSheet({ food, to, onAdd }: { food: Food; to: string; onAd
         step={fine ? 10 : servingStep}
         least={fine ? 1 : 0.5}
         label={`Amount, ${name}`}
-        note={unit.label === 'g' ? 'grams' : `${Math.round(amount * unit.grams)}g in total`}
+        note={amountNote(choices[idx], amount)}
       />
       <AmountRows total={scale(food.n, (amount * unit.grams) / 100)} />
       {!food.mine && <KeepSwitch label="Save to My foods" on={kept} onChange={(on) => void keep(on)} />}

@@ -1,6 +1,7 @@
 export interface Unit {
   label: string
   grams: number
+  guess?: true
 }
 
 /** A unit as the amount control shows it. */
@@ -12,6 +13,12 @@ export interface Choice {
 }
 
 export const GRAMS: Unit = { label: 'g', grams: 1 }
+
+/** The ways a food can be counted. Grams only when its weight is known. */
+export const unitsOf = (servings: Unit[]): Unit[] => (servings.some((s) => s.guess) ? servings : [...servings, GRAMS])
+
+/** The line under an amount: its weight, or just the unit when the weight isn't known. */
+export const amountNote = (c: Choice, amount: number) => (c.unit.label === 'g' ? 'grams' : c.unit.guess || !(c.unit.grams > 0) ? plural(tidy(amount * c.count), c.name.toLowerCase()) : `${Math.round(amount * c.unit.grams)}g in total`)
 
 export function choice(unit: Unit): Choice {
   if (unit.label === 'g') return { unit, name: 'Grams', count: 1 }
@@ -29,4 +36,6 @@ export const servingStep = (dir: 1 | -1, v: number) => (dir > 0 && v < 1 ? 1 : v
 export const tidy = (v: number) => Math.round(v * 100) / 100
 
 /** "1 pack", "2 packs". Sizes and spoon measures stay as they are. */
-export const many = (v: number, name: string) => `${v} ${name}${v > 1 && !/(s|ml|tbsp|tsp|small|medium|large|\W)$/.test(name) ? 's' : ''}`
+export const many = (v: number, name: string) => `${v} ${plural(v, name)}`
+
+const plural = (v: number, name: string) => (v > 1 && !/(s|ml|tbsp|tsp|small|medium|large|\W)$/.test(name) ? `${name}s` : name)

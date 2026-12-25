@@ -20,7 +20,7 @@ export async function logMeal(recipe: Recipe, factor: number, date: string, meal
 
 /** Put a food that isn't in any list into the diary. */
 export async function logNew({ food, amount, unit, weighed }: NewFood, date: string, meal: MealSlot) {
-  if (weighed) return void (await logFood(food, date, meal, amount, unit))
+  if (weighed || food.mine) return void (await logFood(food, date, meal, amount, unit))
   // Without a weight there is nothing to reuse: only the diary gets it.
   await save(db.entries, { id: uid(), date, meal, name: food.name, sub: food.brand, source: 'quick', amount, unit: unit.label, gramsPerUnit: null, per: scale(food.n, unit.grams / 100), createdAt: Date.now(), updatedAt: 0 })
 }

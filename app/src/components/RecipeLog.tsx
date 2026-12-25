@@ -12,6 +12,8 @@ import { Segmented, useNav } from './ui'
 export function RecipeLog({ recipe, date, meal }: { recipe: Recipe; date: string; meal: MealSlot }) {
   const nav = useNav()
   const weight = recipeGrams(recipe)
+  /** A food without a known weight means the meal has none either. */
+  const weighed = !recipe.items.some((i) => i.servings?.some((s) => s.guess))
   const [mode, setMode] = useState<'serving' | 'g'>('serving')
   const [value, setValue] = useState<number | undefined>(1)
   const grams = mode === 'g'
@@ -19,18 +21,20 @@ export function RecipeLog({ recipe, date, meal }: { recipe: Recipe; date: string
   return (
     <div className="sheet-body">
       <SheetHead title={recipe.name} sub={recipe.items.map((i) => i.name).join(', ')} />
-      <Segmented
-        options={[
-          { key: 'serving', label: 'Serving' },
-          { key: 'g', label: 'Grams' },
-        ]}
-        value={mode}
-        onChange={(m) => {
-          if (m === mode) return
-          setMode(m)
-          setValue(m === 'g' ? Math.round(weight) : 1)
-        }}
-      />
+      {weighed && (
+        <Segmented
+          options={[
+            { key: 'serving', label: 'Serving' },
+            { key: 'g', label: 'Grams' },
+          ]}
+          value={mode}
+          onChange={(m) => {
+            if (m === mode) return
+            setMode(m)
+            setValue(m === 'g' ? Math.round(weight) : 1)
+          }}
+        />
+      )}
       <AmountField
         value={value}
         onChange={setValue}
@@ -38,7 +42,7 @@ export function RecipeLog({ recipe, date, meal }: { recipe: Recipe; date: string
         step={grams ? 10 : servingStep}
         least={grams ? 1 : 0.5}
         label={grams ? 'Amount, Grams' : 'Amount, Serving'}
-        note={grams ? 'grams' : `${Math.round(tidy(factor * weight))}g in total`}
+        note={grams ? 'grams' : !weighed ? 'serving' : `${Math.round(tidy(factor * weight))}g in total`}
       />
       <AmountRows total={scale(recipeTotal(recipe), factor)} />
       <button
