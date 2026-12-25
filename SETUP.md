@@ -33,15 +33,15 @@ What you type into the app is stored on your phone only, unless you connect the 
 
 ## 3. Scan your first food
 
-1. On Home, tap the plus button and pick the meal at the top.
-2. Tap **Scan** and take or choose up to three photos. Use one of the nutrition table, and one of the front of the pack for the name.
-3. Write how much you had, for example `40g` or `half a pack`.
-4. Tap **Fill in the details** and check the numbers against the pack. The name and brand are a guess, so check those too.
-5. Turn on **Save to My foods** if you eat it often, then tap the **Add to** button.
+1. On Home, tap the camera in the bottom bar and take or choose up to three photos. Use one of the nutrition table, and one of the front of the pack for the name.
+2. Write how much you had, for example `40g` or `half a pack`.
+3. Tap **Fill in the details** and check the numbers against the pack. The name and brand are a guess, so check those too.
+4. Tap **Add to diary** and pick the meal. Turn on **Also save to My foods** if you eat it often.
+5. Tap **Add to lunch**, or whichever meal you picked.
 
 The photos are read on your phone and aren't sent anywhere. The first scan downloads the reader, about 10 MB, so do it with internet. After that it works offline.
 
-If a photo can't be read, take it closer, flat and without glare. For food without a label, tap **Add** and type the values in. Only the calories are needed.
+If a photo can't be read, take it closer, flat and without glare. For food without a label, tap the plus in the bottom bar and type the values in.
 
 ## 4. Make your food sheet (optional)
 
