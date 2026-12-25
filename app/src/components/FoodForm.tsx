@@ -6,7 +6,7 @@ import { AmountField } from './AmountField'
 import { MAIN, MoreGroup, NutrientLine } from './FoodEditor'
 import { Fold } from './motion'
 import { choice, GRAMS, isFine, servingStep, tidy, type Unit } from './units'
-import { NumberInput, PanelHeader, Segmented, useNav } from './ui'
+import { NumberInput, PanelHeader, Segmented, toast, useNav } from './ui'
 
 export interface NewFood {
   food: Food
@@ -25,8 +25,11 @@ export interface Scanned extends LabelFood {
 /** A serving of unknown weight is stored as if it weighed this. */
 const STAND_IN = 100
 
-/** A food that isn't in any list: typed in, or read from a label. Only the calories are needed. */
-export function FoodForm({ to, name: typed = '', scan, top, onAdd }: { to: string; name?: string; scan?: Scanned; top?: ReactNode; onAdd: AddNewFood }) {
+/**
+ * A food that isn't in any list: typed in, or read from a label. Only the calories are needed.
+ * Without `to` it goes to My foods and nowhere else. `pick` is the row that chooses the meal.
+ */
+export function FoodForm({ to, name: typed = '', scan, top, pick, onAdd }: { to?: string; name?: string; scan?: Scanned; top?: ReactNode; pick?: ReactNode; onAdd?: AddNewFood }) {
   const nav = useNav()
   const [name, setName] = useState(scan?.name || typed)
   const [brand, setBrand] = useState(scan?.brand ?? '')
@@ -41,7 +44,7 @@ export function FoodForm({ to, name: typed = '', scan, top, onAdd }: { to: strin
   const [facts, setFacts] = useState<{ n: Nutrients; idx: number; value: number }>(
     scan ? (scan.per === '100g' ? { n: scan.n, idx: 1, value: 100 } : { n: scan.n, idx: 0, value: count }) : { n: {}, idx: 0, value: 1 },
   )
-  const [keep, setKeep] = useState(false)
+  const [keep, setKeep] = useState(!to)
   const [error, setError] = useState('')
   const busy = useRef(false)
 
@@ -60,7 +63,7 @@ export function FoodForm({ to, name: typed = '', scan, top, onAdd }: { to: strin
 
   async function add() {
     if (busy.current) return
-    if (!value) return setError('Enter how much you had.')
+    if (!value) return setError(to ? 'Enter how much you had.' : 'Enter the amount.')
     const all = withKcal(shown)
     if (all.kcal == null) return setError('Enter the calories, or the macros.')
     const weighed = isG || serving.grams > 0
@@ -80,13 +83,15 @@ export function FoodForm({ to, name: typed = '', scan, top, onAdd }: { to: strin
       mine: keep,
       updatedAt: 0,
     }
-    onAdd({ food: keep ? await save(db.foods, food) : food, amount: tidy(value / count), unit: used, weighed })
+    const kept = keep ? await save(db.foods, food) : food
+    if (!to) toast('Saved to My foods')
+    onAdd?.({ food: kept, amount: tidy(value / count), unit: used, weighed })
     nav.pop()
   }
 
   return (
     <>
-      <PanelHeader title="Add food" />
+      <PanelHeader title={to ? 'Add food' : 'Create food'} />
       <div className="panel-body st-page food-edit" onChange={() => setError('')}>
         {top}
         <div className="card st-lines">
@@ -148,11 +153,14 @@ export function FoodForm({ to, name: typed = '', scan, top, onAdd }: { to: strin
           ))}
         </div>
 
-        <label className="card fe-keep">
-          <span>Save to My foods</span>
-          <input type="checkbox" role="switch" checked={keep} onChange={(e) => setKeep(e.target.checked)} />
-          <i aria-hidden />
-        </label>
+        {pick}
+        {to && (
+          <label className="card fe-keep">
+            <span>Save to My foods</span>
+            <input type="checkbox" role="switch" checked={keep} onChange={(e) => setKeep(e.target.checked)} />
+            <i aria-hidden />
+          </label>
+        )}
         <Fold open={!!error} gap={20}>
           <p className="st-note bad" role="alert">
             {error}
@@ -160,7 +168,7 @@ export function FoodForm({ to, name: typed = '', scan, top, onAdd }: { to: strin
         </Fold>
         <div className="fe-end">
           <button className="primary-btn" onClick={add}>
-            Add to {to}
+            {to ? `Add to ${to}` : 'Save to My foods'}
           </button>
         </div>
       </div>

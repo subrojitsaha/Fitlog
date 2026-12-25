@@ -56,7 +56,7 @@ export function RecipeEditor({ recipe, isNew }: { recipe: Recipe; isNew?: boolea
 
   return (
     <>
-      <PanelHeader title={isNew ? 'New meal' : 'Edit meal'} />
+      <PanelHeader title={isNew ? 'Create meal' : 'Edit meal'} />
       <div className="panel-body st-page meal-edit">
         <div className="card st-lines">
           <label className="fe-text">

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useFoods } from '../lib/live'
 import { eaten, labelFood } from '../lib/ocr/label'
 import type { TextLine } from '../lib/ocr/engine'
@@ -16,8 +16,8 @@ interface Photo {
   lines?: TextLine[]
 }
 
-/** Photos and a note go in, a filled food form comes out. */
-export function ScanFood({ files, to, name, onAdd }: { files: File[]; to: string; name: string; onAdd: AddNewFood }) {
+/** Photos and a note go in, a filled food form comes out. Without `to` the food is only saved, so nobody is asked how much they had. */
+export function ScanFood({ files, to, name = '', pick, onAdd }: { files: File[]; to?: string; name?: string; pick?: ReactNode; onAdd?: AddNewFood }) {
   const [photos, setPhotos] = useState<Photo[]>(() => files.slice(0, MOST).map((file) => ({ file, url: URL.createObjectURL(file) })))
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState('')
@@ -67,6 +67,7 @@ export function ScanFood({ files, to, name, onAdd }: { files: File[]; to: string
     <FoodForm
       to={to}
       scan={food}
+      pick={pick}
       onAdd={onAdd}
       top={
         <div className="card sc-read">
@@ -119,11 +120,11 @@ export function ScanFood({ files, to, name, onAdd }: { files: File[]; to: string
               </button>
             )}
           </div>
-          <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} placeholder="How much? 40g, half a pack" aria-label="How much did you have" disabled={!!busy} />
+          {to && <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} placeholder="How much? 40g, half a pack" aria-label="How much did you have" disabled={!!busy} />}
         </div>
         <p className="st-note" role="status">
           <span key={busy || error} className="fade">
-            {busy || error || 'One photo of the nutrition table, one of the front for the name.'}
+            {busy || error || `One photo of the nutrition table, one of the front for the name.${to ? '' : ' It goes to My foods, not the diary.'}`}
           </span>
         </p>
         <button className="primary-btn" onClick={read} disabled={!!busy || !photos.length} aria-busy={!!busy}>

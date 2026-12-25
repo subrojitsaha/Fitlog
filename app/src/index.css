@@ -421,18 +421,6 @@ p {
   font-weight: 600;
 }
 
-.pill-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 38px;
-  padding: 0 16px 0 12px;
-  border-radius: 19px;
-  background: var(--primary);
-  color: var(--on-primary);
-  font-weight: 650;
-  font-size: 14px;
-}
 
 /* ---------- Generic surfaces ---------- */
 

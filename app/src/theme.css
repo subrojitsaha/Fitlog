@@ -358,7 +358,6 @@
 
 /* Saved: Home's glass cards and text sizes on a long list. */
 .saved { gap: 24px; }
-.saved .pill-btn { height: 44px; padding: 0 18px; border-radius: 22px; font-size: 15px; font-weight: 600; color: var(--on-tint); background: color-mix(in srgb, var(--primary) 14%, transparent); box-shadow: none; }
 .saved .segmented { padding: 4px; border-radius: 26px; background: var(--glass); box-shadow: inset 0 0 0 1px var(--glass-edge); }
 .saved .segmented button { height: 44px; border-radius: 22px; font-size: 15px; }
 .saved .segmented button.on { color: var(--ink); }
@@ -573,9 +572,9 @@ h2.label { margin: 0 20px 12px; font-family: var(--text); font-size: 14px; font-
 .toast.leaving { opacity: 0; transform: translate(-50%, 10px); }
 
 /* A press answers at once and lets go softly. */
-:is(.row, .nu-toggle, .home-link, .pill-btn, .st-quiet, .danger-btn, .sc-read > button, .fl-plus, .es-step, .cal-day, .today-title, .streak-pill) { transition: opacity 0.35s ease, background-color 0.35s ease; }
-:is(.nu-toggle, .home-link, .pill-btn, .st-quiet, .danger-btn, .sc-read > button, .fl-plus, .es-step, .cal-day, .today-title, .streak-pill):active { opacity: 0.6; }
-:is(.row, .nu-toggle, .home-link, .pill-btn, .st-quiet, .danger-btn, .sc-read > button, .fl-plus, .es-step, .cal-day, .today-title, .streak-pill):active { transition-duration: 0.05s; }
+:is(.row, .nu-toggle, .home-link, .st-quiet, .danger-btn, .sc-read > button, .fl-plus, .es-step, .cal-day, .today-title, .streak-pill) { transition: opacity 0.35s ease, background-color 0.35s ease; }
+:is(.nu-toggle, .home-link, .st-quiet, .danger-btn, .sc-read > button, .fl-plus, .es-step, .cal-day, .today-title, .streak-pill):active { opacity: 0.6; }
+:is(.row, .nu-toggle, .home-link, .st-quiet, .danger-btn, .sc-read > button, .fl-plus, .es-step, .cal-day, .today-title, .streak-pill):active { transition-duration: 0.05s; }
 .primary-btn { transition: transform 0.3s var(--glide), opacity 0.25s ease; }
 
 /* A list of foods inside a page: Edit meal, Add food. */
@@ -598,20 +597,28 @@ h2.label { margin: 0 20px 12px; font-family: var(--text); font-size: 14px; font-
 :is(input, .search input)::placeholder { opacity: 1; font-weight: 400; color: color-mix(in srgb, var(--ink) 34%, transparent); }
 .search:focus-within, .input:focus { box-shadow: none; background: color-mix(in srgb, var(--primary) 12%, var(--solid-card)); }
 
-/* Navigation: no bar, four places spread evenly, and the page fades out behind them. */
-.dock { --slot: min(78px, calc((100vw - 16px) / 4)); position: fixed; z-index: 10; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; padding-bottom: max(8px, calc(var(--safe-bottom) - 2px)); pointer-events: none; }
+/* Navigation: no bar, five places spread evenly, and the page fades out behind them. */
+.dock { --slot: min(68px, calc((100vw - 16px) / 5)); position: fixed; z-index: 10; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; padding-bottom: max(8px, calc(var(--safe-bottom) - 2px)); pointer-events: none; }
 .dock::before { content: ''; position: absolute; z-index: -1; inset: -52px 0 0; background: linear-gradient(transparent, var(--bg) 50px); }
 .dock > * { pointer-events: auto; }
 .tabbar { position: relative; display: grid; grid-template-columns: repeat(3, var(--slot)); touch-action: none; -webkit-user-select: none; user-select: none; }
 .tabbar button { position: relative; display: grid; place-items: center; height: 60px; color: var(--ink-2); transition: color 0.3s; }
 .tabbar button.on { color: var(--on-tint); }
 .tab-pill { position: absolute; top: 8px; left: 0; width: var(--slot); height: 44px; transition: transform 0.4s var(--glide); }
-.tab-pill::after { content: ''; position: absolute; inset: 0 6px; border-radius: 22px; background: color-mix(in srgb, var(--primary) 26%, transparent); }
+.tab-pill::after { content: ''; position: absolute; inset: 0 5px; border-radius: 22px; background: color-mix(in srgb, var(--primary) 26%, transparent); }
 .tabbar.dragging .tab-pill { transition: none; }
-.fab { display: grid; place-items: center; width: var(--slot); height: 60px; color: var(--on-primary); }
-.fab::before { content: ''; grid-area: 1 / 1; width: calc(var(--slot) - 12px); height: 44px; border-radius: 22px; background: var(--primary); transition: opacity 0.35s ease; }
-.fab .ic { grid-area: 1 / 1; }
-.fab:active::before { opacity: 0.7; transition-duration: 0.05s; }
+/* Scan and Add: one solid pill with two halves, so it never reads as a selected tab. */
+.acts { position: relative; width: calc(var(--slot) * 2); height: 60px; color: var(--on-primary); }
+.acts::before { content: ''; position: absolute; inset: 8px 5px; border-radius: 22px; background: var(--primary); }
+.acts-pair { position: absolute; inset: 0 5px; display: grid; grid-template-columns: 1fr 1fr; }
+.acts-pair::after { content: ''; position: absolute; left: 50%; top: 21px; bottom: 21px; width: 1px; background: currentColor; opacity: 0.25; }
+.acts-pair > *, .act-meal { position: relative; display: grid; place-items: center; color: inherit; cursor: pointer; transition: opacity 0.35s ease; }
+.acts-pair > *:active, .act-meal:active { opacity: 0.6; transition-duration: 0.05s; }
+.act-meal { position: absolute; inset: 0 5px; width: auto; }
+.acts-pair, .act-meal { transition: opacity 0.3s ease, transform 0.4s var(--glide); }
+.acts [inert] { opacity: 0; transform: scale(0.6); }
+.acts input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 0; cursor: pointer; }
+.acts :is(label:has(input:focus-visible), button:focus-visible) { outline: 2px solid var(--on-primary); outline-offset: -12px; border-radius: 22px; }
 /* The place you are in is solid, the others are lines. */
 .i-fill { fill: currentColor; stroke: none; opacity: 0; transition: opacity 0.3s; }
 .i-door { transition: opacity 0.3s; }
@@ -635,6 +642,8 @@ h2.label { margin: 0 20px 12px; font-family: var(--text); font-size: 14px; font-
 .ic.play .i-bowl { animation-name: i-rock; animation-duration: 0.8s; }
 .ic.play .i-steam { animation-name: i-steam; animation-duration: 0.9s; }
 .ic.play .i-late { animation-delay: 0.1s; }
+.ic .i-sprout { transform-origin: 12px 5.5px; }
+.ic.play .i-sprout { animation-name: i-turn; }
 /* Settings: the knobs swap sides and slide back. */
 .ic.play :is(.i-k1, .i-k2, .i-l1, .i-l2, .i-r1, .i-r2) { animation-duration: 0.85s; }
 .ic.play .i-k1 { animation-name: i-k1; }
@@ -741,20 +750,15 @@ h2.label { margin: 0 20px 12px; font-family: var(--text); font-size: 14px; font-
 .browse .search input::placeholder { font-weight: 500; }
 
 /* Scan and Add sit where the navigation does and look like it: no bar, the page fades out behind. They step up when the tray is there. */
-.add-dock { --slot: min(78px, calc((100vw - 16px) / 4)); position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; padding-bottom: max(8px, calc(var(--safe-bottom) - 2px)); pointer-events: none; transition: transform 0.3s var(--glide); }
+.add-dock { --slot: 68px; position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; padding-bottom: max(8px, calc(var(--safe-bottom) - 2px)); pointer-events: none; transition: transform 0.3s var(--glide); }
+.add-dock > * { pointer-events: auto; }
 .add-dock::before { content: ''; position: absolute; z-index: -1; inset: -52px 0 -90px; background: linear-gradient(transparent, var(--bg) 50px); }
 .panel:has(> .tray) .add-dock { transform: translateY(calc(min(10px, var(--safe-bottom) - 8px) * -1 - 72px)); }
 .browse.has-tray { padding-bottom: calc(var(--safe-bottom) + 184px); }
-.add-dock > * { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; width: calc(var(--slot) * 2); height: 60px; font-size: 16px; font-weight: 600; color: var(--on-tint); cursor: pointer; pointer-events: auto; }
-.add-dock > *::before { content: ''; position: absolute; z-index: -1; inset: 8px 6px; border-radius: 22px; background: color-mix(in srgb, var(--primary) 26%, var(--bg)); transition: opacity 0.35s ease; }
-.add-dock > button { color: var(--on-primary); }
-.add-dock > button::before { background: var(--primary); }
-.add-dock > *:active::before { opacity: 0.7; transition-duration: 0.05s; }
-.add-dock input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 0; cursor: pointer; }
-.add-dock label:has(input:focus-visible)::before { outline: 2px solid var(--primary); outline-offset: -2px; }
 
 /* Save switch at the end of the form. */
 .fe-keep { position: relative; display: flex; align-items: center; justify-content: space-between; min-height: 64px; padding: 0 20px; border-radius: 30px; font-size: 16px; font-weight: 500; background: var(--solid-card); box-shadow: none; }
+.fe-meal { display: flex; align-items: center; justify-content: space-between; min-height: 64px; padding: 0 20px; border-radius: 30px; font-size: 16px; font-weight: 500; background: var(--solid-card); box-shadow: none; }
 .fe-keep input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; }
 .fe-keep i { flex: none; width: 52px; height: 32px; padding: 3px; border-radius: 16px; background: color-mix(in srgb, var(--ink) 18%, transparent); transition: background 0.25s; }
 .fe-keep i::before { content: ''; display: block; width: 26px; height: 26px; border-radius: 13px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); transition: transform 0.3s var(--glide); }

@@ -96,7 +96,7 @@ export function FoodEditor({ food, onSaved, inMeal }: { food?: Food; onSaved?: (
       lastUsed: food?.lastUsed,
       updatedAt: 0,
     }
-    let msg = food ? 'Food updated' : 'Food created'
+    let msg = food ? 'Food updated' : 'Saved to My foods'
     if (food?.id.startsWith('sheet:')) {
       const renamed = rec.name !== food.name || (rec.brand ?? '') !== (food.brand ?? '')
       const valuesChanged = JSON.stringify([rec.n, rec.servings]) !== JSON.stringify([food.n, food.servings])
@@ -199,7 +199,7 @@ export function FoodEditor({ food, onSaved, inMeal }: { food?: Food; onSaved?: (
         <div className="fe-end">
           {inMeal && <p className="st-note">Changes here stay in this meal.</p>}
           <button className="primary-btn" onClick={submit} disabled={saving} aria-busy={saving}>
-            {saving ? 'Saving' : inMeal ? 'Done' : 'Save'}
+            {saving ? 'Saving' : inMeal ? 'Done' : food ? 'Save' : 'Save to My foods'}
           </button>
           {food && !inMeal && (
             <button className="danger-btn" onClick={remove}>

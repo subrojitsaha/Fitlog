@@ -1,16 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
 import { today } from './lib/dates'
-import { Library } from './components/Library'
+import { AddActions } from './components/AddActions'
+import { FoodEditor } from './components/FoodEditor'
+import { Library, type SavedTab } from './components/Library'
 import { Settings } from './components/Settings'
 import { SkyGlow } from './components/SkyGlow'
 import { Today } from './components/Today'
 import { AddFood } from './components/AddFood'
+import { RecipeEditor } from './components/RecipeEditor'
+import { ScanFood } from './components/ScanFood'
+import { ScanToDiary } from './components/ScanToDiary'
 import { useBackupWarning } from './components/BackupPage'
 import { whenRestored } from './lib/backup'
 import { Icon, NavContext, Panel, Sheet, toast, ToastHost, useNavStack } from './components/ui'
 import { Swap } from './components/motion'
 import { playIcon } from './components/icons'
-import type { MealSlot } from './lib/db'
+import { uid, type MealSlot } from './lib/db'
 
 /** Guess the meal from the time of day, so the + button needs no extra choice. */
 function mealNow(): MealSlot {
@@ -58,6 +63,8 @@ export default function App() {
     setTabRaw(next)
     window.scrollTo(0, 0)
   }
+
+  const [savedTab, setSavedTab] = useState<SavedTab>('foods')
 
   // Drag the pill along the tab bar; release snaps to the nearest tab.
   const barRef = useRef<HTMLElement>(null)
@@ -120,7 +127,7 @@ export default function App() {
         <main className="tab-content">
           <Swap id={tab} order={tabIndex} scrolled={scrolled}>
             {tab === 'today' && <Today date={date} setDate={setDate} />}
-            {tab === 'library' && <Library />}
+            {tab === 'library' && <Library tab={savedTab} setTab={setSavedTab} />}
             {tab === 'settings' && <Settings />}
           </Swap>
         </main>
@@ -148,10 +155,22 @@ export default function App() {
               </button>
             ))}
           </nav>
-          {/* Plus always means "add to the diary", on every tab. */}
-          <button className="fab" aria-label="Add to diary" onClick={() => api.push(<AddFood date={date} meal={mealNow()} />)}>
-            <Icon name="plus" size={26} />
-          </button>
+          {/* In Saved these make something to keep. Everywhere else they add to the diary. */}
+          {tab === 'library' ? (
+            <AddActions
+              key="acts"
+              scan={{ label: 'Scan a label to My foods', onPick: (files) => api.push(<ScanFood files={files} />) }}
+              add={{ label: 'Create food', onTap: () => api.push(<FoodEditor />) }}
+              meal={{ on: savedTab === 'meals', onTap: () => api.push(<RecipeEditor recipe={{ id: uid(), name: '', items: [], servings: 1, updatedAt: 0 }} isNew />) }}
+            />
+          ) : (
+            <AddActions
+              key="acts"
+              scan={{ label: 'Scan a label to the diary', onPick: (files) => api.push(<ScanToDiary files={files} date={date} meal={mealNow()} />) }}
+              add={{ label: 'Add to diary', onTap: () => api.push(<AddFood date={date} meal={mealNow()} />) }}
+              meal={{ on: false, onTap: () => {} }}
+            />
+          )}
         </div>
       </div>
       {stack.map((p, i) =>

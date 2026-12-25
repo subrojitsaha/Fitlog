@@ -18,6 +18,13 @@ export async function logMeal(recipe: Recipe, factor: number, date: string, meal
   await save(db.recipes, { ...recipe, lastUsed: Date.now() })
 }
 
+/** Put a food that isn't in any list into the diary. */
+export async function logNew({ food, amount, unit, weighed }: NewFood, date: string, meal: MealSlot) {
+  if (weighed) return void (await logFood(food, date, meal, amount, unit))
+  // Without a weight there is nothing to reuse: only the diary gets it.
+  await save(db.entries, { id: uid(), date, meal, name: food.name, sub: food.brand, source: 'quick', amount, unit: unit.label, gramsPerUnit: null, per: scale(food.n, unit.grams / 100), createdAt: Date.now(), updatedAt: 0 })
+}
+
 export function AddFood({ date, meal: initialMeal }: { date: string; meal: MealSlot }) {
   const nav = useNav()
   const [meal, setMeal] = useState<MealSlot>(initialMeal)
@@ -30,12 +37,6 @@ export function AddFood({ date, meal: initialMeal }: { date: string; meal: MealS
     // Foods added to the sheet should be here by the time you look.
     void getSetting('sheetUrl', '').then((u) => u && void maybeSyncSheet(5 * 1000))
   }, [])
-
-  const addNew = async ({ food, amount, unit, weighed }: NewFood) => {
-    if (weighed) return void (await logFood(food, date, meal, amount, unit))
-    // Without a weight there is nothing to reuse: only the diary gets it.
-    await save(db.entries, { id: uid(), date, meal, name: food.name, sub: food.brand, source: 'quick', amount, unit: unit.label, gramsPerUnit: null, per: scale(food.n, unit.grams / 100), createdAt: Date.now(), updatedAt: 0 })
-  }
 
   return (
     <>
@@ -54,7 +55,7 @@ export function AddFood({ date, meal: initialMeal }: { date: string; meal: MealS
           onAdd={(f, amount, unit) => void logFood(f, date, meal, amount, unit)}
           onOpen={(f) => nav.push(<PortionSheet food={f} to={to} onAdd={(amount, unit) => void logFood(f, date, meal, amount, unit)} />, { sheet: true })}
           to={to}
-          onNew={(f) => void addNew(f)}
+          onNew={(f) => void logNew(f, date, meal)}
           meals={{
             list: recipes,
             onAdd: (r) => void logMeal(r, 1, date, meal),
