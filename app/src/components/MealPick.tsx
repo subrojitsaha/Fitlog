@@ -1,10 +1,20 @@
 import { MEAL_SLOTS, type MealSlot } from '../lib/db'
 import type { Nutrients } from '../lib/nutrients'
+import { MealArt } from './MealArt'
 import { MealMacros } from './MealMacros'
 import { Num } from './motion'
 import { Icon } from './ui'
 
 export const mealName = (m: MealSlot) => MEAL_SLOTS.find((x) => x.key === m)!.label
+
+/** Guess the meal from the time of day, so the + button needs no extra choice. */
+export function mealNow(): MealSlot {
+  const h = new Date().getHours()
+  if (h < 11) return 'breakfast'
+  if (h < 16) return 'lunch'
+  if (h < 19) return 'snacks'
+  return 'dinner'
+}
 
 /** Which meal, as a word you tap to change. */
 export function MealPick({ meal, setMeal, iconSize = 16 }: { meal: MealSlot; setMeal: (m: MealSlot) => void; iconSize?: number }) {
@@ -36,7 +46,8 @@ export function AmountRows({ total, meal, setMeal }: { total?: Nutrients; meal?:
         </div>
       )}
       {meal && setMeal && (
-        <div className="es-row">
+        <div className="es-row es-meal">
+          <MealArt key={meal} meal={meal} />
           <span>Meal</span>
           <MealPick meal={meal} setMeal={setMeal} />
         </div>

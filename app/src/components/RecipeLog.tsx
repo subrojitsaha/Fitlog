@@ -5,6 +5,7 @@ import { logMeal } from './AddFood'
 import { AmountField } from './AmountField'
 import { AmountRows, mealName } from './MealPick'
 import { servingStep, tidy } from './units'
+import { SheetHead } from './SheetParts'
 import { Segmented, useNav } from './ui'
 
 /** Choose how much of a saved meal to add to the diary. */
@@ -16,13 +17,8 @@ export function RecipeLog({ recipe, date, meal }: { recipe: Recipe; date: string
   const grams = mode === 'g'
   const factor = grams ? (value ?? 0) / (weight || 1) : (value ?? 0)
   return (
-    <div className="sheet-body entry-sheet">
-      <div className="sheet-title">
-        <div>
-          <h2>{recipe.name}</h2>
-          <p>{recipe.items.map((i) => i.name).join(', ')}</p>
-        </div>
-      </div>
+    <div className="sheet-body">
+      <SheetHead title={recipe.name} sub={recipe.items.map((i) => i.name).join(', ')} />
       <Segmented
         options={[
           { key: 'serving', label: 'Serving' },

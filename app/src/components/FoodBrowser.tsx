@@ -1,3 +1,4 @@
+import { AddActions } from './AddActions'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { getSetting, recipeTotal, type Food, type Recipe } from '../lib/db'
 import { useFoods } from '../lib/live'
@@ -130,7 +131,7 @@ export function FoodBrowser({ onAdd, onOpen, onNew, to, meals }: { onAdd: (f: Fo
         {group('Recent', recentHits.map(foodLine(usualPortion)))}
         {group('Indian ingredients', ifct.filter((f) => !known.has(f.id)).map(foodLine(onePortion)))}
         {group('Packaged foods', (online?.off ?? []).filter((f) => !known.has(f.id)).map(foodLine(onePortion)))}
-        {group('USDA', (online?.usda ?? []).filter((f) => !known.has(f.id)).map(foodLine(onePortion)))}
+        {group('Generic foods', (online?.usda ?? []).filter((f) => !known.has(f.id)).map(foodLine(onePortion)))}
         {none && (
           <p className="st-note" role="status">
             {online.failed ? 'The online search did not work. Try again in a moment.' : 'Nothing found online.'}
@@ -187,22 +188,10 @@ export function FoodBrowser({ onAdd, onOpen, onNew, to, meals }: { onAdd: (f: Fo
       {body}
       {/* What was searched for becomes the name, so a food nobody lists is still two taps away. */}
       <div className="add-dock">
-        <label>
-          <input
-            type="file"
-            accept="image/*"
-            multiple
-            onChange={(e) => {
-              const files = [...(e.target.files ?? [])]
-              e.target.value = ''
-              if (files.length) nav.push(<ScanFood files={files} to={to} name={term} onAdd={onNew} />)
-            }}
-          />
-          <Icon name="camera" size={22} /> Scan
-        </label>
-        <button onClick={() => nav.push(<FoodForm to={to} name={term} onAdd={onNew} />)}>
-          <Icon name="plus" size={22} /> Add
-        </button>
+        <AddActions
+          scan={{ label: `Scan a label for ${to}`, onPick: (files) => nav.push(<ScanFood files={files} to={to} name={term} onAdd={onNew} />) }}
+          add={{ label: `Add a new food to ${to}`, onTap: () => nav.push(<FoodForm to={to} name={term} onAdd={onNew} />) }}
+        />
       </div>
     </>
   )

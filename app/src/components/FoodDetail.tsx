@@ -4,7 +4,8 @@ import { scale } from '../lib/nutrients'
 import { AmountField } from './AmountField'
 import { AmountRows } from './MealPick'
 import { choice, GRAMS, isFine, servingStep, tidy, type Unit } from './units'
-import { Icon, Segmented, toast, useNav } from './ui'
+import { KeepSwitch, SheetHead } from './SheetParts'
+import { Segmented, useNav } from './ui'
 
 /** What + adds: the last portion logged, else one serving, else 100g. */
 export function usualPortion(food: Food): { amount: number; unit: Unit } {
@@ -55,25 +56,15 @@ export function PortionSheet({ food, to, onAdd }: { food: Food; to: string; onAd
   const amount = (value ?? 0) / count
   const fine = isFine(unit)
 
-  async function keep() {
-    await save(db.foods, { ...food, mine: true })
-    setKept(true)
-    toast('Saved to My foods')
+  /** Works right away, so a food can be saved without adding it. */
+  async function keep(on: boolean) {
+    setKept(on)
+    await save(db.foods, { ...((await db.foods.get(food.id)) ?? food), mine: on })
   }
 
   return (
-    <div className="sheet-body entry-sheet">
-      <div className="sheet-title">
-        <div>
-          <h2>{food.name}</h2>
-          {food.brand && <p>{food.brand}</p>}
-        </div>
-        {!kept && (
-          <button className="es-keep" aria-label="Save to My foods" onClick={keep}>
-            <Icon name="bookmark" size={22} />
-          </button>
-        )}
-      </div>
+    <div className="sheet-body">
+      <SheetHead title={food.name} sub={food.brand} />
       {choices.length > 1 && (
         <Segmented
           options={choices.map((c, i) => ({ key: String(i), label: c.name }))}
@@ -96,6 +87,7 @@ export function PortionSheet({ food, to, onAdd }: { food: Food; to: string; onAd
         note={unit.label === 'g' ? 'grams' : `${Math.round(amount * unit.grams)}g in total`}
       />
       <AmountRows total={scale(food.n, (amount * unit.grams) / 100)} />
+      {!food.mine && <KeepSwitch label="Save to My foods" on={kept} onChange={(on) => void keep(on)} />}
       <button
         className="primary-btn"
         disabled={amount <= 0}

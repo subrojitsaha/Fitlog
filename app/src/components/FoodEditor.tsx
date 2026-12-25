@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { db, itemServing, save, softDelete, uid, type Food, type RecipeItem, type Serving } from '../lib/db'
 import { renameInSheet, sheetFoodId } from '../lib/sheet'
 import { NUTRIENT_GROUPS, NUTRIENTS, scale, withKcal, type NutrientKey, type Nutrients } from '../lib/nutrients'
+import { Cta } from './Cta'
 import { AmountField } from './AmountField'
 import { choice, GRAMS, isFine, many, servingStep, tidy } from './units'
 import { Fold } from './motion'
@@ -14,7 +15,8 @@ export function NutrientLine({ k, value, onChange }: { k: NutrientKey; value: nu
   return (
     <label className="st-line fe-line">
       <span>{d.label}</span>
-      <NumberInput value={value} onChange={onChange} placeholder="0" />
+      {/* Whole calories and one decimal from 10g up, as in every list. What is typed stays as typed. */}
+      <NumberInput value={value} onChange={onChange} placeholder="0" digits={k === 'kcal' ? 0 : (value ?? 0) >= 10 ? 1 : 2} />
       <em>{d.unit}</em>
     </label>
   )
@@ -96,7 +98,7 @@ export function FoodEditor({ food, onSaved, inMeal }: { food?: Food; onSaved?: (
       lastUsed: food?.lastUsed,
       updatedAt: 0,
     }
-    let msg = food ? 'Food updated' : 'Food created'
+    let msg = food ? 'Food updated' : 'Saved to My foods'
     if (food?.id.startsWith('sheet:')) {
       const renamed = rec.name !== food.name || (rec.brand ?? '') !== (food.brand ?? '')
       const valuesChanged = JSON.stringify([rec.n, rec.servings]) !== JSON.stringify([food.n, food.servings])
@@ -191,22 +193,17 @@ export function FoodEditor({ food, onSaved, inMeal }: { food?: Food; onSaved?: (
             </div>
           </>
         )}
-        <Fold open={!!error} gap={20}>
-          <p className="st-note bad" role="alert">
-            {error}
-          </p>
-        </Fold>
-        <div className="fe-end">
-          {inMeal && <p className="st-note">Changes here stay in this meal.</p>}
-          <button className="primary-btn" onClick={submit} disabled={saving} aria-busy={saving}>
-            {saving ? 'Saving' : inMeal ? 'Done' : 'Save'}
+        {food && !inMeal && (
+          <button className="danger-btn" onClick={remove}>
+            Delete food
           </button>
-          {food && !inMeal && (
-            <button className="danger-btn" onClick={remove}>
-              Delete food
-            </button>
-          )}
-        </div>
+        )}
+        {inMeal && <p className="st-note">Changes here stay in this meal.</p>}
+        <Cta error={error}>
+          <button className="primary-btn" onClick={submit} disabled={saving} aria-busy={saving}>
+            {saving ? 'Saving' : inMeal ? 'Done' : food ? 'Save' : 'Save to My foods'}
+          </button>
+        </Cta>
       </div>
     </>
   )

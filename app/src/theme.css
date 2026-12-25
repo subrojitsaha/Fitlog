@@ -358,7 +358,6 @@
 
 /* Saved: Home's glass cards and text sizes on a long list. */
 .saved { gap: 24px; }
-.saved .pill-btn { height: 44px; padding: 0 18px; border-radius: 22px; font-size: 15px; font-weight: 600; color: var(--on-tint); background: color-mix(in srgb, var(--primary) 14%, transparent); box-shadow: none; }
 .saved .segmented { padding: 4px; border-radius: 26px; background: var(--glass); box-shadow: inset 0 0 0 1px var(--glass-edge); }
 .saved .segmented button { height: 44px; border-radius: 22px; font-size: 15px; }
 .saved .segmented button.on { color: var(--ink); }
@@ -444,18 +443,12 @@
 }
 
 /* A logged food: one job first (how much), then what it adds up to. */
-.entry-sheet { display: flex; flex-direction: column; gap: 0; }
-.entry-sheet .sheet-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin: 0; }
-.entry-sheet .sheet-title > div { min-width: 0; }
-.entry-sheet .sheet-title h2 { font-size: 22px; line-height: 28px; }
-.entry-sheet .sheet-title p { margin: 2px 0 0; font-size: 15px; color: var(--ink-2); }
-:is(.entry-sheet, .fe-amount, .browse) .segmented { margin-top: 24px; border-radius: 26px; background: color-mix(in srgb, var(--primary) 9%, transparent); }
-:is(.entry-sheet, .fe-amount, .browse) .segmented button { min-width: 0; height: 44px; padding: 0 8px; border-radius: 22px; font-size: 15px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; }
-:is(.entry-sheet, .fe-amount, .browse) .segmented button.on { color: var(--ink); }
-:is(.entry-sheet, .fe-amount) .segmented + .es-amount { margin-top: 24px; }
+:is(.sheet-body, .fe-amount, .browse) .segmented { border-radius: 26px; background: color-mix(in srgb, var(--primary) 9%, transparent); }
+:is(.sheet-body, .fe-amount, .browse) .segmented button { min-width: 0; height: 44px; padding: 0 8px; border-radius: 22px; font-size: 15px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; }
+:is(.sheet-body, .fe-amount, .browse) .segmented button.on { color: var(--ink); }
+.fe-amount .segmented + .es-amount { margin-top: 24px; }
 .es-amount { display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; gap: 12px; margin: 32px 0; }
 .es-step { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 28px; color: var(--on-tint); background: var(--plus); transition: opacity 0.15s; }
-.es-step svg { stroke-width: 2.5; }
 .es-step:disabled { opacity: 0.35; }
 .es-value { display: flex; flex-direction: column; align-items: center; min-width: 0; }
 .es-input { width: 100%; height: 50px; padding: 0; border: 0; background: none; text-align: center; font-family: var(--display); font-size: 52px; font-weight: 700; line-height: 50px; color: var(--ink); font-variant-numeric: tabular-nums; }
@@ -465,10 +458,6 @@
 .es-pick select { position: absolute; inset: 0; width: 100%; opacity: 0; font-size: 16px; }
 .es-pick:focus-within { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 8px; }
 .es-unit { line-height: 22px; font-size: 16px; font-weight: 500; color: var(--ink-2); }
-.es-rows { margin-bottom: 24px; }
-.es-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; font-size: 16px; font-weight: 500; border-top: 1px solid var(--hair); }
-.es-row > b { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.es-row .mh-pcf { margin: 0; font-size: 15px; }
 
 :root { --plus: #cfc6f8; --plus-on: #b9abf5; }
 @media (prefers-color-scheme: dark) { :root { --plus: #3b3059; --plus-on: #4d3f75; } }
@@ -492,7 +481,7 @@ h2.label { margin: 0 20px 12px; font-family: var(--text); font-size: 14px; font-
 .st-line .input { height: 44px; padding: 0 12px; border-radius: 14px; text-align: right; font-size: 16px; font-weight: 600; background: color-mix(in srgb, var(--primary) 10%, transparent); box-shadow: none; }
 .st-line em { font-style: normal; color: var(--ink-2); }
 .st-line strong { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
-.st-text, .st-sheet > p { margin: 0; font-size: 15px; font-weight: 450; line-height: 1.5; color: var(--ink-2); }
+.st-text { margin: 0; font-size: 15px; font-weight: 450; line-height: 1.5; color: var(--ink-2); }
 .st-note { margin: 0; font-size: 14px; font-weight: 500; line-height: 1.4; text-align: center; color: var(--ink-2); }
 .st-note.bad { color: var(--over-text); }
 .st-quiet { display: grid; place-items: center; min-height: 44px; font-size: 15px; font-weight: 600; color: var(--on-tint); cursor: pointer; }
@@ -500,20 +489,13 @@ h2.label { margin: 0 20px 12px; font-family: var(--text); font-size: 14px; font-
 .st-steps section + section { border-top: 1px solid var(--hair); }
 .st-steps section p { margin: 0 0 16px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
 .st-steps .ghost-btn { width: 100%; margin-bottom: 16px; }
-.st-sheet { gap: 12px; padding-bottom: 8px; }
-.st-sheet h2 { font-size: 22px; line-height: 28px; }
-.st-sheet .es-amount { margin: 20px 0 24px; }
-.st-sheet > p + .primary-btn { margin-top: 12px; }
 
 /* Plus slides away where it has nothing to add, and the tab bar moves to the middle. */
-.fab { flex: none; overflow: hidden; transition: width 0.28s var(--ease), margin 0.28s var(--ease), opacity 0.18s, transform 0.28s var(--ease); }
-.fab.away { width: 0; margin-left: -10px; opacity: 0; transform: scale(0.4); pointer-events: none; }
-
 
 /* Edit food: who it is, how much, then what's in that much. */
 .food-edit { gap: 24px; }
 .fe-text { display: grid; grid-template-columns: 72px 1fr; align-items: center; min-height: 60px; font-size: 16px; }
-.fe-text + .fe-text { border-top: 1px solid var(--hair); }
+:is(.fe-text, .fold) + .fe-text { border-top: 1px solid var(--hair); }
 .fe-text span { font-weight: 500; color: var(--ink-2); }
 .fe-text input { width: 100%; height: 44px; padding: 0; border: 0; background: none; font-size: 16px; font-weight: 600; color: var(--ink); text-align: right; }
 :is(.fe-amount, .browse) .segmented { margin-top: 0; }
@@ -577,9 +559,9 @@ h2.label { margin: 0 20px 12px; font-family: var(--text); font-size: 14px; font-
 .toast.leaving { opacity: 0; transform: translate(-50%, 10px); }
 
 /* A press answers at once and lets go softly. */
-:is(.row, .nu-toggle, .home-link, .pill-btn, .st-quiet, .danger-btn, .sc-read > button, .fl-plus, .es-step, .cal-day, .today-title, .streak-pill) { transition: opacity 0.35s ease, background-color 0.35s ease; }
-:is(.nu-toggle, .home-link, .pill-btn, .st-quiet, .danger-btn, .sc-read > button, .fl-plus, .es-step, .cal-day, .today-title, .streak-pill):active { opacity: 0.6; }
-:is(.row, .nu-toggle, .home-link, .pill-btn, .st-quiet, .danger-btn, .sc-read > button, .fl-plus, .es-step, .cal-day, .today-title, .streak-pill):active { transition-duration: 0.05s; }
+:is(.row, .nu-toggle, .home-link, .st-quiet, .danger-btn, .sc-read > button, .fl-plus, .es-step, .cal-day, .today-title, .streak-pill) { transition: opacity 0.35s ease, background-color 0.35s ease; }
+:is(.nu-toggle, .home-link, .st-quiet, .danger-btn, .sc-read > button, .fl-plus, .es-step, .cal-day, .today-title, .streak-pill):active { opacity: 0.6; }
+:is(.row, .nu-toggle, .home-link, .st-quiet, .danger-btn, .sc-read > button, .fl-plus, .es-step, .cal-day, .today-title, .streak-pill):active { transition-duration: 0.05s; }
 .primary-btn { transition: transform 0.3s var(--glide), opacity 0.25s ease; }
 
 /* A list of foods inside a page: Edit meal, Add food. */
@@ -593,7 +575,60 @@ h2.label { margin: 0 20px 12px; font-family: var(--text); font-size: 14px; font-
 .fl-plus { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -4px; border: 4px solid transparent; border-radius: 22px; color: var(--on-tint); background: var(--plus) padding-box; }
 .st-page .day-sum { background: var(--solid-card); box-shadow: none; }
 .meal-edit { gap: 28px; }
-.fe-end { display: grid; gap: 12px; margin-top: 4px; }
+/* The buttons of a form: they float at the bottom like the navigation, the page fades out behind. */
+.cta { position: sticky; z-index: 4; bottom: 0; margin: 0 -16px; padding: 0 16px max(16px, calc(var(--safe-bottom) + 4px)); }
+.cta::before { content: ''; position: absolute; z-index: -1; inset: -36px 0 0; background: linear-gradient(transparent, var(--bg) 40px); pointer-events: none; }
+.panel-body:has(> .cta) { min-height: calc(100dvh - var(--safe-top) - 82px); padding-bottom: 0; }
+/* On a short page the buttons still sit at the bottom, where they are on every other page. */
+.panel-body > .cta { margin-top: auto; }
+.cta .st-note { margin: 0 0 14px; }
+.cta-row { display: flex; gap: 10px; }
+.cta-row button { flex: 1; min-width: 0; height: 56px; padding: 0 4px; border-radius: 28px; font-size: 17px; font-weight: 600; white-space: nowrap; }
+@media (max-width: 350px) {
+  .cta-row button:not(:only-child) { font-size: 15px; }
+}
+.second-btn { color: var(--on-tint); background: color-mix(in srgb, var(--primary) 24%, var(--bg)); transition: transform 0.3s var(--glide), opacity 0.25s ease; }
+.second-btn:active { opacity: 0.7; transform: scale(0.97); }
+.fe-known { margin: 0 0 8px; padding: 0 16px; border-radius: 22px; background: color-mix(in srgb, var(--primary) 12%, transparent); }
+.fe-known .row { gap: 16px; padding: 12px 0; border-radius: 0; background: none; box-shadow: none; }
+.fe-known .sv-side { display: grid; gap: 4px; flex: none; text-align: right; }
+.fe-known .row + .row { border-top: 1px solid var(--hair); }
+
+/* Bottom sheets: a centred heading, separate groups on their own tiles, one button. All of them, so a new one needs nothing extra. */
+.sheet-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 12px 20px 8px; }
+.sheet-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; text-align: center; }
+.sheet-head h2 { margin: 0; font-size: 24px; line-height: 30px; text-wrap: balance; overflow-wrap: anywhere; }
+.sheet-head p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; margin: 0; font-size: 15px; font-weight: 500; line-height: 1.45; color: var(--ink-2); overflow: hidden; text-wrap: balance; }
+.sheet-body .es-amount { margin: 4px 0; }
+.es-rows { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.es-row { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; padding: 0 18px; border-radius: 26px; font-size: 16px; font-weight: 500; background: var(--tile); }
+.es-row > b { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.es-row .mh-pcf { margin: 0; font-size: 15px; }
+.es-meal { gap: 12px; }
+.es-meal > span { flex: 1; }
+.es-meal .art { flex: none; width: 28px; height: 28px; }
+.es-meal .es-pick { position: static; }
+.es-source { min-height: 72px; }
+.es-source > span { display: grid; gap: 2px; font-size: 14px; line-height: 1.4; color: var(--ink-2); }
+.es-source b { font-size: 16px; font-weight: 600; color: var(--ink); }
+.es-source em { flex: none; font-size: 14px; font-style: normal; color: var(--ink-2); }
+.sheet-body .fe-keep { min-height: 60px; padding: 0 18px; border-radius: 26px; background: var(--tile); }
+.primary-btn { height: 56px; border-radius: 28px; font-size: 17px; font-weight: 600; }
+
+/* Which meal. */
+.ms-meals { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ms-meals button { position: relative; display: grid; justify-items: start; gap: 4px; padding: 18px; border-radius: 26px; text-align: left; color: var(--ink); background: var(--tile); box-shadow: inset 0 0 0 2px transparent; transition: background 0.3s ease, box-shadow 0.3s ease, transform 0.3s var(--glide); }
+.ms-meals button:active { transform: scale(0.97); }
+.ms-meals .art { margin-bottom: 12px; }
+.ms-meals b { font-size: 17px; font-weight: 600; line-height: 1.3; }
+.ms-meals span { font-size: 14px; font-weight: 500; color: var(--ink-2); }
+.ms-meals i { position: absolute; top: 16px; right: 16px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: var(--on-primary); background: var(--primary); opacity: 0; transform: scale(0.4); transition: opacity 0.25s ease, transform 0.35s var(--glide); }
+.ms-meals [aria-checked='true'] { background: color-mix(in srgb, var(--primary) 26%, transparent); box-shadow: inset 0 0 0 2px var(--primary); }
+.ms-meals [aria-checked='true'] i { opacity: 1; transform: none; }
+.sheet { --tile: rgba(255, 255, 255, 0.62); }
+@media (prefers-color-scheme: dark) {
+  .sheet { --tile: rgba(255, 255, 255, 0.06); }
+}
 .danger-btn { height: 48px; font-size: 16px; color: var(--over-text); }
 
 /* The caret already shows where you type. Fields with a box get a stronger tint, open ones nothing. */
@@ -602,60 +637,137 @@ h2.label { margin: 0 20px 12px; font-family: var(--text); font-size: 14px; font-
 :is(input, .search input)::placeholder { opacity: 1; font-weight: 400; color: color-mix(in srgb, var(--ink) 34%, transparent); }
 .search:focus-within, .input:focus { box-shadow: none; background: color-mix(in srgb, var(--primary) 12%, var(--solid-card)); }
 
-/* Icon taps: the icon gives under the finger, then the part that means something moves once. */
-:is(button, label) .ic { transition: scale 0.18s var(--ease); }
-:is(button, label):active .ic { scale: 0.86; }
+/* Navigation: no bar, five places spread evenly, and the page fades out behind them. */
+.dock { --slot: min(68px, calc((100vw - 16px) / 5)); position: fixed; z-index: 10; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; padding-bottom: max(8px, calc(var(--safe-bottom) - 2px)); pointer-events: none; }
+.dock::before { content: ''; position: absolute; z-index: -1; inset: -52px 0 0; background: linear-gradient(transparent, var(--bg) 50px); }
+.dock > * { pointer-events: auto; }
+.tabbar { position: relative; display: grid; grid-template-columns: repeat(3, var(--slot)); touch-action: none; -webkit-user-select: none; user-select: none; }
+.tabbar button { position: relative; display: grid; place-items: center; height: 60px; color: var(--ink-2); transition: color 0.3s; }
+.tabbar button.on { color: var(--on-tint); }
+.tab-pill { position: absolute; top: 8px; left: 0; width: var(--slot); height: 44px; transition: transform 0.4s var(--glide); }
+.tab-pill::after { content: ''; position: absolute; inset: 0 5px; border-radius: 22px; background: color-mix(in srgb, var(--primary) 26%, transparent); }
+.tabbar.dragging .tab-pill { transition: none; }
+/* Scan and Add: one solid pill with two halves, so it never reads as a selected tab. */
+.acts { position: relative; width: calc(var(--slot) * 2); height: 60px; color: var(--on-primary); }
+.acts::before { content: ''; position: absolute; inset: 8px 5px; border-radius: 22px; background: var(--primary); }
+.acts-pair { position: absolute; inset: 0 5px; display: grid; grid-template-columns: 1fr 1fr; }
+.acts-pair::after { content: ''; position: absolute; left: 50%; top: 21px; bottom: 21px; width: 1px; background: currentColor; opacity: 0.25; }
+.acts-pair > *, .act-meal { position: relative; display: grid; place-items: center; color: inherit; cursor: pointer; transition: opacity 0.35s ease; }
+.acts-pair > *:active, .act-meal:active { opacity: 0.6; transition-duration: 0.05s; }
+.act-meal { position: absolute; inset: 0 5px; width: auto; grid-auto-flow: column; justify-content: center; gap: 10px; }
+.acts-pair, .act-meal { transition: opacity 0.3s ease, transform 0.4s var(--glide); }
+.acts [inert] { opacity: 0; transform: scale(0.6); }
+.acts input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 0; cursor: pointer; }
+.acts :is(label:has(input:focus-visible), button:focus-visible) { outline: 2px solid var(--on-primary); outline-offset: -12px; border-radius: 22px; }
+/* The place you are in is solid, the others are lines. */
+.i-fill { fill: currentColor; stroke: none; opacity: 0; transition: opacity 0.3s; }
+.i-door { transition: opacity 0.3s; }
+.tabbar button.on .i-fill { opacity: 1; }
+.tabbar button.on .i-door { opacity: 0; }
+
+/* Icon taps: the icon gives under the finger, then acts out what it does, once. Moves are big because the icons are small. */
+.ic, .art { overflow: visible; }
+:is(button, label) .ic { transition: scale 0.25s var(--ease); }
+:is(button, label):active .ic { scale: 0.78; transition-duration: 0.08s; }
 .ic * { transform-box: view-box; transform-origin: 12px 12px; }
-.ic.play :is(path, circle, g) { animation-duration: 0.5s; animation-timing-function: var(--glide); }
+.ic.play * { animation-duration: 0.65s; animation-timing-function: ease-in-out; }
+
+/* Home: the house jumps and its door swings open. */
+.ic .i-house { transform-origin: 12px 20.5px; }
 .ic.play .i-house { animation-name: i-hop; }
-.ic .i-door { transform-origin: 12px 20.4px; }
-.ic.play .i-door { animation-name: i-door; animation-duration: 0.6s; }
-.ic.play .i-bowl { animation-name: i-rock; animation-duration: 0.6s; transform-origin: 12px 20px; }
-.ic.play .i-steam { animation-name: i-steam; animation-duration: 0.75s; }
-.ic.play .i-late { animation-delay: 0.09s; }
-.ic.play :is(.i-k1, .i-k2, .i-l1, .i-l2, .i-r1, .i-r2) { animation-duration: 0.65s; }
+.ic .i-leaf { transform: scaleX(0); transform-origin: 9.25px 17px; }
+.ic.play .i-leaf { animation-name: i-leaf; animation-duration: 0.9s; }
+/* Saved: the bowl rocks while steam puffs off it. */
+.ic .i-bowl { transform-origin: 12px 20.5px; }
+.ic.play .i-bowl { animation-name: i-rock; animation-duration: 0.8s; }
+.ic.play .i-steam { animation-name: i-steam; animation-duration: 0.9s; }
+.ic.play .i-late { animation-delay: 0.1s; }
+/* Create meal: the lid comes off the plate. */
+.ic .i-dome { transform-origin: 4px 16.5px; }
+.ic.play .i-dome { animation-name: i-dome; animation-duration: 0.8s; }
+/* Settings: the knobs swap sides and slide back. */
+.ic.play :is(.i-k1, .i-k2, .i-l1, .i-l2, .i-r1, .i-r2) { animation-duration: 0.85s; }
 .ic.play .i-k1 { animation-name: i-k1; }
-.ic.play .i-l1 { animation-name: i-l1; transform-origin: 4px 8px; }
-.ic.play .i-r1 { animation-name: i-r1; transform-origin: 20px 8px; }
 .ic.play .i-k2 { animation-name: i-k2; }
-.ic.play .i-l2 { animation-name: i-l2; transform-origin: 4px 16px; }
-.ic.play .i-r2 { animation-name: i-r2; transform-origin: 20px 16px; }
+.ic .i-l1 { transform-origin: 3.75px 8px; }
+.ic .i-r1 { transform-origin: 20.25px 8px; }
+.ic .i-l2 { transform-origin: 3.75px 16px; }
+.ic .i-r2 { transform-origin: 20.25px 16px; }
+.ic.play :is(.i-l1, .i-r2) { animation-name: i-long; }
+.ic.play :is(.i-r1, .i-l2) { animation-name: i-short; }
+/* Arrows shoot off the way they point and come in again from behind. */
+.ic.play :is(.i-left, .i-right, .i-down) { animation-duration: 0.5s; }
 .ic.play .i-left { animation-name: i-left; }
 .ic.play .i-right { animation-name: i-right; }
 .ic.play .i-down { animation-name: i-down; }
 .ic.play .i-turn { animation-name: i-turn; }
-.ic.play .i-squash { animation-name: i-squash; }
-.ic.play .i-pop, .ic-pop.play { animation: i-pop 0.45s var(--glide); }
-.ic.play .i-spin { animation-name: i-spin; animation-duration: 0.7s; }
-.ic.play .i-write { animation-name: i-write; }
-.ic .i-lid { transform-origin: 5px 7px; }
-.ic.play .i-lid, .swipe-del[tabindex='0'] .i-lid { animation: i-lid 0.6s var(--glide); }
-.ic.play .i-front, .swipe-go[tabindex='0'] .i-front { animation: i-front 0.5s var(--glide); }
-.search:focus-within .i-look { animation: i-look 0.5s var(--glide); }
-.i-draw { stroke-dasharray: 1; animation: i-draw 0.32s var(--glide); }
+.ic.play .i-squash { animation-name: i-squash; animation-duration: 0.45s; }
+.ic.play .i-look { animation-name: i-look; animation-duration: 0.8s; }
+.search:focus-within .i-look { animation: i-look 0.8s ease-in-out; }
+/* Camera: the body jolts and the lens shuts and opens. */
+.ic .i-lens { transform-origin: 12px 13px; }
+.ic.play .i-body { animation-name: i-jolt; }
+.ic.play .i-lens { animation-name: i-shut; }
+.ic.play .i-mark { animation-name: i-mark; }
+.fe-keep:has(input:checked) .i-mark { fill: currentColor; }
+.ic.play .i-spin { animation-name: i-spin; animation-duration: 0.9s; }
+.ic .i-lid { transform-origin: 4.5px 7px; }
+.ic.play .i-lid, .swipe-del[tabindex='0'] .i-lid { animation: i-lid 0.7s ease-in-out; }
+.ic.play .i-front, .swipe-go[tabindex='0'] .i-front { animation: i-front 0.6s ease-in-out; }
+/* Calendar: the page swings from its rings. */
+.ic .i-page { transform-origin: 12px 3px; }
+.ic.play .i-page { animation-name: i-swing; animation-duration: 0.8s; }
+.i-draw { stroke-dasharray: 1; animation: i-draw 0.4s ease-out; }
+.ic.play .i-draw { animation-name: i-draw; animation-duration: 0.45s; }
 
-@keyframes i-hop { 35% { transform: translateY(-1.8px); } 70% { transform: translateY(0.5px); } }
-@keyframes i-door { 0% { transform: scaleY(0); } 35% { transform: translateY(-1.8px) scaleY(0.4); } 75% { transform: scaleY(1.12); } }
-@keyframes i-rock { 25% { transform: rotate(-8deg); } 60% { transform: rotate(6deg); } }
-@keyframes i-steam { 0% { opacity: 0; transform: translateY(3px); } 45% { opacity: 1; transform: translateY(-1.2px); } }
-@keyframes i-k1 { 45% { transform: translateX(-4px); } }
-@keyframes i-l1 { 45% { transform: scaleX(0.445); } }
-@keyframes i-r1 { 45% { transform: scaleX(2.25); } }
-@keyframes i-k2 { 45% { transform: translateX(4px); } }
-@keyframes i-l2 { 45% { transform: scaleX(2.25); } }
-@keyframes i-r2 { 45% { transform: scaleX(0.445); } }
-@keyframes i-left { 40% { transform: translateX(-3px); } }
-@keyframes i-right { 40% { transform: translateX(3px); } }
-@keyframes i-down { 40% { transform: translateY(2.5px); } }
-@keyframes i-turn { from { transform: rotate(-90deg); } }
-@keyframes i-squash { 40% { transform: scaleX(0.6); } }
-@keyframes i-pop { 40% { transform: scale(1.18); } }
-@keyframes i-spin { from { transform: rotate(-360deg); } }
-@keyframes i-write { 30% { transform: translate(1.5px, -1px) rotate(7deg); } 65% { transform: translate(-1px, 0.5px) rotate(-5deg); } }
-@keyframes i-lid { 40% { transform: rotate(-22deg) translateY(-1px); } }
-@keyframes i-front { 40% { transform: translate(1.6px, 1.6px); } }
-@keyframes i-look { 30% { transform: translate(-1.5px, 1px); } 65% { transform: translate(1.5px, -1px); } }
+/* The illustrated icons act too, when their card, row or day is tapped. */
+.art * { transform-box: view-box; }
+.art.play { animation-duration: 0.8s; animation-timing-function: ease-in-out; }
+.art.play .a-food { animation: a-toss 0.8s ease-in-out; }
+.a-bowl.play { transform-origin: 50% 88%; animation-name: i-rock; }
+.a-lift.play { animation-name: a-lift; animation-duration: 0.95s; }
+.a-wheat.play { transform-origin: 50% 96%; animation-name: a-sway; animation-duration: 0.95s; }
+.a-drop.play { transform-origin: 50% 90%; animation-name: a-drop; }
+.a-shoe.play { transform-origin: 85% 82%; animation-name: a-step; }
+.a-flame.play { transform-origin: 50% 94%; animation-name: a-flicker; animation-duration: 0.95s; }
+.a-bolt.play { animation-name: a-zap; animation-duration: 0.6s; }
+.a-turn.play { animation-name: a-turn; }
+.a-rise.play .a-sun { animation: a-rise 0.8s var(--glide); }
+.a-tick.play { animation-name: a-pop; animation-duration: 0.5s; }
+
+@keyframes i-hop { 18% { transform: scale(1.1, 0.82); } 45% { transform: translateY(-5px) scale(0.95, 1.06); } 70% { transform: scale(1.08, 0.88); } 86% { transform: translateY(-1px); } }
+@keyframes i-leaf { 0%, 40% { transform: none; } }
+@keyframes i-rock { 20% { transform: rotate(-17deg); } 45% { transform: rotate(14deg); } 68% { transform: rotate(-8deg); } 86% { transform: rotate(4deg); } }
+@keyframes i-dome { 35% { transform: translateY(-4px) rotate(-18deg); } 60% { transform: translateY(-4px) rotate(-12deg); } 85% { transform: translateY(0.6px); } }
+@keyframes i-steam { 0% { opacity: 1; } 35% { opacity: 0; transform: translateY(-4px); } 36% { opacity: 0; transform: translateY(4px); } 75% { opacity: 1; transform: translateY(-1.5px); } }
+@keyframes i-k1 { 42% { transform: translateX(-6px); } 78% { transform: translateX(1.2px); } }
+@keyframes i-k2 { 42% { transform: translateX(6px); } 78% { transform: translateX(-1.2px); } }
+@keyframes i-long { 42% { transform: scaleX(0.226); } 78% { transform: scaleX(1.155); } }
+@keyframes i-short { 42% { transform: scaleX(2.6); } 78% { transform: scaleX(0.68); } }
+@keyframes i-left { 40% { opacity: 0; transform: translateX(-9px); } 41% { opacity: 0; transform: translateX(9px); } 80% { opacity: 1; transform: translateX(-1.5px); } }
+@keyframes i-right { 40% { opacity: 0; transform: translateX(9px); } 41% { opacity: 0; transform: translateX(-9px); } 80% { opacity: 1; transform: translateX(1.5px); } }
+@keyframes i-down { 40% { opacity: 0; transform: translateY(8px); } 41% { opacity: 0; transform: translateY(-8px); } 80% { opacity: 1; transform: translateY(1.5px); } }
+@keyframes i-turn { from { transform: rotate(-180deg) scale(0.6); } 65% { transform: rotate(14deg) scale(1.18); } }
+@keyframes i-squash { 35% { transform: scaleX(0.3); } 70% { transform: scaleX(1.18); } }
+@keyframes i-look { 25% { transform: translate(-3px, 1px) rotate(-14deg); } 50% { transform: translate(0, -3px); } 75% { transform: translate(3px, 1px) rotate(10deg); } }
+@keyframes i-jolt { 25% { transform: scale(0.9); } 55% { transform: scale(1.08); } }
+@keyframes i-shut { 30% { transform: scale(0); } 65% { transform: scale(1.35); } }
+@keyframes i-mark { 0% { fill-opacity: 0; } 30% { transform: translateY(-4px) scale(0.92, 1.08); } 60% { transform: translateY(1.5px) scale(1.14, 0.88); } }
+@keyframes i-spin { from { transform: rotate(-360deg); } 75% { transform: rotate(18deg); } }
+@keyframes i-lid { 35% { transform: translateY(-2.5px) rotate(-36deg); } 60% { transform: translateY(-2.5px) rotate(-28deg); } 85% { transform: translateY(0.5px); } }
+@keyframes i-front { 0% { transform: translate(-5px, -5px); } 55% { transform: translate(2px, 2px); } }
+@keyframes i-swing { 20% { transform: rotate(-16deg); } 45% { transform: rotate(12deg); } 70% { transform: rotate(-7deg); } 86% { transform: rotate(3deg); } }
 @keyframes i-draw { from { stroke-dashoffset: 1; } }
+@keyframes a-toss { 20% { transform: translateY(2px); } 48% { transform: translateY(-6px) rotate(6deg); } 76% { transform: translateY(1px); } }
+@keyframes a-lift { 15% { transform: translateY(8%); } 35% { transform: translateY(-18%) rotate(-6deg); } 55% { transform: translateY(6%); } 75% { transform: translateY(-16%) rotate(6deg); } }
+@keyframes a-sway { 18% { transform: rotate(-16deg); } 42% { transform: rotate(14deg); } 66% { transform: rotate(-8deg); } 85% { transform: rotate(4deg); } }
+@keyframes a-drop { 30% { transform: translateY(-20%) scale(0.92, 1.1); } 55% { transform: scale(1.18, 0.8); } 78% { transform: scale(0.95, 1.06); } }
+@keyframes a-step { 25% { transform: rotate(24deg) translateX(-4%); } 50% { transform: translateX(14%) rotate(-10deg); } 75% { transform: translateX(4%) rotate(4deg); } }
+@keyframes a-flicker { 15% { transform: scale(0.94, 1.16) skewX(-6deg); } 35% { transform: scale(1.08, 0.9) skewX(5deg); } 55% { transform: scale(0.95, 1.14) skewX(4deg); } 78% { transform: scale(1.03, 0.96) skewX(-3deg); } }
+@keyframes a-zap { 15% { transform: translateY(-14%) rotate(10deg) scale(1.1); } 35% { transform: translateY(8%) rotate(-10deg) scale(1.25); } 60% { transform: rotate(6deg) scale(1.1); } 80% { transform: rotate(-3deg); } }
+@keyframes a-turn { 70% { transform: rotate(100deg) scale(1.06); } to { transform: rotate(90deg); } }
+@keyframes a-rise { from { transform: translateY(18px); } 70% { transform: translateY(-1.5px); } }
+@keyframes a-pop { 30% { transform: scale(0.7); } 62% { transform: scale(1.22); } 84% { transform: scale(0.95); } }
 
 /* Finding food: Add to diary, and Add food in a meal. */
 .browse { gap: 16px; }
@@ -666,11 +778,9 @@ h2.label { margin: 0 20px 12px; font-family: var(--text); font-size: 14px; font-
 .fl-quick { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fl-add small { flex: none; font-size: 14px; font-weight: 500; color: var(--muted); }
 .fl-empty { margin: 0; padding: 24px 0; font-size: 15px; font-weight: 500; text-align: center; color: var(--ink-2); }
-.es-keep { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -6px -10px 0 0; color: var(--on-tint); }
-.entry-sheet .sheet-title p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
 /* Quick add: calories first, the rest if known. */
-.search .search-close { background: none; }
+.search .search-close { width: 44px; height: 44px; margin-right: -4px; background: none; }
 @media (max-width: 350px) { .fl-add small { display: none; } }
 
 /* Add to diary: the meal is the title, and changing it is one tap. */
@@ -684,21 +794,18 @@ h2.label { margin: 0 20px 12px; font-family: var(--text); font-size: 14px; font-
 .browse .search input { padding: 0; font-family: var(--text); font-size: 16px; font-weight: 500; letter-spacing: normal; }
 .browse .search input::placeholder { font-weight: 500; }
 
-/* Floats at the bottom centre in the navigation bar's glass, and steps up when the tray is there. */
-.add-dock { position: fixed; z-index: 5; left: 50%; bottom: calc(var(--safe-bottom) + 12px); display: flex; align-items: center; height: 60px; padding: 0 4px; border: 0.5px solid rgba(255, 255, 255, 0.75); border-radius: 30px; font-size: 16px; font-weight: 600; white-space: nowrap; color: var(--on-tint); background: rgba(236, 231, 255, 0.55); -webkit-backdrop-filter: blur(22px) saturate(2) brightness(1.04); backdrop-filter: blur(22px) saturate(2) brightness(1.04); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.95), inset 0 -1px 1px rgba(255, 255, 255, 0.35), 0 1px 2px rgba(20, 16, 40, 0.08), 0 8px 24px rgba(20, 16, 40, 0.16); transform: translateX(-50%); transition: transform 0.3s var(--glide); }
-.panel:has(> .tray) .add-dock { transform: translate(-50%, -72px); }
-@media (prefers-color-scheme: dark) {
-  .add-dock { color: #fff; border-color: rgba(255, 255, 255, 0.16); background: rgba(112, 88, 214, 0.42); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22), inset 0 0 0 0.5px rgba(198, 184, 255, 0.2), 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 28px rgba(0, 0, 0, 0.45); }
-}
-.browse.has-tray { padding-bottom: calc(var(--safe-bottom) + 168px); }
-.add-dock > * { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 104px; height: 52px; padding: 0 20px 0 16px; border-radius: 26px; font: inherit; color: inherit; cursor: pointer; transition: background 0.15s; }
-.add-dock > *:active { background: color-mix(in srgb, var(--primary) 24%, transparent); }
-.add-dock > * + *::before { content: ''; position: absolute; left: 0; top: 16px; bottom: 16px; width: 1px; background: currentColor; opacity: 0.18; }
-.add-dock input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 0; cursor: pointer; }
-.add-dock label:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: -2px; }
+/* Scan and Add sit where the navigation does and look like it: no bar, the page fades out behind. They step up when the tray is there. */
+.add-dock { --slot: 68px; position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; padding-bottom: max(8px, calc(var(--safe-bottom) - 2px)); pointer-events: none; transition: transform 0.3s var(--glide); }
+.add-dock > * { pointer-events: auto; }
+.add-dock::before { content: ''; position: absolute; z-index: -1; inset: -52px 0 -90px; background: linear-gradient(transparent, var(--bg) 50px); }
+.panel:has(> .tray) .add-dock { transform: translateY(calc(min(10px, var(--safe-bottom) - 8px) * -1 - 72px)); }
+.browse.has-tray { padding-bottom: calc(var(--safe-bottom) + 184px); }
 
 /* Save switch at the end of the form. */
-.fe-keep { position: relative; display: flex; align-items: center; justify-content: space-between; min-height: 64px; padding: 0 20px; border-radius: 30px; font-size: 16px; font-weight: 500; background: var(--solid-card); box-shadow: none; }
+.fe-keep { position: relative; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 20px; border-radius: 30px; font-size: 16px; font-weight: 500; background: var(--solid-card); box-shadow: none; }
+.fe-meal { display: flex; align-items: center; justify-content: space-between; min-height: 64px; padding: 0 20px; border-radius: 30px; font-size: 16px; font-weight: 500; background: var(--solid-card); box-shadow: none; }
+.fe-keep > .ic { flex: none; color: var(--on-tint); }
+.fe-keep > span { flex: 1; }
 .fe-keep input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; }
 .fe-keep i { flex: none; width: 52px; height: 32px; padding: 3px; border-radius: 16px; background: color-mix(in srgb, var(--ink) 18%, transparent); transition: background 0.25s; }
 .fe-keep i::before { content: ''; display: block; width: 26px; height: 26px; border-radius: 13px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); transition: transform 0.3s var(--glide); }
@@ -739,3 +846,43 @@ h2.label { margin: 0 20px 12px; font-family: var(--text); font-size: 14px; font-
 .bk-steps ol { margin: 0 0 16px; padding-left: 20px; display: grid; gap: 12px; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
 .bk-steps .ghost-btn { width: 100%; }
 .bk-file label.row { cursor: pointer; }
+
+/* Lone fields in Settings match the cards and their small names. */
+.field { gap: 12px; }
+.field > span { margin: 0 20px; font-size: 14px; font-weight: 500; line-height: 1.3; color: var(--muted); }
+.field > .input { height: 60px; padding: 0 20px; border-radius: 30px; font-size: 16px; font-weight: 500; background: var(--solid-card); box-shadow: none; }
+.fe-weight .input { box-shadow: none; }
+.nu-toggle h3 { font-family: var(--text); font-size: 16px; font-weight: 600; letter-spacing: normal; }
+.st-page .ghost-btn { min-height: 48px; border-radius: 24px; font-size: 15px; color: var(--on-tint); background: color-mix(in srgb, var(--primary) 14%, transparent); box-shadow: none; }
+.tray-info span { font-size: 14px; }
+.tray-done { height: 44px; border-radius: 22px; font-size: 15px; font-weight: 600; }
+.settings .row-title { white-space: normal; }
+.settings .row-sub { white-space: normal; }
+@media (max-width: 350px) {
+  .es-input.long, .st-page .es-input.long { font-size: 38px; }
+  .fe-keep > .ic:first-child { display: none; }
+  .cal-head { justify-content: flex-start; }
+}
+.es-source { padding-block: 12px; }
+.st-note { text-wrap: balance; }
+.st-page .es-input { height: 44px; }
+/* Small arrows keep their look but take a finger. */
+.day-switch button { position: relative; }
+.day-switch button::after { content: ''; position: absolute; inset: 0 -4px; }
+.nu-note { text-align: center; text-wrap: balance; }
+/* Messages stand apart from the cards they float over, and a long one wraps. */
+.toast { box-sizing: border-box; width: max-content; max-width: calc(100vw - 32px); min-height: 48px; padding: 0 20px; border-radius: 24px; font-size: 15px; font-weight: 500; line-height: 1.35; white-space: normal; text-wrap: balance; }
+.toast button { flex: none; min-height: 48px; margin: 0 -20px 0 -8px; padding: 0 20px 0 8px; font-size: 15px; font-weight: 600; }
+@media (prefers-color-scheme: dark) {
+  .toast { background: var(--graphite-2); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45); }
+}
+/* The save switch in the meal sheet opens to ask for what is missing. */
+.ms-keep { border-radius: 26px; background: var(--tile); }
+.ms-keep .fe-keep { background: none; }
+.ms-ask { display: flex; align-items: center; gap: 8px; min-height: 64px; margin: 0 18px; border-top: 1px solid var(--hair); font-size: 16px; font-weight: 500; }
+.ms-ask span { flex: 1; min-width: 0; }
+.ms-ask .input { flex: none; width: 96px; height: 44px; padding: 0 12px; border-radius: 14px; font-size: 16px; font-weight: 600; text-align: right; background: color-mix(in srgb, var(--primary) 12%, transparent); box-shadow: none; }
+.ms-ask .input:not([inputmode]) { width: 62%; }
+.ms-ask .input:focus { background: color-mix(in srgb, var(--primary) 24%, transparent); }
+.ms-ask em { font-style: normal; color: var(--ink-2); }
+.ms-keep .st-note { padding: 0 18px 16px; }

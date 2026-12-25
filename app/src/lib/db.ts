@@ -119,7 +119,8 @@ export interface Setting {
   value: unknown
 }
 
-export const DEFAULT_GOALS: Goals = { id: 'goals', kcal: 2000, protein: 120, carbs: 220, fat: 65, steps: 10000, updatedAt: 0 }
+/** The grams add up to the calories: 24% protein, 47% carbs, 29% fat, as the Daily goals page shows them. */
+export const DEFAULT_GOALS: Goals = { id: 'goals', kcal: 2000, protein: 120, carbs: 235, fat: 64, steps: 10000, updatedAt: 0 }
 
 class FitlogDB extends Dexie {
   foods!: Table<Food, string>

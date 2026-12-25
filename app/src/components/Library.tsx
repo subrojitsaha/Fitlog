@@ -1,16 +1,18 @@
-import { useState, type ReactNode } from 'react'
-import { recipeTotal, uid } from '../lib/db'
+import type { ReactNode } from 'react'
+import { recipeTotal } from '../lib/db'
 import { useFoods, useRecipes } from '../lib/live'
 import { scale, type Nutrients } from '../lib/nutrients'
 import { FoodEditor } from './FoodEditor'
 import { FoodFacts } from './FoodFacts'
 import { RecipeEditor } from './RecipeEditor'
 import { Swap } from './motion'
-import { Empty, Icon, Segmented, useNav } from './ui'
+import { Empty, Segmented, useNav } from './ui'
 
-export function Library() {
+export type SavedTab = 'foods' | 'meals'
+
+/** The tab lives in App, because the navigation's add buttons follow it. */
+export function Library({ tab, setTab }: { tab: SavedTab; setTab: (t: SavedTab) => void }) {
   const nav = useNav()
-  const [tab, setTab] = useState<'foods' | 'meals'>('foods')
   const foods = useFoods().filter((f) => f.mine).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
   const recipes = useRecipes()
 
@@ -18,12 +20,6 @@ export function Library() {
     <div className="screen saved">
       <div className="screen-title">
         <h1>Saved</h1>
-        <button
-          className="pill-btn"
-          onClick={() => nav.push(tab === 'foods' ? <FoodEditor /> : <RecipeEditor recipe={{ id: uid(), name: '', items: [], servings: 1, updatedAt: 0 }} isNew />)}
-        >
-          <Icon name="plus" size={16} /> New <span key={tab} className="fade">{tab === 'foods' ? 'food' : 'meal'}</span>
-        </button>
       </div>
       <Segmented
         options={[
@@ -46,7 +42,7 @@ export function Library() {
               })}
             </SavedList>
           ) : (
-            <Empty icon="leaf" title="Nothing saved yet" body="Create a food by hand, or scan a label while logging. It lands here for next time." />
+            <Empty icon="leaf" title="Nothing saved yet" body="Scan a label or add a food by hand, and it's here for next time." />
           ))}
         {tab === 'meals' &&
           (recipes.length ? (

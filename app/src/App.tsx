@@ -1,25 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 import { today } from './lib/dates'
-import { Library } from './components/Library'
+import { AddActions } from './components/AddActions'
+import { Library, type SavedTab } from './components/Library'
 import { Settings } from './components/Settings'
 import { SkyGlow } from './components/SkyGlow'
 import { Today } from './components/Today'
-import { AddFood } from './components/AddFood'
+import { FoodForm } from './components/FoodForm'
+import { RecipeEditor } from './components/RecipeEditor'
+import { ScanFood } from './components/ScanFood'
 import { useBackupWarning } from './components/BackupPage'
 import { whenRestored } from './lib/backup'
 import { Icon, NavContext, Panel, Sheet, toast, ToastHost, useNavStack } from './components/ui'
 import { Swap } from './components/motion'
 import { playIcon } from './components/icons'
-import type { MealSlot } from './lib/db'
-
-/** Guess the meal from the time of day, so the + button needs no extra choice. */
-function mealNow(): MealSlot {
-  const h = new Date().getHours()
-  if (h < 11) return 'breakfast'
-  if (h < 16) return 'lunch'
-  if (h < 19) return 'snacks'
-  return 'dinner'
-}
+import { uid } from './lib/db'
 
 type Tab = 'today' | 'library' | 'settings'
 
@@ -59,11 +53,13 @@ export default function App() {
     window.scrollTo(0, 0)
   }
 
+  const [savedTab, setSavedTab] = useState<SavedTab>('foods')
+
   // Drag the pill along the tab bar; release snaps to the nearest tab.
   const barRef = useRef<HTMLElement>(null)
   const drag = useRef<{ x0: number; start: number; moved: boolean } | null>(null)
   const [dragX, setDragX] = useState<number | null>(null)
-  const slot = () => (barRef.current ? (barRef.current.clientWidth - 8) / TABS.length : 64)
+  const slot = () => (barRef.current ? barRef.current.clientWidth / TABS.length : 64)
   const onBarDown = (e: React.PointerEvent) => {
     drag.current = { x0: e.clientX, start: tabIndex * slot(), moved: false }
   }
@@ -120,7 +116,7 @@ export default function App() {
         <main className="tab-content">
           <Swap id={tab} order={tabIndex} scrolled={scrolled}>
             {tab === 'today' && <Today date={date} setDate={setDate} />}
-            {tab === 'library' && <Library />}
+            {tab === 'library' && <Library tab={savedTab} setTab={setSavedTab} />}
             {tab === 'settings' && <Settings />}
           </Swap>
         </main>
@@ -138,20 +134,32 @@ export default function App() {
           >
             <span
               className="tab-pill"
-              style={{ transform: dragX != null ? `translateX(${dragX}px) scale(1.08)` : `translateX(${tabIndex * 100}%)` }}
+              style={{ transform: dragX != null ? `translateX(${dragX}px) scale(1.06)` : `translateX(${tabIndex * 100}%)` }}
               aria-hidden="true"
             />
             {TABS.map((t) => (
               <button key={t.key} className={tab === t.key ? 'on' : ''} onClick={() => setTab(t.key)} aria-current={tab === t.key ? 'page' : undefined}>
-                <Icon name={t.icon} size={23} />
-                <span>{t.label}</span>
+                <Icon name={t.icon} size={25} />
+                <span className="sr-only">{t.label}</span>
               </button>
             ))}
           </nav>
-          {/* Plus always means "add to the diary". Saved has its own New food button, so it only shows on Home. */}
-          <button className={`fab${tab === 'today' ? '' : ' away'}`} aria-label="Add to diary" disabled={tab !== 'today'} onClick={() => api.push(<AddFood date={date} meal={mealNow()} />)}>
-            <Icon name="plus" size={26} />
-          </button>
+          {/* In Saved these make something to keep. Everywhere else they add to the diary. */}
+          {tab === 'library' ? (
+            <AddActions
+              key="acts"
+              scan={{ label: 'Scan a label to My foods', onPick: (files) => api.push(<ScanFood files={files} ask={{ date, first: 'foods' }} />) }}
+              add={{ label: 'Add food to My foods', onTap: () => api.push(<FoodForm ask={{ date, first: 'foods' }} />) }}
+              meal={{ on: savedTab === 'meals', onTap: () => api.push(<RecipeEditor recipe={{ id: uid(), name: '', items: [], servings: 1, updatedAt: 0 }} isNew />) }}
+            />
+          ) : (
+            <AddActions
+              key="acts"
+              scan={{ label: 'Scan a label to the diary', onPick: (files) => api.push(<ScanFood files={files} ask={{ date, first: 'diary' }} />) }}
+              add={{ label: 'Add to diary', onTap: () => api.push(<FoodForm ask={{ date, first: 'diary' }} />) }}
+              meal={{ on: false, onTap: () => {} }}
+            />
+          )}
         </div>
       </div>
       {stack.map((p, i) =>

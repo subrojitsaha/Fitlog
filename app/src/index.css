@@ -158,72 +158,6 @@ p {
   font-weight: 700;
 }
 
-.dock {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: calc(var(--safe-bottom) + 10px);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-  padding: 0 16px;
-  z-index: 10;
-  pointer-events: none;
-}
-
-.dock > * {
-  pointer-events: auto;
-}
-
-.tabbar {
-  display: grid;
-  grid-template-columns: repeat(4, 64px);
-  height: 62px;
-  padding: 0 6px;
-  align-items: center;
-  border-radius: 31px;
-  background: color-mix(in srgb, var(--surface) 78%, transparent);
-  -webkit-backdrop-filter: saturate(1.8) blur(20px);
-  backdrop-filter: saturate(1.8) blur(20px);
-  box-shadow: 0 0 0 1px var(--line), 0 10px 30px rgba(20, 30, 26, 0.12);
-}
-
-.tabbar button {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  font-size: 10.5px;
-  font-weight: 600;
-  color: var(--muted);
-  height: 52px;
-  justify-content: center;
-  border-radius: 26px;
-  transition: color 0.2s, background 0.2s;
-}
-
-.tabbar button.on {
-  color: var(--primary);
-  background: var(--primary-soft);
-}
-
-.fab {
-  width: 62px;
-  height: 62px;
-  border-radius: 31px;
-  display: grid;
-  place-items: center;
-  background: var(--primary);
-  color: var(--on-primary);
-  box-shadow: 0 10px 30px rgba(80, 50, 200, 0.35);
-  transition: transform 0.15s var(--ease);
-}
-
-.fab:active {
-  transform: scale(0.92);
-}
-
 /* ---------- Pushed panels ---------- */
 
 .panel {
@@ -456,7 +390,6 @@ p {
 
 .primary-btn:active,
 .action:active,
-.fab:active,
 .meal-add:active {
   transform: scale(0.96);
 }
@@ -488,18 +421,6 @@ p {
   font-weight: 600;
 }
 
-.pill-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 38px;
-  padding: 0 16px 0 12px;
-  border-radius: 19px;
-  background: var(--primary);
-  color: var(--on-primary);
-  font-weight: 650;
-  font-size: 14px;
-}
 
 /* ---------- Generic surfaces ---------- */
 
@@ -2612,17 +2533,12 @@ body:has(.tray) .toast {
 }
 
 .today-title svg {
-  color: var(--muted);
-  margin-top: 4px;
+  margin-top: 6px;
 }
 
 .cal {
   padding: 4px 4px 8px;
 }
-
-
-
-
 
 .cal-grid {
   display: grid;
@@ -2686,7 +2602,6 @@ body:has(.tray) .toast {
   opacity: 0.4;
 }
 
-
 /* Home macro tiles: smaller value with "left" beside it, no target. */
 .hero .macro-val {
   font-size: 20px;
@@ -2698,11 +2613,6 @@ body:has(.tray) .toast {
   font-size: 13px;
   font-weight: 500;
   color: var(--on-graphite-muted);
-}
-
-.today-title .title-caret {
-  color: var(--ink);
-  margin: 6px 0 0 2px;
 }
 
 /* Macro tile: equal gaps between label, value and bar. */
@@ -2754,40 +2664,6 @@ body:has(.tray) .toast {
 }
 
 /* Tab bar: sliding pill + content slides in from the tab's side. */
-.tabbar {
-  position: relative;
-}
-
-.tabbar button {
-  position: relative;
-  z-index: 1;
-  transition: color 0.25s ease, transform 0.15s ease;
-}
-
-.tabbar button.on {
-  background: transparent;
-}
-
-.tabbar button:active {
-  transform: scale(0.94);
-}
-
-.tab-pill {
-  position: absolute;
-  left: 6px;
-  top: 5px;
-  width: 64px;
-  height: 52px;
-  border-radius: 26px;
-  background: var(--primary-soft);
-  transition: transform 0.38s cubic-bezier(0.32, 0.72, 0, 1);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tab-pill {
-    transition: none;
-  }
-}
 
 .hero {
   padding-bottom: 20px;
@@ -2843,51 +2719,6 @@ body:has(.tray) .toast {
 }
 
 /* Glass dock: tab bar and + share height and material. */
-.tabbar,
-.fab {
-  height: 60px;
-  box-sizing: border-box;
-  -webkit-backdrop-filter: blur(24px) saturate(1.8);
-  backdrop-filter: blur(24px) saturate(1.8);
-}
-
-.tabbar {
-  border-radius: 30px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.38));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.45), 0 0 0 0.5px rgba(20, 20, 40, 0.08), 0 10px 30px rgba(30, 20, 70, 0.14);
-}
-
-.tab-pill {
-  top: 4px;
-  height: 52px;
-  background: rgba(107, 78, 240, 0.14);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
-}
-
-.fab {
-  width: 60px;
-  border-radius: 30px;
-  background: linear-gradient(180deg, rgba(128, 104, 246, 0.82), rgba(98, 68, 236, 0.78));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.18), 0 10px 30px rgba(107, 78, 240, 0.32);
-}
-
-@media (prefers-color-scheme: dark) {
-  .tabbar {
-    background: linear-gradient(180deg, rgba(40, 36, 60, 0.62), rgba(30, 26, 48, 0.42));
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 10px 30px rgba(0, 0, 0, 0.4);
-  }
-}
-
-.tabbar {
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.tabbar.dragging .tab-pill {
-  transition: none;
-  background: rgba(107, 78, 240, 0.2);
-}
 
 /* Streak pill: warm peach to match the flame, not purple. */
 .streak-pill.alive {
@@ -2917,22 +2748,15 @@ body:has(.tray) .toast {
 
 /* Home steps widget. */
 
-
-
-
 .sw-label {
   font-size: 13px;
   font-weight: 600;
   color: var(--muted);
 }
 
-
-
-
 .mini-ring-in svg {
   position: static;
 }
-
 
 .sw-sync {
   flex: none;
@@ -2953,10 +2777,6 @@ body:has(.tray) .toast {
   transform: scale(0.95);
 }
 
-
-
-
-
 .hero .macro-val {
   font-size: 17px;
 }
@@ -2974,50 +2794,6 @@ body:has(.tray) .toast {
 @media (prefers-reduced-motion: reduce) { .week-track.anim { transition: none; } }
 
 /* Liquid glass v2: clearer material, light rim, even 4px inset for the lens. */
-.tabbar {
-  padding: 0 4px;
-  background: rgba(255, 255, 255, 0.42);
-  -webkit-backdrop-filter: blur(14px) saturate(2) brightness(1.06);
-  backdrop-filter: blur(14px) saturate(2) brightness(1.06);
-  border: 0.5px solid rgba(255, 255, 255, 0.75);
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.95),
-    inset 0 -1px 1px rgba(255, 255, 255, 0.35),
-    0 1px 2px rgba(20, 16, 40, 0.06),
-    0 8px 24px rgba(20, 16, 40, 0.10);
-}
-.tab-pill {
-  left: 4px;
-  top: 3.5px;
-  background: rgba(255, 255, 255, 0.55);
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.9),
-    inset 0 0 0 0.5px rgba(107, 78, 240, 0.12),
-    0 2px 8px rgba(20, 16, 40, 0.08);
-}
-.fab {
-  border: 0.5px solid rgba(255, 255, 255, 0.35);
-  background: linear-gradient(180deg, rgba(132, 108, 248, 0.9), rgba(100, 70, 238, 0.88));
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.5),
-    inset 0 -1px 1px rgba(255, 255, 255, 0.12),
-    0 1px 2px rgba(40, 20, 120, 0.12),
-    0 8px 24px rgba(107, 78, 240, 0.28);
-}
-@media (prefers-color-scheme: dark) {
-  .tabbar {
-    background: rgba(40, 36, 60, 0.45);
-    border-color: rgba(255, 255, 255, 0.14);
-    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.16), 0 8px 24px rgba(0, 0, 0, 0.4);
-  }
-  .tab-pill { background: rgba(255, 255, 255, 0.12); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.14); }
-}
-.fab svg path { stroke-width: 2.4; }
-.tabbar {
-  background: rgba(255, 255, 255, 0.55);
-  -webkit-backdrop-filter: blur(22px) saturate(2) brightness(1.04);
-  backdrop-filter: blur(22px) saturate(2) brightness(1.04);
-}
 .kcal-head small {
   font-size: 14px;
   font-weight: 500;
@@ -3048,32 +2824,8 @@ body:has(.tray) .toast {
 .diary-meals { gap: 16px; }
 
 /* Active calories card in Tracker. */
-.tabbar { grid-template-columns: repeat(3, 72px); }
-.tab-pill { width: 72px; }
 
 /* Dark mode tab bar + FAB: last word, after every light override above. */
-@media (prefers-color-scheme: dark) {
-  .tabbar {
-    background: rgba(36, 32, 52, 0.62);
-    -webkit-backdrop-filter: blur(22px) saturate(1.6);
-    backdrop-filter: blur(22px) saturate(1.6);
-    border: 0.5px solid rgba(255, 255, 255, 0.12);
-    box-shadow:
-      inset 0 1px 1px rgba(255, 255, 255, 0.10),
-      0 1px 2px rgba(0, 0, 0, 0.3),
-      0 10px 28px rgba(0, 0, 0, 0.45);
-  }
-  .tabbar button { color: rgba(235, 232, 245, 0.62); }
-  .tabbar button.on { color: #C6B8FF; }
-  .tab-pill {
-    background: rgba(161, 142, 255, 0.20);
-    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), inset 0 0 0 0.5px rgba(198, 184, 255, 0.25);
-  }
-  .fab { border-color: rgba(255, 255, 255, 0.18); }
-}
-@media (prefers-color-scheme: dark) {
-  .fab { color: #fff; background: linear-gradient(180deg, #8467F6, #6446EE); }
-}
 
 /* Add screen v2: sync in header, quick add beside search */
 @keyframes sync-spin { to { transform: rotate(360deg); } }
