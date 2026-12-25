@@ -1,10 +1,10 @@
 import { useState, type ReactNode } from 'react'
-import { db, itemServing, save, softDelete, uid, type Food, type RecipeItem, type Serving } from '../lib/db'
+import { db, itemServing, reweighInMeals, STAND_IN, save, softDelete, uid, type Food, type RecipeItem, type Serving } from '../lib/db'
 import { renameInSheet, sheetFoodId } from '../lib/sheet'
 import { NUTRIENT_GROUPS, NUTRIENTS, scale, withKcal, type NutrientKey, type Nutrients } from '../lib/nutrients'
 import { Cta } from './Cta'
 import { AmountField } from './AmountField'
-import { choice, GRAMS, isFine, many, servingStep, tidy } from './units'
+import { amountNote, choice, isFine, many, servingStep, tidy, unitsOf } from './units'
 import { Fold } from './motion'
 import { Icon, NumberInput, PanelHeader, Segmented, toast, useNav } from './ui'
 
@@ -34,7 +34,7 @@ export function FoodEditor({ food, onSaved, inMeal }: { food?: Food; onSaved?: (
   const [brand, setBrand] = useState(food?.brand ?? '')
   // A food without a serving still offers "Pack": it becomes real once it has a weight.
   const [servings, setServings] = useState<Serving[]>(food?.servings.length ? food.servings : [{ label: '1 pack', grams: 0 }])
-  const choices = [...servings, GRAMS].map(choice)
+  const choices = unitsOf(servings).map(choice)
   // Opens on the serving, the same amount the Saved list shows.
   const [idx, setIdx] = useState(() => {
     if (!food?.servings.length) return servings.length
@@ -57,6 +57,13 @@ export function FoodEditor({ food, onSaved, inMeal }: { food?: Food; onSaved?: (
     setRaw(next)
   }
   const patchServing = (change: Partial<Serving>) => setServings(servings.map((s, i) => (i === idx ? { ...s, ...change } : s)))
+  /** Saying what a serving weighs for the first time leaves its values as they are: only the grams behind them change. */
+  function setWeight(v: number | undefined) {
+    if (!food?.servings[idx]?.guess) return patchServing({ grams: v ?? 0 })
+    const grams = v || STAND_IN
+    setRaw(scale(raw, unit.grams / grams))
+    patchServing({ grams, guess: v ? undefined : true })
+  }
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
 
@@ -114,6 +121,9 @@ export function FoodEditor({ food, onSaved, inMeal }: { food?: Food; onSaved?: (
       }
     }
     const saved = await save(db.foods, rec)
+    const was = food?.servings.find((s) => s.guess)
+    const now = was && sv[food!.servings.indexOf(was)]
+    if (was && now && !now.guess) await reweighInMeals(rec.id, now.grams / was.grams)
     toast(msg)
     if (onSaved) onSaved(saved)
     else nav.pop()
@@ -149,15 +159,17 @@ export function FoodEditor({ food, onSaved, inMeal }: { food?: Food; onSaved?: (
         </div>
 
         <section className="fe-amount">
-          <Segmented
-            options={choices.map((c, i) => ({ key: String(i), label: c.name }))}
-            value={String(idx)}
-            onChange={(k) => {
-              const i = Number(k)
-              setIdx(i)
-              setValue(isFine(choices[i].unit) ? 100 : choices[i].count)
-            }}
-          />
+          <Fold open={choices.length > 1}>
+            <Segmented
+              options={choices.map((c, i) => ({ key: String(i), label: c.name }))}
+              value={String(idx)}
+              onChange={(k) => {
+                const i = Number(k)
+                setIdx(i)
+                setValue(isFine(choices[i].unit) ? 100 : choices[i].count)
+              }}
+            />
+          </Fold>
           <AmountField
             value={value}
             onChange={setValue}
@@ -165,13 +177,13 @@ export function FoodEditor({ food, onSaved, inMeal }: { food?: Food; onSaved?: (
             step={isFine(unit) ? 10 : servingStep}
             least={isFine(unit) ? 1 : 0.5}
             label={`Amount, ${choices[idx].name}`}
-            note={isG ? 'grams' : basis > 0 ? `${Math.round(basis)}g in total` : choices[idx].name.toLowerCase()}
+            note={amountNote(choices[idx], (value ?? 0) / count)}
           />
           <Fold open={!isG}>
             <div className="fe-weight">
               <input value={unit.label} onChange={(e) => patchServing({ label: e.target.value })} aria-label="Serving name" placeholder="1 pack" />
               <span>weighs</span>
-              <NumberInput value={unit.grams || undefined} onChange={(v) => patchServing({ grams: v ?? 0 })} label="Serving weight in grams" placeholder="0" />
+              <NumberInput value={unit.guess ? undefined : unit.grams || undefined} onChange={setWeight} label="Serving weight in grams" placeholder="0" />
               <em>g</em>
             </div>
           </Fold>

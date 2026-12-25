@@ -24,6 +24,8 @@ interface Synced {
 export interface Serving {
   label: string
   grams: number
+  /** Nobody said what it weighs. The grams are only a stand-in, so they are never shown and the food can't be counted in grams. */
+  guess?: true
 }
 
 export interface Food extends Synced {
@@ -185,10 +187,23 @@ export function recipeTotal(r: Pick<Recipe, 'items'>): Nutrients {
 
 /** The serving an amount in a meal is shown in: the one it was entered in, else one it is a whole number of. None means grams. */
 export function itemServing(it: Pick<RecipeItem, 'grams' | 'unit'>, servings: Serving[] = [], grams = it.grams): Serving | undefined {
+  const guess = servings.find((s) => s.guess)
+  if (guess) return guess
   if (it.unit === 'g') return undefined
   const named = servings.find((s) => s.label === it.unit && s.grams > 0)
   if (named) return named
   return servings.find((s) => s.grams > 0 && Math.abs(grams / s.grams - Math.round(grams / s.grams)) < 0.01 && grams / s.grams >= 1)
+}
+
+/** What a serving of unknown weight is stored as. */
+export const STAND_IN = 100
+
+/** A food got its real weight, so the meals that use it need the same change to keep their portions. */
+export async function reweighInMeals(foodId: string, by: number) {
+  for (const r of await db.recipes.toArray()) {
+    if (r.deleted || !r.items.some((i) => i.foodId === foodId && !i.own)) continue
+    await save(db.recipes, { ...r, items: r.items.map((i) => (i.foodId === foodId && !i.own ? { ...i, grams: i.grams * by } : i)) })
+  }
 }
 
 export function recipeGrams(r: Pick<Recipe, 'items'>): number {

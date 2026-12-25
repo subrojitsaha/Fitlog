@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react'
-import { db, save, uid, type Food, type Serving } from '../lib/db'
+import { db, save, uid, STAND_IN, type Food, type Serving } from '../lib/db'
 import { NUTRIENT_GROUPS, scale, withKcal, type NutrientKey, type Nutrients } from '../lib/nutrients'
 import type { LabelFood } from '../lib/ocr/label'
 import { matchScore } from '../lib/search'
@@ -8,12 +8,11 @@ import { logNew } from './AddFood'
 import { FoodFacts } from './FoodFacts'
 import { mealName } from './MealPick'
 import { Cta } from './Cta'
-import { KeepSwitch } from './SheetParts'
-import { MealSheet, type Details } from './MealSheet'
+import { MealSheet } from './MealSheet'
 import { AmountField } from './AmountField'
 import { MAIN, MoreGroup, NutrientLine } from './FoodEditor'
 import { Fold } from './motion'
-import { choice, GRAMS, isFine, servingStep, tidy, type Unit } from './units'
+import { amountNote, choice, GRAMS, isFine, servingStep, tidy, type Unit } from './units'
 import { NumberInput, PanelHeader, Segmented, toast, useNav } from './ui'
 
 export interface NewFood {
@@ -35,20 +34,16 @@ export interface Scanned extends LabelFood {
   eaten: { grams?: number; servings?: number }
 }
 
-/** A serving of unknown weight is stored as if it weighed this. */
-const STAND_IN = 100
-
 /**
  * A food that isn't in any list: typed in, or read from a label. Only the calories are needed.
- * With `to` the meal is known. With `ask` the two buttons at the end decide.
+ * It is the same form everywhere and ends in the same two buttons: save it, or add it. With `to` the meal is already known,
+ * so adding is one tap. With `ask` a sheet asks for the meal.
  */
 export function FoodForm({ to, name: typed = '', scan, top, ask, onAdd }: { to?: string; name?: string; scan?: Scanned; top?: ReactNode; ask?: Ask; onAdd?: AddNewFood }) {
   const nav = useNav()
   const [name, setName] = useState(scan?.name || typed)
   const [brand, setBrand] = useState(scan?.brand ?? '')
-  const [serving, setServing] = useState<Serving>(scan?.serving ?? { label: ask?.first === 'foods' ? '1 pack' : '1 serving', grams: 0 })
-  // Saving needs a weight, logging doesn't, so it is only asked for when it matters.
-  const [weigh, setWeigh] = useState(ask?.first === 'foods')
+  const [serving, setServing] = useState<Serving>(scan?.serving ?? { label: '1 serving', grams: 0 })
   const choices = [serving, GRAMS].map(choice)
   const start = scan ? firstAmount(scan) : { idx: 0, value: 1 }
   const [idx, setIdx] = useState(start.idx)
@@ -63,7 +58,6 @@ export function FoodForm({ to, name: typed = '', scan, top, ask, onAdd }: { to?:
   const [facts, setFacts] = useState<{ n: Nutrients; idx: number; value: number }>(
     scan ? (scan.per === '100g' ? { n: scan.n, idx: 1, value: 100 } : { n: scan.n, idx: 0, value: count }) : { n: {}, idx: 0, value: 1 },
   )
-  const [keep, setKeep] = useState(false)
   const [error, setError] = useState('')
   const busy = useRef(false)
 
@@ -87,64 +81,57 @@ export function FoodForm({ to, name: typed = '', scan, top, ask, onAdd }: { to?:
   /** False once the picked food's own details were changed: then it is a new food. */
   const [same, setSame] = useState(true)
   const term = name.trim()
-  const known = ask?.first === 'diary' && !scan && !from && term.length > 1 ? foods.map((f) => ({ f, s: matchScore(f.name, term) })).filter((x) => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 3).map((x) => x.f) : []
+  const known = ask?.first !== 'foods' && !scan && !from && term.length > 1 ? foods.map((f) => ({ f, s: matchScore(f.name, term) })).filter((x) => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 3).map((x) => x.f) : []
   function use(f: Food) {
     const sv = f.servings[0]
     setFrom(f)
     setSame(true)
     setName(f.name)
     setBrand(f.brand ?? '')
-    setServing(sv ?? { label: '1 serving', grams: 0 })
-    setFacts({ n: f.n, idx: 1, value: 100 })
+    setServing(!sv ? { label: '1 serving', grams: 0 } : sv.guess ? { label: sv.label, grams: 0 } : sv)
+    setFacts(sv?.guess ? { n: scale(f.n, sv.grams / 100), idx: 0, value: choice(sv).count } : { n: f.n, idx: 1, value: 100 })
     setIdx(sv ? 0 : 1)
     setValue(sv ? choice(sv).count : 100)
   }
 
-  async function add(go?: 'diary' | 'foods', keep_ = keep) {
-    const keep = go === 'foods' || keep_
+  async function add(go: 'diary' | 'foods') {
     if (busy.current) return
-    if (!value) return setError(to ? 'Enter how much you had.' : 'Enter the amount.')
+    if (!name.trim()) return setError('Give it a name.')
+    if (!value) return setError('Enter the amount.')
     const all = withKcal(shown)
     if (all.kcal == null) return setError('Enter the calories, or the macros.')
-    const weighed = isG || serving.grams > 0
-    if (keep && !name.trim()) return setError('Give it a name to save it.')
-    if (keep && !weighed) {
-      setWeigh(true)
-      return setError(`Enter what ${serving.label || '1 serving'} weighs to save it.`)
-    }
-    if (go === 'diary')
-      return nav.push(
-        <MealSheet
-          date={ask!.date}
-          about={<>{name.trim() || 'Food'}, {Math.round(all.kcal)} cal</>}
-          saved={!!from?.mine && same}
-          missing={{ name: !name.trim(), serving: weighed ? undefined : serving.label.trim() || '1 serving' }}
-          onPick={(meal, keep, details) => void finish(keep, async (f) => {
-            await logNew(f, ask!.date, meal)
-            toast(`Added to ${mealName(meal).toLowerCase()}${keep ? ' and saved to My foods' : ''}`)
-          }, details)}
-        />,
-        { sheet: true },
-      )
-    await finish(keep, go ? () => toast('Saved to My foods') : onAdd!)
+    if (go === 'foods') return finish(true, () => toast('Saved to My foods'))
+    if (!ask) return finish(false, onAdd!)
+    nav.push(
+      <MealSheet
+        date={ask.date}
+        about={<>{name.trim()}, {Math.round(all.kcal)} cal</>}
+        saved={!!from?.mine && same}
+        onPick={(meal, keep) => void finish(keep, async (f) => {
+          await logNew(f, ask.date, meal)
+          toast(`Added to ${mealName(meal).toLowerCase()}${keep ? ' and saved to My foods' : ''}`)
+        })}
+      />,
+      { sheet: true },
+    )
   }
 
-  async function finish(keep: boolean, done: (f: NewFood) => unknown, details: Details = {}) {
+  async function finish(keep: boolean, done: (f: NewFood) => unknown) {
     if (busy.current || !value) return
     busy.current = true
     const all = withKcal(shown)
-    const known = serving.grams || details.grams || 0
-    const weighed = isG || known > 0
-    const sv = { label: serving.label.trim() || '1 serving', grams: known || STAND_IN }
+    const known = serving.grams > 0
+    const weighed = isG || known
+    const sv: Serving = { label: serving.label.trim() || '1 serving', ...(known ? { grams: serving.grams } : { grams: STAND_IN, guess: true }) }
     const used: Unit = isG ? GRAMS : sv
     const total = (value / count) * used.grams
     const food: Food = from && same ? { ...from, mine: keep || from.mine } : {
       id: uid(),
-      name: name.trim() || details.name || 'Food',
+      name: name.trim(),
       brand: brand.trim() || undefined,
       source: scan ? 'label' : 'custom',
       n: scale(all, 100 / total),
-      servings: known > 0 || !weighed ? [sv] : [],
+      servings: known || !weighed ? [sv] : [],
       mine: keep,
       updatedAt: 0,
     }
@@ -204,9 +191,9 @@ export function FoodForm({ to, name: typed = '', scan, top, ask, onAdd }: { to?:
             step={isFine(unit) ? 10 : servingStep}
             least={isFine(unit) ? 1 : 0.5}
             label={`Amount, ${choices[idx].name}`}
-            note={isG ? 'grams' : serving.grams > 0 ? `${tidy(grams(0, value ?? 0))}g in total` : choices[idx].name.toLowerCase()}
+            note={amountNote(choices[idx], (value ?? 0) / count)}
           />
-          <Fold open={!isG && (keep || weigh || serving.grams > 0)}>
+          <Fold open={!isG}>
             <div className="fe-weight">
               <input value={serving.label} onChange={(e) => patch({ label: e.target.value })} aria-label="Serving name" placeholder="1 serving" />
               <span>weighs</span>
@@ -231,23 +218,14 @@ export function FoodForm({ to, name: typed = '', scan, top, ask, onAdd }: { to?:
           ))}
         </div>
 
-        {to && (
-          <KeepSwitch label="Save to My foods" on={keep} onChange={setKeep} />
-        )}
         <Cta error={error}>
-          {ask ? (
-            (['foods', 'diary'] as const).map((go) =>
-              // Something already in My foods, left as it was, has nothing to save.
-              go === 'foods' && from?.mine && same ? null : (
-                <button key={go} className={go === ask.first ? 'primary-btn' : 'second-btn'} onClick={() => add(go)}>
-                  {go === 'diary' ? 'Add to diary' : 'Save to My foods'}
-                </button>
-              ),
-            )
-          ) : (
-            <button className="primary-btn" onClick={() => add()}>
-              Add to {to}
-            </button>
+          {(['foods', 'diary'] as const).map((go) =>
+            // Something already in My foods, left as it was, has nothing to save.
+            go === 'foods' && from?.mine && same ? null : (
+              <button key={go} className={go === (ask?.first ?? 'diary') ? 'primary-btn' : 'second-btn'} onClick={() => void add(go)}>
+                {go === 'foods' ? 'Save to My foods' : `Add to ${to ?? 'diary'}`}
+              </button>
+            ),
           )}
         </Cta>
       </div>

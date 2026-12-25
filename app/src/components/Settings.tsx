@@ -188,10 +188,12 @@ function SheetPage({ link, checked }: { link: string; checked: number }) {
   const [url, setUrl] = useState(link)
   const [editing, setEditing] = useState(false)
   const [msg, setMsg] = useState('')
+  const [failed, setFailed] = useState(false)
   const [busy, setBusy] = useState(false)
   const [last, setLast] = useState(checked)
   async function pull() {
     setBusy(true)
+    setFailed(false)
     setMsg('')
     await setSetting('sheetUrl', url.trim())
     setSaved(url.trim())
@@ -204,15 +206,26 @@ function SheetPage({ link, checked }: { link: string; checked: number }) {
         setLast(Date.now())
       }
     } catch (e) {
+      setFailed(true)
       setMsg(e instanceof Error ? e.message : String(e))
     }
     setBusy(false)
   }
   const form = editing || saved === ''
+  const status = msg || (last > 0 ? `Last checked ${new Date(last).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}` : '')
   return (
     <>
       <PanelHeader title="Food sheet" />
       <div className="panel-body st-page">
+        <div className={`card bk-state ${failed ? 'failed' : busy ? 'saving' : saved ? 'saved' : 'waiting'}`} role="status">
+          <i aria-hidden="true">
+            <Icon name={failed ? 'close' : busy || !saved ? 'sync' : 'check'} size={24} />
+          </i>
+          <div>
+            <h2>{failed ? 'Not working' : busy ? 'Checking' : saved ? 'Connected' : 'Not set up'}</h2>
+            {status && <p>{status}</p>}
+          </div>
+        </div>
         <p className="st-text">Foods in your Google Sheet show up in My foods, and its Log tab fills your diary. The app checks it by itself while it's open.</p>
         <Fold open={form} gap={20}>
           <label className="field">
@@ -220,11 +233,6 @@ function SheetPage({ link, checked }: { link: string; checked: number }) {
             <input className="input" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://docs.google.com/spreadsheets/d/…" inputMode="url" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
           </label>
         </Fold>
-        {(msg || (last > 0 && !form)) && (
-          <p className="st-note" role="status">
-            {msg || `Last checked ${new Date(last).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}`}
-          </p>
-        )}
         {saved && (
           <button
             className="st-quiet"

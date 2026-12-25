@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { db, save, type Entry, type MealSlot } from '../lib/db'
 import { scale } from '../lib/nutrients'
 import { AmountField } from './AmountField'
-import { choice, isFine, servingStep, tidy, type Choice } from './units'
+import { amountNote, choice, isFine, servingStep, tidy, unitsOf, type Choice } from './units'
 import { AmountRows } from './MealPick'
 import { SheetHead } from './SheetParts'
 import { Segmented, toast, useNav } from './ui'
@@ -12,7 +12,7 @@ export function EntryEditor({ entry }: { entry: Entry }) {
   const nav = useNav()
   const [meal, setMeal] = useState<MealSlot>(entry.meal)
   const choices: Choice[] = entry.per100
-    ? [...(entry.servings ?? []).map((s) => ({ label: s.label, grams: s.grams })), { label: 'g', grams: 1 }].map(choice)
+    ? unitsOf(entry.servings ?? []).map(choice)
     : [choice({ label: entry.unit, grams: entry.gramsPerUnit ?? 0 })]
   const found = choices.findIndex((c) => c.unit.label === entry.unit)
   const first = found < 0 ? choices.length - 1 : found
@@ -60,7 +60,7 @@ export function EntryEditor({ entry }: { entry: Entry }) {
         step={fine ? 10 : servingStep}
         least={least}
         label={`Amount, ${choices[idx].name}`}
-        note={unit.label === 'g' || choices.length === 1 || !unit.grams ? choices[idx].name.toLowerCase() : `${Math.round(amount * unit.grams)}g in total`}
+        note={amountNote(choices[idx], amount)}
       />
 
       <AmountRows total={total} meal={meal} setMeal={setMeal} />
