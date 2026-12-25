@@ -9,7 +9,7 @@ import { FoodFacts } from './FoodFacts'
 import { mealName } from './MealPick'
 import { Cta } from './Cta'
 import { KeepSwitch } from './SheetParts'
-import { MealSheet } from './MealSheet'
+import { MealSheet, type Details } from './MealSheet'
 import { AmountField } from './AmountField'
 import { MAIN, MoreGroup, NutrientLine } from './FoodEditor'
 import { Fold } from './motion'
@@ -117,32 +117,34 @@ export function FoodForm({ to, name: typed = '', scan, top, ask, onAdd }: { to?:
         <MealSheet
           date={ask!.date}
           about={<>{name.trim() || 'Food'}, {Math.round(all.kcal)} cal</>}
-          canKeep={!(from?.mine && same) && !!name.trim() && weighed}
-          onPick={(meal, keep) => void finish(keep, async (f) => {
+          saved={!!from?.mine && same}
+          missing={{ name: !name.trim(), serving: weighed ? undefined : serving.label.trim() || '1 serving' }}
+          onPick={(meal, keep, details) => void finish(keep, async (f) => {
             await logNew(f, ask!.date, meal)
-            toast(`Added to ${mealName(meal).toLowerCase()}`)
-          })}
+            toast(`Added to ${mealName(meal).toLowerCase()}${keep ? ' and saved to My foods' : ''}`)
+          }, details)}
         />,
         { sheet: true },
       )
     await finish(keep, go ? () => toast('Saved to My foods') : onAdd!)
   }
 
-  async function finish(keep: boolean, done: (f: NewFood) => unknown) {
+  async function finish(keep: boolean, done: (f: NewFood) => unknown, details: Details = {}) {
     if (busy.current || !value) return
     busy.current = true
     const all = withKcal(shown)
-    const weighed = isG || serving.grams > 0
-    const sv = { label: serving.label.trim() || '1 serving', grams: serving.grams > 0 ? serving.grams : STAND_IN }
+    const known = serving.grams || details.grams || 0
+    const weighed = isG || known > 0
+    const sv = { label: serving.label.trim() || '1 serving', grams: known || STAND_IN }
     const used: Unit = isG ? GRAMS : sv
     const total = (value / count) * used.grams
     const food: Food = from && same ? { ...from, mine: keep || from.mine } : {
       id: uid(),
-      name: name.trim() || 'Food',
+      name: name.trim() || details.name || 'Food',
       brand: brand.trim() || undefined,
       source: scan ? 'label' : 'custom',
       n: scale(all, 100 / total),
-      servings: serving.grams > 0 || !weighed ? [sv] : [],
+      servings: known > 0 || !weighed ? [sv] : [],
       mine: keep,
       updatedAt: 0,
     }

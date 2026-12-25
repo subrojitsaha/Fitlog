@@ -860,7 +860,7 @@ h2.label { margin: 0 20px 12px; font-family: var(--text); font-size: 14px; font-
 .settings .row-sub { white-space: normal; }
 @media (max-width: 350px) {
   .es-input.long, .st-page .es-input.long { font-size: 38px; }
-  .fe-keep > .ic { display: none; }
+  .fe-keep > .ic:first-child { display: none; }
   .cal-head { justify-content: flex-start; }
 }
 .es-source { padding-block: 12px; }
@@ -876,3 +876,13 @@ h2.label { margin: 0 20px 12px; font-family: var(--text); font-size: 14px; font-
 @media (prefers-color-scheme: dark) {
   .toast { background: var(--graphite-2); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45); }
 }
+/* The save switch in the meal sheet opens to ask for what is missing. */
+.ms-keep { border-radius: 26px; background: var(--tile); }
+.ms-keep .fe-keep { background: none; }
+.ms-ask { display: flex; align-items: center; gap: 8px; min-height: 64px; margin: 0 18px; border-top: 1px solid var(--hair); font-size: 16px; font-weight: 500; }
+.ms-ask span { flex: 1; min-width: 0; }
+.ms-ask .input { flex: none; width: 96px; height: 44px; padding: 0 12px; border-radius: 14px; font-size: 16px; font-weight: 600; text-align: right; background: color-mix(in srgb, var(--primary) 12%, transparent); box-shadow: none; }
+.ms-ask .input:not([inputmode]) { width: 62%; }
+.ms-ask .input:focus { background: color-mix(in srgb, var(--primary) 24%, transparent); }
+.ms-ask em { font-style: normal; color: var(--ink-2); }
+.ms-keep .st-note { padding: 0 18px 16px; }
