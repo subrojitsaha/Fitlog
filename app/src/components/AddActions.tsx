@@ -28,7 +28,8 @@ export function AddActions({ scan, add, meal }: { scan: { label: string; onPick:
       </div>
       {meal && (
         <button className="act-meal" aria-label="Create meal" inert={!meal.on} onClick={meal.onTap}>
-          <Icon name="new-meal" size={27} />
+          <Icon name="dish" size={27} />
+          <Icon name="plus" size={22} />
         </button>
       )}
     </div>

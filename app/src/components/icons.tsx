@@ -32,10 +32,13 @@ const ICONS: Record<string, ReactNode> = {
       </g>
     </>
   ),
-  'new-meal': (
+  dish: (
     <>
-      {p('M12 2.5v6M9 5.5h6', 'i-sprout')}
-      <g className="i-bowl">{p(BOWL)}</g>
+      <g className="i-dome">
+        <circle cx="12" cy="6" r="1.5" />
+        {p('M4 16.5v-1a8 8 0 0 1 16 0v1z')}
+      </g>
+      {p('M2.75 20h18.5')}
     </>
   ),
   sliders: (
