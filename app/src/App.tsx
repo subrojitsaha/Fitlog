@@ -63,7 +63,7 @@ export default function App() {
   const barRef = useRef<HTMLElement>(null)
   const drag = useRef<{ x0: number; start: number; moved: boolean } | null>(null)
   const [dragX, setDragX] = useState<number | null>(null)
-  const slot = () => (barRef.current ? (barRef.current.clientWidth - 8) / TABS.length : 64)
+  const slot = () => (barRef.current ? barRef.current.clientWidth / TABS.length : 64)
   const onBarDown = (e: React.PointerEvent) => {
     drag.current = { x0: e.clientX, start: tabIndex * slot(), moved: false }
   }
@@ -138,18 +138,18 @@ export default function App() {
           >
             <span
               className="tab-pill"
-              style={{ transform: dragX != null ? `translateX(${dragX}px) scale(1.08)` : `translateX(${tabIndex * 100}%)` }}
+              style={{ transform: dragX != null ? `translateX(${dragX}px) scale(1.06)` : `translateX(${tabIndex * 100}%)` }}
               aria-hidden="true"
             />
             {TABS.map((t) => (
               <button key={t.key} className={tab === t.key ? 'on' : ''} onClick={() => setTab(t.key)} aria-current={tab === t.key ? 'page' : undefined}>
-                <Icon name={t.icon} size={23} />
-                <span>{t.label}</span>
+                <Icon name={t.icon} size={25} />
+                <span className="sr-only">{t.label}</span>
               </button>
             ))}
           </nav>
-          {/* Plus always means "add to the diary". Saved has its own New food button, so it only shows on Home. */}
-          <button className={`fab${tab === 'today' ? '' : ' away'}`} aria-label="Add to diary" disabled={tab !== 'today'} onClick={() => api.push(<AddFood date={date} meal={mealNow()} />)}>
+          {/* Plus always means "add to the diary", on every tab. */}
+          <button className="fab" aria-label="Add to diary" onClick={() => api.push(<AddFood date={date} meal={mealNow()} />)}>
             <Icon name="plus" size={26} />
           </button>
         </div>
