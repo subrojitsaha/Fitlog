@@ -30,7 +30,8 @@ The diary is stored on the phone in IndexedDB, with no account and no backend of
 | `app/` | Source: Vite, React 19, TypeScript, Dexie, vite-plugin-pwa |
 | `docs/` | The built app that GitHub Pages serves. Don't edit it by hand. |
 | `screenshots/` | Images for this README |
-| `SETUP.md` | One-time setup: Pages, the food sheet, and the steps Shortcut |
+| `SETUP.md` | How to run your own copy: Pages, the food sheet, and the steps Shortcut |
+| `fitlog-sheet-template.xlsx` | Empty food sheet to upload to Google Drive |
 
 ## Develop
 
@@ -42,3 +43,7 @@ npm run build    # builds into ../docs; commit docs/ to deploy
 ```
 
 Pushing `docs/` redeploys GitHub Pages, and the installed app updates itself the next time it opens.
+
+## License
+
+The code is under the [MIT license](LICENSE). The food data from IFCT, Open Food Facts and USDA keeps its own terms.

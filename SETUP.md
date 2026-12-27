@@ -1,86 +1,154 @@
-# Fitlog setup
+# Set up your own Fitlog
 
-Fitlog is a personal food, macro and step tracker that runs as a web app saved to your iPhone Home Screen.
-App code: `app/`. Built site: `docs/` (served by GitHub Pages).
+Fitlog is a food, macro and step tracker that runs as a web app on your iPhone Home Screen. This guide gets you your own copy, with your own data. It costs nothing, and you don't need a Mac or a paid Apple developer account.
 
-## 1. Turn on GitHub Pages (one time, 30 seconds)
+**You need:** an iPhone, a GitHub account, a Google account, and a computer for steps 1, 4 and 5.
 
-1. Open https://github.com/subrojitsaha/Fitlog/settings/pages
-2. Under **Build and deployment**, set Source to **Deploy from a branch**.
-3. Branch: `claude/project-thread-94l3je`, folder: `/docs`. Save.
-4. After about a minute the app is live at **https://subrojitsaha.github.io/Fitlog/**
+| Step | What you get |
+|---|---|
+| 1. Copy the app | Your own link to Fitlog |
+| 2. Add it to your iPhone | An app icon on your Home Screen |
+| 3. Scan your first food | Foods without typing out the label |
+| 4. Make your food sheet (optional) | Foods, meals and diary entries you can add from a spreadsheet |
+| 5. Connect steps and backup (optional) | Steps from Apple Health, and a copy of your data in your Google Drive. Needs the sheet from step 4 |
 
-## 2. Add it to your Home Screen
+Fitlog is ready to use after step 3.
 
-1. Open the URL above in **Safari** (not Chrome).
-2. Tap the Share button, then **Add to Home Screen**, then **Add**.
-3. Always open Fitlog from the Home Screen icon. The icon and Safari keep separate data on iOS.
+## 1. Copy the app
 
-## 3. Free food sheet (no API key needed)
+1. Open https://github.com/subrojitsaha/Fitlog and click **Fork**, then **Create fork**.
+2. In your fork, open **Settings > Pages**.
+3. Under **Build and deployment**, set Source to **Deploy from a branch**. Pick the only branch in the list and the folder `/docs`, then **Save**.
+4. Wait about a minute and refresh the page. Your link appears at the top: `https://YOUR-USERNAME.github.io/Fitlog/`. Type the capital F, because the link is case-sensitive.
 
-Use your own Google Sheet, with one food per row, values per 100 g.
+Decide on the repo name before step 2. The link comes from that name, and your iPhone treats a new link as a new, empty app.
 
-1. Open the sheet, tap **Share**, set General access to **Anyone with the link**, role **Viewer**. (The app reads it without signing in, so it needs this. Anyone who has the link can see it, so never put the link in this repo.)
-2. In Fitlog: Settings > Food sheet, paste the sheet link, tap **Save and connect**.
-3. From then on the app pulls the sheet every time you open it (at most every 10 minutes). Rows you delete from the sheet disappear from the app.
+## 2. Add it to your iPhone
 
-To add a packaged food: send a photo of its nutrition label to Claude in the project chat. Claude reads it and adds a row. You can also type rows in yourself.
+1. Open your link in **Safari**.
+2. Tap **Share > Add to Home Screen > Add**.
+3. From now on, open Fitlog from that icon. The icon and Safari keep separate data.
 
-Columns: Name, Brand, Serving label, Serving g, then Calories kcal, Protein g, Carbs g, Fat g and the micronutrients, all per 100 g. Leave a cell empty when the label doesn't list it. Name plus Brand identifies a food, so editing a row updates that food in the app.
+What you type into the app is stored on your phone only, unless you connect the backup in step 5. Use **Settings > Backup > Save a file** now and then, and always before you delete the icon or change the link.
 
-Alternative if you'd rather not share by link: File > Share > Publish to web > Foods tab, CSV, Publish, and paste that CSV link into Fitlog instead.
+## 3. Scan your first food
 
-## 4. Logging from chat
+1. On Home, tap the camera in the bottom bar and take or choose up to three photos. Use one of the nutrition table, and one of the front of the pack for the name.
+2. Write how much you had, for example `40g` or `half a pack`.
+3. Tap **Fill in the details** and check the numbers against the pack. The name and brand are a guess, so check those too.
+4. Tap **Add to diary** and pick the meal. Turn on **Also save to My foods** if you eat it often.
+5. Tap **Add to lunch**, or whichever meal you picked.
 
-The sheet has three tabs:
+The photos are read on your phone and aren't sent anywhere. The first scan downloads the reader, about 10 MB, so do it with internet. After that it works offline.
 
-- **Foods**: one food per row, values per 100 g. The "My foods" column decides whether a food shows in My foods (Yes) or is a one-off used only for diary entries (No).
-- **Log**: one row per thing you ate (ID, Date, Meal, Food, Brand, Amount, Unit). Each row becomes a diary entry. Say "add it to my diary" in the Food Log chat and Claude writes the row.
-- **Steps**: Date and Steps, filled by the Apple Health Shortcut below.
+If a photo can't be read, take it closer, flat and without glare. For food without a label, tap the plus in the bottom bar and type the values in.
 
-The app checks all three every 15 seconds while it's open.
+## 4. Make your food sheet (optional)
 
-## 5. Steps from Apple Health (free, about 10 minutes, once)
+A Google Sheet is handy when you want to add many foods at once, or have an AI chat add them for you. It's also how steps reach the app.
 
-A web app can't read Apple Health, so a Shortcut sends today's steps to the sheet.
+1. Download [fitlog-sheet-template.xlsx](https://github.com/subrojitsaha/Fitlog/raw/HEAD/fitlog-sheet-template.xlsx).
+2. Upload it to [Google Drive](https://drive.google.com), open it, and choose **File > Save as Google Sheets**. Use that new copy from here on.
+3. Click **Share** and set General access to **Anyone with the link**, role **Viewer**. The app reads the sheet without signing in, so it needs this.
+4. In Fitlog, open **Settings > Food sheet**, paste the sheet link and tap **Save and connect**. The example food, Banana, should show up under Saved > My foods. You can delete its row afterwards.
 
-**Script (on a computer):**
-1. Open your food sheet. Extensions > Apps Script.
-2. Delete what's there and paste the script from Fitlog > Settings > Steps from Apple Health > Copy script. Save.
-3. Deploy > New deployment > gear icon > Web app. Execute as: Me. Who has access: Anyone. Deploy, allow access, and copy the Web app URL (ends in `/exec`).
-4. Test it: open `<that URL>?steps=123` in a browser. It should say "Added …". Then delete that row from the Steps tab.
+Anyone who has the sheet link can read what's in the sheet, so keep the link private and don't put it in your repo.
 
-**Shortcut (on iPhone, Shortcuts app):**
-1. New shortcut called "Fitlog steps".
-2. Find Health Samples: Type is Steps, Start Date is Today.
-3. Calculate Statistics: Sum of Health Samples.
-4. Format Date: Current Date, Custom format `yyyy-MM-dd`.
-5. Get Contents of URL: `<your /exec URL>?steps=` then insert the Statistics variable, then `&date=` then the Formatted Date variable.
-6. Run it once and allow Health access.
+The sheet has four tabs. Keep their names and the first row as they are.
 
-**Active calories (optional, adds to your calorie target):** after step 3, add Find Health Samples (Type is Active Energy, Start Date is Today) and Calculate Statistics (Sum). In the URL, after the steps Sum add `&active=` and this second Sum. Update the Apps Script with the latest Copy script, then Deploy > Manage deployments > edit > Version: New version > Deploy (the URL stays the same). Settings > Burned calories sets how much counts (default 100%).
+| Tab | One row is | Columns |
+|---|---|---|
+| **Foods** | A food, with values per 100 g | Name, Brand, Serving label, Serving g, calories, macros, vitamins and minerals, Notes, Category, My foods |
+| **Log** | Something you ate | ID, Date, Meal, Food, Brand, Amount, Unit, Notes |
+| **Meals** | One food in a saved meal | Meal, Food, Brand, Amount, Unit, Servings, Notes |
+| **Steps** | A day | Date, Steps, Active |
 
-**Yesterday too (so a sync after midnight fixes the day that just ended):** at the end of the same shortcut add:
-1. Date: Current Date. Adjust Date: Get Start of Day (rename the result "Today start").
-2. Adjust Date: Subtract 1 day from Today start ("Yesterday start").
-3. Find Health Samples: Steps, Start Date is between Yesterday start and Today start. Calculate Statistics: Sum.
-4. Find Health Samples: Active Energy, same dates. Calculate Statistics: Sum.
-5. Format Date: Yesterday start, custom `yyyy-MM-dd`.
-6. Get Contents of URL: `<your /exec URL>?steps=` + step 3's Sum + `&active=` + step 4's Sum + `&date=` + the formatted date.
-Every run now sends today and yesterday; the script updates each date's row. No script change needed.
+- **My foods:** `Yes` shows the food in your list. `No` keeps it for diary entries only.
+- **Log:** Date is `YYYY-MM-DD`. Meal is Breakfast, Lunch, Dinner or Snacks. Unit is `g` or the food's serving label. Give every row its own ID.
+- **Names must match.** A food in Log or Meals has to be in Foods with the same name and brand.
+- Leave a cell empty when the label doesn't list that value.
 
-**Automation:** Shortcuts > Automation > New > Time of Day, for example 1 PM, run "Fitlog steps", set to Run Immediately. Add the same for 6 PM and 10 PM. Health data can't be read while the phone is locked, so a run can skip; the next one catches up, since it always sends the day's total.
+The app checks the sheet every 15 seconds while it's open.
+
+**Adding rows with an AI chat:** send a photo of the nutrition label to Claude, or any AI chat that can read images, with this message:
+
+```text
+Read this nutrition label and give me one tab-separated row that I can paste into a spreadsheet.
+Convert every value to per 100 g. Leave a value empty if the label doesn't show it. Don't guess.
+The whole pack weighs ___ g.
+
+Columns, in this order:
+Name, Brand, Serving label, Serving g, Calories kcal, Protein g, Carbs g, Fat g, Fibre g, Sugar g,
+Saturated fat g, Trans fat g, Cholesterol mg, Sodium mg, Potassium mg, Calcium mg, Iron mg,
+Magnesium mg, Zinc mg, Phosphorus mg, Vitamin A ug, Vitamin C mg, Vitamin D ug, Vitamin E mg,
+Vitamin B6 mg, Vitamin B12 ug, Folate ug, Notes, Category, My foods
+
+Use "1 pack" as the serving label, the pack weight as Serving g, and Yes for My foods.
+```
+
+Paste the row into the next empty line of the **Foods** tab and check the numbers against the label. If your AI chat is connected to Google Sheets, it can add the row for you.
+
+## 5. Connect steps and backup (optional)
+
+A web app can't read Apple Health. A small script in your sheet receives the steps, and an iPhone Shortcut sends them. The same script saves the app's backup.
+
+**The script, on a computer:**
+
+1. In your food sheet, open **Extensions > Apps Script** and delete what's there.
+2. Copy the script from Fitlog, under **Settings > Steps from Apple Health > Copy script**. Paste it in and save.
+3. If you don't live in India, change `Asia/Kolkata` in the script to your own time zone, for example `Europe/London`.
+4. Click **Deploy > New deployment**, then the gear icon, then **Web app**. Set Execute as to **Me** and Who has access to **Anyone**. Deploy, allow access, and copy the Web app URL. It ends in `/exec`.
+5. Open that URL in a browser with `?steps=123` added to the end. It should say "Added". Then delete that row from the Steps tab.
+
+Keep this URL private too. Anyone who has it can write steps to your sheet and read your backup.
+
+**The backup, in Fitlog:**
+
+1. Open **Settings > Backup**, paste the `/exec` URL and tap **Connect**.
+2. Wait for "Everything is saved". A new sheet called **Fitlog backup** appears in your Google Drive. Only you can open it, and you don't need to edit it.
+
+From then on, changes are sent there a few seconds after you make them. On a new phone or a fresh install, paste the same URL in the same place to bring your data back.
+
+The backup is new, so keep saving a file now and then as well.
+
+If you set up the script before the backup existed, Fitlog shows **Update script** next to Backup. Open it and follow the steps there. Your URL stays the same.
+
+**The Shortcut, in the iPhone Shortcuts app:**
+
+1. Make a new shortcut called **Fitlog steps**.
+2. Add **Find Health Samples**: Type is Steps, Start Date is Today.
+3. Add **Calculate Statistics**: Sum of Health Samples.
+4. Add **Format Date**: Current Date, custom format `yyyy-MM-dd`.
+5. Add **Get Contents of URL**: your `/exec` URL, then `?steps=`, the Sum, `&date=`, and the Formatted Date.
+6. Run it once and allow access to Health.
+
+**Make it automatic:** open **Automation > New > Time of Day**, pick a time, choose **Fitlog steps** and set it to **Run Immediately**. Add two or three times a day. A run can be skipped while the phone is locked. The next one catches up, because it always sends the day's total.
+
+Fitlog estimates burned calories from your steps. To send the real number from Apple Health instead, find Active Energy samples the same way, take the Sum, and add `&active=` and that Sum to the URL. Burned calories are added to your daily target. Change how much under **Settings > Burned calories**.
+
+## If something doesn't work
+
+| What you see | Try this |
+|---|---|
+| "No nutrition table found" | Take that photo closer, flat and without glare |
+| The link shows a 404 | Wait a minute, check the capital F, and check that Pages uses the `/docs` folder |
+| "Got a sign-in page instead of data" | Set the sheet to **Anyone with the link** |
+| A Log row doesn't show up | Check that the food's name and brand match the Foods tab, and that the date is `YYYY-MM-DD` |
+| Steps don't arrive | Open the script URL with `?steps=123`. If it asks you to sign in, set access to **Anyone** and deploy again |
+| The app is empty after a change | You're probably on a new icon or link. In **Settings > Backup**, paste your `/exec` URL or use **Restore from a file** |
+| Backup says "Not saving" | Check that the URL ends in `/exec` and that access is set to **Anyone** |
 
 ## Food data
 
-- Your own foods and meals first.
-- IFCT 2017 (Indian Food Composition Tables, NIN): 542 raw ingredients, bundled and offline. It has no cooked dishes, so build those as **My meals** from ingredients (Foods tab > New meal), then log by serving or by grams.
-- Open Food Facts (packaged products) and USDA FoodData Central (generic foods), searched online. USDA uses a shared demo key with an hourly limit; a free personal key from https://fdc.nal.usda.gov/api-key-signup goes in Settings.
+- Your own foods and meals come first.
+- IFCT 2017 (Indian Food Composition Tables): 542 raw ingredients, included in the app and available offline. It has no cooked dishes, so build those under **Saved > My meals**.
+- Open Food Facts and USDA FoodData Central are searched online. USDA uses a shared demo key with an hourly limit.
 
-## Developing
+## Changing the code
 
-```
-cd app && npm install && npm run dev      # local
-npm run build                              # writes ../docs, then commit and push
-python3 -I scripts/build-ifct.py <ifct index.csv> src/data/ifct.json   # regenerate IFCT data
+```sh
+cd app
+npm install
+npm run dev      # run it locally
+npm run build    # writes ../docs; commit and push docs/ to update your app
 ```
