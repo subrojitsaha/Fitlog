@@ -43,3 +43,7 @@ npm run build    # builds into ../docs; commit docs/ to deploy
 ```
 
 Pushing `docs/` redeploys GitHub Pages, and the installed app updates itself the next time it opens.
+
+## License
+
+The code is under the [MIT license](LICENSE). The food data from IFCT, Open Food Facts and USDA keeps its own terms.
