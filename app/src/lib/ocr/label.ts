@@ -1,6 +1,7 @@
 // Turns the text read from label photos into a food: nutrients per 100g, a serving, a name and a brand.
 import { NUTRIENTS, type NutrientKey, type Nutrients } from '../nutrients'
 import type { TextLine } from './engine'
+import { BRANDS, EVERYDAY, FOOD_WORDS } from './words'
 
 export interface LabelFood {
   name: string
@@ -26,13 +27,13 @@ interface Cell {
 }
 
 const ROWS: [NutrientKey | 'salt' | null, RegExp][] = [
-  [null, /added|soluble|mono|poly|mufa|pufa|omega|amino|lactose|starch|polyol|% ?rda|energy requirement/i],
+  [null, /added|from fat|soluble|mono|poly|mufa|pufa|omega|amino|lactose|starch|polyol|% ?rda|energy requirement/i],
   ['kcal', /energy|calorie|^cal\b/i],
   ['satFat', /satur|staur/i],
   ['transFat', /trans/i],
   ['cholesterol', /cholest/i],
   ['protein', /prot[ec]/i],
-  ['carbs', /carb[ohl]/i],
+  ['carbs', /\bcarb|carb[ohl]/i],
   ['sugar', /sugar/i],
   ['fiber', /fib(re|er)/i],
   ['fat', /\bfat|totalfat/i],
@@ -61,7 +62,13 @@ function cells(lines: TextLine[]): Cell[] {
   const angle = median(lines.filter((l) => l.box[1][0] - l.box[0][0] > 3 * (l.box[3][1] - l.box[0][1])).map((l) => Math.atan2(l.box[1][1] - l.box[0][1], l.box[1][0] - l.box[0][0])))
   const [c, s] = [Math.cos(angle), Math.sin(angle)]
   return lines.flatMap(({ text: read, box }) => {
-    const text = read.replace(/\bkeal\b/gi, 'kcal')
+    const text = read
+      .replace(/\bkeal\b/gi, 'kcal')
+      .replace(/(\d)\. (\d)/g, '$1.$2')
+      // "Protein l g": a one read as a letter.
+      .replace(/([a-z:] )[lI|]( ?m?g)$/, (_, a, b) => `${a}1${b}`)
+      // "525.2 / 2197.4" is kcal and kJ side by side.
+      .replace(/^\W*(\d[\d.,]*)\s*(?:k?cal)?\s*\/\s*\d[\d.,]*\s*(?:kj)?\W*$/i, '$1')
     const p = box.map(([x, y]) => [x * c + y * s, y * c - x * s])
     const x0 = (p[0][0] + p[3][0]) / 2
     const x1 = (p[1][0] + p[2][0]) / 2
@@ -183,13 +190,23 @@ const inUnit = (key: NutrientKey | 'salt', { v, unit }: Value, named: string): n
 const SERVING = /serv(?:e|ing)s?\s*size\D{0,14}?(\d+(?:\.\d+)?)\s*(g|ml|m\b)/i
 
 function servingOf(text: string): LabelFood['serving'] {
-  const m = text.match(SERVING) ?? text.match(/(?:serve|serving)\s*(?:size)?\s*(?:is)?\s*:?-?\s*(\d+(?:\.\d+)?)\s*(g|ml)\b/i) ?? text.match(/serv\w*\s*size\s*-?\s*(?:is)?.{0,16}?\((\d+(?:\.\d+)?)\s*(g|ml)/i) ?? text.match(/size\s*is.{0,14}?\((\d+)\s*(g)/i) ?? text.match(/serve\s*size\s*-?\s*(\d+)/i)
+  const m = text.match(SERVING) ?? text.match(/(?:serve|serving)\s*(?:size)?\s*(?:is)?\s*:?-?\s*(\d+(?:\.\d+)?)\s*(g|ml)\b/i) ?? text.match(/serv\w*\s*size\s*-?\s*(?:is)?.{0,16}?\((\d+(?:\.\d+)?)\s*(g|ml)/i) ?? text.match(/size\s*is.{0,14}?\((\d+)\s*(g)/i) ?? text.match(/serv(?:e|ing)s?\s*size[^()]{0,34}\(\s*[~≈]?\s*(\d+(?:\.\d+)?)\s*(g|ml)/i) ?? text.match(/\bper\s*serv(?:e|ing)\W{0,6}[~≈]?\s*(\d+(?:\.\d+)?)\s*(g|ml)\b/i) ?? text.match(/serve\s*size\s*-?\s*(\d+)/i)
   if (!m) return undefined
   const grams = Number(m[1])
   if (!(grams > 0 && grams < 1000)) return undefined
   const near = text.slice(m.index!, m.index! + 60)
   const pieces = near.match(/(\d+)\s*(slices?|pieces?|pcs|biscuits?|cookies?|scoops?|tbsp|tsp|cups?|bars?)\b/i)
   return { label: pieces ? `${pieces[1]} ${pieces[2].toLowerCase()}` : '1 serving', grams }
+}
+
+/** What doesn't add up in a set of numbers, in words, or nothing. */
+export function doubtOf(n: Nutrients): string {
+  const { kcal, protein = 0, carbs = 0, fat = 0 } = n
+  const sum = protein * 4 + carbs * 4 + fat * 9
+  if (kcal == null || n.protein == null || n.carbs == null || n.fat == null) return 'Some numbers could not be read.'
+  if (Math.abs(sum - kcal) > Math.max(25, kcal * 0.18) && Math.abs(sum - (n.fiber ?? 0) * 2 - kcal) > Math.max(25, kcal * 0.18)) return "The calories don't match the macros, so one number may be wrong."
+  if ((n.sugar ?? 0) > carbs + 0.5 || (n.satFat ?? 0) > fat + 0.3) return 'One number looks too high.'
+  return ''
 }
 
 type Kind = '100' | 'serve' | 'pct' | ''
@@ -274,6 +291,8 @@ function table(lines: TextLine[]): Pick<LabelFood, 'n' | 'per' | 'serving' | 'do
     }
   }
   if (!columns.length) return none
+  // "Calories: 624 kcal" printed over the table wins over a stray number beside it.
+  if (columns.length === 1) listed.forEach((r, i) => r.key === 'kcal' && r.inline?.unit && (columns[0].got[i] = r.inline))
 
   // With two columns and a known serving, the numbers themselves say which column is which.
   const S = serving?.grams
@@ -324,23 +343,29 @@ function table(lines: TextLine[]): Pick<LabelFood, 'n' | 'per' | 'serving' | 'do
     else n[r.key] = Math.round(v * 1000) / 1000
   })
   if (n.sodium == null && salt != null) n.sodium = Math.round(salt * 400)
+  if (n.kcal == null) {
+    // American labels print the calories much larger than the rest, with the number at the far side.
+    const word = all.filter((c) => /^\W*calories\b/i.test(c.text)).sort((x, y) => y.h - x.h)[0]
+    const beside = word && all.filter((c) => c !== word && /^\d{1,4}$/.test(c.text.trim()) && c.x0 > word.x0 && Math.abs(c.y - word.y - word.lean * (c.x0 - word.x0)) < Math.max(c.h, word.h) * 0.8).sort((x, y) => y.h - x.h)[0]
+    const v = word && (Number(word.text.match(/(\d{1,4})\s*(kcal)?\W*$/i)?.[1]) || Number(beside?.text))
+    if (v) n.kcal = Math.round(v * (hundred ? 1 : f) * 1000) / 1000
+  }
+  // 100g can't hold more than 100g: then the column was for 100g all along.
+  const heavy = (x: Nutrients) => (x.kcal ?? 0) > 910 || (x.protein ?? 0) + (x.carbs ?? 0) + (x.fat ?? 0) > 108
+  if (!hundred && S && heavy(n)) for (const k of Object.keys(n) as NutrientKey[]) n[k] = Math.round((n[k]! / f) * 1000) / 1000
 
   const per = hundred || S ? '100g' : 'serving'
-  const { kcal, protein = 0, carbs = 0, fat = 0 } = n
-  const sum = protein * 4 + carbs * 4 + fat * 9
-  let doubt = ''
-  if (kcal == null || n.protein == null || n.carbs == null || n.fat == null) doubt = 'Some numbers could not be read.'
-  else if (Math.abs(sum - kcal) > Math.max(25, kcal * 0.18) && Math.abs(sum - (n.fiber ?? 0) * 2 - kcal) > Math.max(25, kcal * 0.18)) doubt = "The calories don't match the macros, so one number may be wrong."
-  else if (odd) doubt = 'The two columns on the label disagree on a number.'
-  else if ((n.sugar ?? 0) > carbs + 0.5 || (n.satFat ?? 0) > fat + 0.3) doubt = 'One number looks too high.'
+  const doubt = doubtOf(n) || (odd ? 'The two columns on the label disagree on a number.' : '')
   return { n, per, serving, doubt, found: Object.keys(n).length }
 }
 
 /** Words on the front that sell the food rather than name it. */
-const CLAIM = /protein(?! (bar|shake|chips|powder|oats|bread|milk))|%|\d+\s?(g|kcal|mg)\b|^\W*\d|^no\b|no added|free|source|label|promise|ingredient|low |high|net |qty|quantity|made|natural|vitamin|oil|good$|with|fssa|lic|store|contains|clean|new\b|approx|serv|mrp|address|customer|marketed|nutri/i
+const CLAIM =
+  /%|₹|\brs\.?\b|\d+\s?(g|gm|kg|kcal|mg|ml|oz|lb|n|p)\b|^\W*\d+\W*$|^no\b|\bno added|\bfree\b(?! ?gems)|\bsource\b|label|promise|ingredient|\b(low|high|rich)\b|^\W*net\b|\bweight\b|\bqty|quantity|\bmade\b|natural|vitamin|immunity|\bfssa|\blic\b|contains|\bnew\b|improved|extra\b|approx|serving|\bmrp|\boff\b|\bonly\b|address|customer|marketed|nutri(?!us|t)|preserv|colours?\b|ready\b|\bpacks?\b|purity|quality|premium quality|tasty?\b|\btaste|goodness|\bjust\b|since|suggest|www|\.com|product of|\bfor\b|\byour?\b|\bbest\b|clinical|tested|certif|recipe|promo|\bsave\b|\bbuy\b|\bget\b|family pack|100/i
 const title = (s: string) =>
   s
-    .replace(/[™®°"“”*_|]/g, '')
+    .replace(/[™®°"“”*_|^~!#:;,]|\([^)]*$|^[^)(]*\)/g, ' ')
+    .replace(/[·•]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
     .split(' ')
@@ -358,45 +383,136 @@ function apart(a: string, b: string): number {
   return row[b.length]
 }
 
-/** The biggest words on the front are its name; the brand stands above or beside them, or is one you have used before. */
-function front(lines: TextLine[], brands: string[]): { name: string; brand: string } {
-  const all = cells(lines).filter((c) => /[a-z]{3}/i.test(c.text))
-  const flat = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '')
-  const page = flat(all.map((c) => c.text).join(' '))
-  const same = (b: string, t: string) => flat(b).length > 4 && apart(flat(b), flat(t)) <= 2 && flat(t).length > 4
-  const top = Math.max(0, ...all.map((c) => c.h))
-  const seen = new Set(all.flatMap((c) => c.text.split(/\s+/).map(flat)))
-  const spread = (b: string) => /\s/.test(b.trim()) && b.trim().split(/\s+/).every((w) => seen.has(flat(w)))
-  let brand = [...brands].sort((a, b) => b.length - a.length).find((b) => (flat(b).length > 3 && page.includes(flat(b))) || spread(b) || all.some((c) => c.h > top * 0.3 && same(b, c.text))) ?? ''
+const flat = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '')
+const slack = (n: number) => (n < 6 ? 0 : n < 9 ? 1 : 2)
+
+/** The food word this is, allowing a misread letter in a longer one: "Proten" is protein. */
+function foodWord(w: string): string {
+  const f = flat(w)
+  if (FOOD_WORDS.has(f)) return f
+  if (f.length < 6) return ''
+  for (const x of FOOD_WORDS) if (Math.abs(x.length - f.length) <= 1 && x.length > 5 && apart(x, f) <= 1) return x
+  return ''
+}
+
+/** Splits words the reader ran together, "DALMAKHANI", when every part is a food. */
+function unglue(w: string): string {
+  const f = flat(w)
+  if (f.length < 7 || foodWord(w)) return w
+  for (let i = 3; i <= f.length - 3; i++) if (FOOD_WORDS.has(f.slice(0, i)) && FOOD_WORDS.has(f.slice(i))) return `${f.slice(0, i)} ${f.slice(i)}`
+  return w
+}
+
+interface Found {
+  brand: string
+  used: Set<Cell>
+}
+
+/** A brand from the list, printed as one line or as words close together. */
+function knownBrand(all: Cell[], brands: string[], top: number): Found | null {
+  let best: (Found & { score: number }) | null = null
+  const offer = (brand: string, used: Cell[], exact: boolean, own: boolean) => {
+    const h = Math.max(...used.map((c) => c.h))
+    const score = h / top + (exact ? 0.25 : 0) + Math.min(flat(brand).length, 12) * 0.05 + (own ? 0.4 : 0)
+    if (!best || score > best.score) best = { brand, used: new Set(used), score }
+  }
+  const mine = new Set(brands.map(flat))
+  for (const brand of [...brands, ...BRANDS]) {
+    const b = flat(brand)
+    if (b.length < 2) continue
+    const own = mine.has(b)
+    const parts = brand.split(/[\s-]+/).map(flat).filter(Boolean)
+    for (const c of all) {
+      const t = flat(c.text)
+      if (EVERYDAY.has(b) && !own) {
+        if (t === b && c.h > top * 0.25) offer(brand, [c], true, own)
+        continue
+      }
+      // A short or everyday word only counts as a logo: alone on its line and not small.
+      const off = apart(t.replace(/s$/, ''), b.replace(/s$/, ''))
+      const alone = off === 0 || (t[0] === b[0] && !foodWord(t) && (off <= slack(b.length) || (b.length > 6 && off === 2 && t.slice(0, 4) === b.slice(0, 4))))
+      if (alone && c.h > top * (b.length < 5 ? 0.3 : 0.12)) offer(brand, [c], t === b, own)
+      else if (b.length > 5 && t.startsWith(b) && c.h > top * 0.12) offer(brand, [c], true, own)
+    }
+    if (parts.length < 2) continue
+    // "Mother" over "Dairy": each word on its own line.
+    const near: Cell[] = []
+    for (const p of parts) {
+      const c = all.filter((x) => !near.includes(x) && apart(flat(x.text), p) <= slack(p.length) && (!near.length || (x.h < near[0].h * 2.2 && near[0].h < x.h * 2.2 && Math.abs(x.y - near[near.length - 1].y) < 2.2 * Math.max(x.h, near[0].h) && x.x0 < near[0].x1 + x.h * 2 && x.x1 > near[0].x0 - x.h * 2)))[0]
+      if (!c) break
+      near.push(c)
+    }
+    if (near.length === parts.length && Math.max(...near.map((c) => c.h)) > top * 0.1) offer(brand, near, true, own)
+  }
+  return best
+}
+
+/** Finds the line that says what the food is, then the lines that belong to it. The brand is a known one, or the logo above. */
+function front(lines: TextLine[], brands: string[]): { name: string; brand: string; words: string[] } {
+  const all = cells(lines).filter((c) => /[a-z]{2}/i.test(c.text) && c.h > 0)
+  if (!all.length) return { name: '', brand: '', words: [] }
+  const top = Math.max(...all.map((c) => c.h))
+  const known = knownBrand(all, brands, top)
+  let brand = known?.brand ?? ''
   const own = flat(brand)
-  const words = all.filter((c) => !CLAIM.test(c.text) || /^the good$/i.test(c.text.trim())).filter((c) => !own || !(own.includes(flat(c.text)) || same(brand, c.text)))
-  if (!words.length) return { name: '', brand }
-  const big = Math.max(...words.map((c) => c.h))
-  // Lines set in one block belong together.
-  const blocks: Cell[][] = []
-  for (const c of words.filter((w) => w.h > big * 0.45).sort((a, b) => a.y - b.y)) {
-    const block = blocks.find((k) => {
-      const last = k[k.length - 1]
-      return c.y - last.y < Math.max(c.h, last.h) * 1.9 && Math.min(c.x1, last.x1) - Math.max(c.x0, last.x0) > 0.3 * Math.min(c.x1 - c.x0, last.x1 - last.x0)
+  const rest = all
+    .filter((c) => !known?.used.has(c) && !(own.length > 3 && own.includes(flat(c.text)) && flat(c.text).length > 2))
+    .map((c) => {
+      // "Britannia Good Day" on one line: the brand is said once.
+      let text = c.text
+      if (known) text = text.replace(new RegExp(known.brand.replace(/[^a-z0-9]+/gi, '[^a-z0-9]*'), 'i'), ' ')
+      const words = text.replace(/([a-z])([A-Z][a-z])/g, '$1 $2').split(/[\s/]+/).filter((w) => flat(w)).map(unglue).join(' ').split(' ')
+      const foods = words.filter((w) => foodWord(w)).length
+      return { c, text: words.map((w) => foodWord(w) || w).join(' '), foods, share: foods / Math.max(1, words.length), count: words.length, claim: CLAIM.test(c.text) }
     })
-    if (block) block.push(c)
-    else blocks.push([c])
+    .filter((w) => /[a-z]{3}/i.test(w.text))
+  const usable = rest.filter((w) => !w.claim && w.count <= 6)
+  if (!usable.length) return { name: '', brand, words: [] }
+
+  const big = Math.max(...usable.map((w) => w.c.h))
+  // A word that names a food beats a bigger one that doesn't.
+  const score = (w: (typeof usable)[number]) => Math.sqrt(w.c.h / big) * (w.foods ? 1 + 0.35 * Math.min(w.foods, 3) * w.share : 0.45) * (w.c.h < big * 0.13 ? 0.3 : 1)
+  const main = usable.reduce((m, w) => (score(w) > score(m) ? w : m))
+  const block = [main]
+  const joins = (a: Cell, b: Cell) => {
+    const [hi, lo] = [Math.max(a.h, b.h), Math.min(a.h, b.h)]
+    const over = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)
+    const dy = Math.abs(a.y - b.y)
+    // Next line of the same block, or the next word on the same line.
+    return lo > hi * 0.36 && ((dy < (a.h + b.h) * 0.5 + hi * 0.75 && dy > lo * 0.5 && over > 0.25 * Math.min(a.x1 - a.x0, b.x1 - b.x0)) || (dy <= lo * 0.6 && over > -hi * 1.2 && over < lo))
   }
-  // Side by side, the left one comes first.
-  if (blocks.length > 1 && blocks[1][0].y < blocks[0][blocks[0].length - 1].y && blocks[1][0].x0 < blocks[0][0].x0) blocks.unshift(...blocks.splice(1, 1))
-  const say = (k: Cell[]) => title(k.map((c) => c.text).join(' '))
-  // With the brand known, the block with the most to say is the name.
-  const weight = (k: Cell[]) => k.reduce((t, c) => t + c.h * (c.x1 - c.x0), 0)
-  let name = brand ? blocks.reduce((m, k) => (weight(k) > weight(m) ? k : m)) : blocks[0]
+  for (let grew = true; grew && block.length < 5; ) {
+    grew = false
+    for (const w of usable) {
+      if (block.includes(w) || block.length > 4 || !block.some((k) => joins(k.c, w.c))) continue
+      // Without a known brand, a wordless logo right over the name is the brand, not part of it.
+      if (!w.foods && !brand && w.c.y < main.c.y) continue
+      if (w.c.h < main.c.h * (w.count > 3 ? 0.6 : w.foods ? 0 : 0.5)) continue
+      if (block.reduce((t, k) => t + k.count, w.count) > 8) continue
+      block.push(w)
+      grew = true
+    }
+  }
+  // "Cerelac" in big letters over a small "Wheat" is part of the name once the brand is known.
+  const loud = usable.find((w) => w.c.h === big)!
+  if (known && !block.includes(loud) && big > main.c.h * 1.5 && loud.count <= 3) block.push(loud)
   if (!brand) {
-    const above = words.filter((c) => c.h > big * 0.25 && c.h <= big * 0.45 && c.y < name[0].y && Math.min(c.x1, name[0].x1) > Math.max(c.x0, name[0].x0) && c.text.trim().split(/\s+/).length <= 3).sort((a, b) => b.y - a.y)[0]
-    if (above) brand = title(above.text)
-    else if (blocks.length > 1) {
-      brand = say(name)
-      name = blocks[1]
-    } else if (name.length > 2 && !/\s/.test(name[0].text.trim())) brand = title(name.shift()!.text)
+    const logo = usable
+      .filter((w) => !block.includes(w) && !w.foods && w.count <= 3 && w.c.h > big * 0.16 && flat(w.text).length > 2)
+      .map((w) => ({ w, s: w.c.h / big + (w.c.y < main.c.y ? 0.5 : 0) }))
+      .sort((a, b) => b.s - a.s)[0]?.w
+    if (logo) brand = title(logo.text)
   }
-  return { name: say(name.slice(0, 4)).slice(0, 60), brand }
+  // Read the block the way it is printed: line by line, left to right.
+  block.sort((a, b) => (Math.abs(a.c.y - b.c.y) < Math.min(a.c.h, b.c.h) * 0.6 ? a.c.x0 - b.c.x0 : a.c.y - b.c.y))
+  const said = new Set<string>()
+  const name = title(block.map((w) => w.text).join(' '))
+    .split(' ')
+    .filter((w) => !said.has(flat(w)) && said.add(flat(w)))
+    .join(' ')
+  // Other big lines, offered when the guess is wrong.
+  const words = [...new Set(usable.filter((w) => w.c.h > big * 0.16).sort((a, b) => b.c.h - a.c.h).map((w) => title(w.text)))].slice(0, 8)
+  return { name: name.slice(0, 60), brand, words }
 }
 
 /** `photos`: the lines read from each photo, in the order they were added. */

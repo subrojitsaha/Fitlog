@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { db, DEFAULT_GOALS, getSetting, save, setSetting, type Goals } from '../lib/db'
 import { backUp } from '../lib/backup'
+import { BadKey, checkKey } from '../lib/gemini'
 import SCRIPT from '../lib/fitlog-script.gs?raw'
 import { useLive, useSetting } from '../lib/live'
 import { useGoals } from '../lib/stats'
@@ -22,6 +23,7 @@ export function Settings() {
   const sheet = useSetting('sheetUrl', '')
   const checked = useSetting('sheetLastSync', 0)
   const hasSteps = useLive('hasSteps', async () => (await db.steps.filter((s) => !s.deleted).count()) > 0)
+  const gemini = useSetting('geminiKey', '')
   const backupWord = useBackupWord()
   const g = gramsOf(goals.kcal, splitOf(goals))
   return (
@@ -37,6 +39,7 @@ export function Settings() {
       <Group title="Connections">
         <Row title="Food sheet" value={sheet === undefined ? '' : sheet ? 'Connected' : 'Not set up'} onOpen={() => nav.push(<SheetPage link={sheet ?? ''} checked={checked ?? 0} />)} />
         <Row title="Steps from Apple Health" value={hasSteps === undefined ? '' : hasSteps ? 'Connected' : 'Not set up'} onOpen={() => nav.push(<HealthPage />)} />
+        <Row title="Scan with Gemini" value={gemini === undefined ? '' : gemini ? 'Connected' : 'Not set up'} onOpen={() => nav.push(<GeminiPage saved={gemini ?? ''} />)} />
       </Group>
       <Group title="Your data">
         <Row title="Backup" value={backupWord} onOpen={() => nav.push(<BackupPage onScript={() => nav.push(<HealthPage />)} />)} />
@@ -247,6 +250,91 @@ function SheetPage({ link, checked }: { link: string; checked: number }) {
         <Cta>
           <button className="primary-btn" disabled={!url.trim() || busy} onClick={pull}>
             {busy ? 'Checking' : form ? 'Save and connect' : 'Check now'}
+          </button>
+        </Cta>
+      </div>
+    </>
+  )
+}
+
+/** The person's own Google key, for reading label photos. */
+function GeminiPage({ saved }: { saved: string }) {
+  const [key, setKey] = useState(saved)
+  const [typed, setTyped] = useState('')
+  const [editing, setEditing] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const form = editing || !key
+  async function connect() {
+    const k = form ? typed.trim() : key
+    setBusy(true)
+    setError('')
+    try {
+      await checkKey(k)
+      await setSetting('geminiKey', k)
+      setKey(k)
+      setTyped('')
+      setEditing(false)
+      toast(form ? 'Connected' : 'The key works')
+    } catch (e) {
+      setError(e instanceof BadKey || e instanceof Error ? e.message : String(e))
+    }
+    setBusy(false)
+  }
+  return (
+    <>
+      <PanelHeader title="Scan with Gemini" />
+      <div className="panel-body st-page">
+        <div className={`card bk-state ${busy ? 'saving' : error ? 'failed' : key ? 'saved' : 'waiting'}`} role="status">
+          <i aria-hidden="true">
+            <Icon name={busy || (!key && !error) ? 'sync' : error ? 'close' : 'check'} size={24} />
+          </i>
+          <div>
+            <h2>{busy ? 'Checking' : error ? 'Not working' : key ? 'Connected' : 'Not set up'}</h2>
+            <p>{error || (key ? 'Gemini reads your scans when you are online.' : 'Until then, the phone reads scans by itself.')}</p>
+          </div>
+        </div>
+        <Fold open={form} gap={20}>
+          <div className="card bk-steps">
+            <ol>
+              <li>
+                Open{' '}
+                <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">
+                  Google AI Studio
+                </a>{' '}
+                and sign in.
+              </li>
+              <li>Tap Create API key, then copy it. It's free and needs no card.</li>
+              <li>Paste it here.</li>
+            </ol>
+          </div>
+          <label className="field st-key">
+            <span>Your key</span>
+            <input className="input" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Paste the key" autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
+          </label>
+        </Fold>
+        <p className="st-text">The photos you scan go to Google, which may use them to improve its products on the free plan. The key stays on this phone and isn't part of the backup.</p>
+        {key && (
+          <button className="st-quiet" onClick={() => (setEditing(!editing), setError(''))}>
+            {editing ? 'Cancel' : 'Change key'}
+          </button>
+        )}
+        {key && !editing && (
+          <button
+            className="danger-btn"
+            onClick={async () => {
+              await setSetting('geminiKey', '')
+              setKey('')
+              setError('')
+              toast('Key removed')
+            }}
+          >
+            Remove key
+          </button>
+        )}
+        <Cta>
+          <button className="primary-btn" disabled={busy || (form && !typed.trim())} onClick={connect}>
+            {busy ? 'Checking' : form ? 'Connect' : 'Check now'}
           </button>
         </Cta>
       </div>

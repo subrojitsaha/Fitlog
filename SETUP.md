@@ -39,7 +39,9 @@ What you type into the app is stored on your phone only, unless you connect the 
 4. Tap **Add to diary** and pick the meal. Turn on **Also save to My foods** if you eat it often.
 5. Tap **Add to lunch**, or whichever meal you picked.
 
-The photos are read on your phone and aren't sent anywhere. The first scan downloads the reader, about 10 MB, so do it with internet. After that it works offline.
+The photos are read on your phone and aren't sent anywhere, unless you connect Gemini (below). The first scan downloads the reader, about 10 MB, so do it with internet. After that it works offline.
+
+**Better names, optional.** Connect Google's Gemini in Settings > Scan with Gemini, with your own free key from [Google AI Studio](https://aistudio.google.com/apikey). Scans are then read by Gemini when you're online, and by the phone when you're not or when the free daily limit is used up. With Gemini on, the photos you scan go to Google, which may use them to improve its products on the free plan. The key stays on your phone.
 
 If a photo can't be read, take it closer, flat and without glare. For food without a label, tap the plus in the bottom bar and type the values in.
 

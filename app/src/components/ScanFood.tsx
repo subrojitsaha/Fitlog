@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useFoods } from '../lib/live'
-import { eaten, labelFood } from '../lib/ocr/label'
+import { askGemini, BadKey, geminiKey } from '../lib/gemini'
+import { eaten, labelFood, type LabelFood } from '../lib/ocr/label'
 import type { TextLine } from '../lib/ocr/engine'
 import { closeReader, openReader, readPhoto } from '../lib/ocr/reader'
 import { Cta } from './Cta'
@@ -9,6 +10,9 @@ import { Swap } from './motion'
 import { Icon, PanelHeader } from './ui'
 
 const MOST = 3
+
+/** Google's own words, cut short, or what a stopped request means. */
+const reason = (e: unknown) => (e instanceof DOMException && e.name === 'TimeoutError' ? 'too slow' : e instanceof TypeError ? 'no connection' : /quota|exceeded|rate/i.test(String(e)) ? 'free scans used up for today' : (e instanceof Error ? e.message : String(e)).split(/[.\n]/)[0].slice(0, 60))
 
 interface Photo {
   file: File
@@ -24,6 +28,8 @@ export function ScanFood({ files, to, name = '', ask, onAdd }: { files: File[]; 
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
   const [food, setFood] = useState<Scanned | null>(null)
+  /** Why the phone read the photos when Gemini should have. */
+  const [aside, setAside] = useState('')
   const picker = useRef<HTMLInputElement>(null)
   const urls = useRef(new Set<string>())
   const here = useRef(true)
@@ -32,8 +38,10 @@ export function ScanFood({ files, to, name = '', ask, onAdd }: { files: File[]; 
 
   useEffect(() => {
     here.current = true
-    // The reader loads while the note is being typed.
-    openReader().catch(() => {})
+    // The phone's own reader loads while the note is being typed, unless Gemini is going to read.
+    void geminiKey().then((key) => {
+      if (here.current && !(key && navigator.onLine)) openReader().catch(() => {})
+    })
     const made = urls.current
     return () => {
       here.current = false
@@ -45,15 +53,10 @@ export function ScanFood({ files, to, name = '', ask, onAdd }: { files: File[]; 
   async function read() {
     if (busy || !photos.length) return
     setError('')
+    setAside('')
     try {
-      const done: Photo[] = []
-      for (const [i, p] of photos.entries()) {
-        setBusy(photos.length > 1 ? `Reading photo ${i + 1} of ${photos.length}` : 'Reading the photo')
-        done.push(p.lines ? p : { ...p, lines: await readPhoto(p.file) })
-        if (!here.current) return
-      }
-      setPhotos(done)
-      const label = labelFood(done.map((p) => p.lines!), brands)
+      const label = (await withGemini()) ?? (await onPhone())
+      if (!here.current) return
       if (!Object.keys(label.n).length) return setError('No nutrition table found. Take that photo closer, flat and without glare.')
       setFood({ ...label, name: label.name || name, eaten: eaten(note, label) })
     } catch (e) {
@@ -62,6 +65,34 @@ export function ScanFood({ files, to, name = '', ask, onAdd }: { files: File[]; 
     } finally {
       if (here.current) setBusy('')
     }
+  }
+
+  /** Gemini reads when there is a key and internet. Anything else, and the phone does it. */
+  async function withGemini(): Promise<LabelFood | null> {
+    const key = await geminiKey()
+    if (!key || !navigator.onLine) return null
+    setBusy(photos.length > 1 ? 'Reading the photos' : 'Reading the photo')
+    try {
+      const label = await askGemini(key, photos.map((p) => p.file))
+      // A brand saved before keeps its spelling.
+      const same = brands.find((b) => b.toLowerCase().replace(/[^a-z0-9]/g, '') === label.brand.toLowerCase().replace(/[^a-z0-9]/g, ''))
+      return Object.keys(label.n).length ? { ...label, brand: same ?? label.brand } : null
+    } catch (e) {
+      console.error(e)
+      setAside(e instanceof BadKey ? 'Google refused your key, so the phone read this. Check it in Settings.' : `Gemini didn't answer (${reason(e)}), so the phone read this.`)
+      return null
+    }
+  }
+
+  async function onPhone(): Promise<LabelFood> {
+    const done: Photo[] = []
+    for (const [i, p] of photos.entries()) {
+      if (here.current) setBusy(photos.length > 1 ? `Reading photo ${i + 1} of ${photos.length}` : 'Reading the photo')
+      done.push(p.lines ? p : { ...p, lines: await readPhoto(p.file) })
+      if (!here.current) break
+    }
+    if (here.current) setPhotos(done)
+    return labelFood(done.map((p) => p.lines!), brands)
   }
 
   const page = food ? (
@@ -79,6 +110,7 @@ export function ScanFood({ files, to, name = '', ask, onAdd }: { files: File[]; 
           </span>
           <p>
             {food.doubt && <b>{food.doubt} </b>}
+            {aside && `${aside} `}
             Check it against the pack.
           </p>
           <button onClick={() => setFood(null)}>Change</button>
