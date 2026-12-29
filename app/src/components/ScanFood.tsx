@@ -7,10 +7,13 @@ import { closeReader, openReader, readPhoto } from '../lib/ocr/reader'
 import { FoodForm, type AddNewFood, type Ask, type Scanned } from './FoodForm'
 import { Fold, Swap } from './motion'
 import { ScanGlow } from './SkyGlow'
-import { Icon, PanelHeader } from './ui'
+import { Icon, useNav } from './ui'
 
 const MOST = 3
 const AMOUNTS = ['1 serving', 'Half the pack', 'Whole pack']
+
+/** One per scan, in turn, so scans on the same day greet you differently. */
+const HELLOS = ['Small steps still count', 'Look at you, showing up again', 'Future you says thanks', 'One good choice at a time', "You're doing better than you think", 'Fuel up, you have big things to do']
 
 /** Google's own words, cut short, or what a stopped request means. */
 const reason = (e: unknown) => (e instanceof DOMException && e.name === 'TimeoutError' ? 'too slow' : e instanceof TypeError ? 'no connection' : /quota|exceeded|rate/i.test(String(e)) ? 'free scans used up for today' : (e instanceof Error ? e.message : String(e)).split(/[.\n]/)[0].slice(0, 60))
@@ -25,6 +28,8 @@ interface Photo {
 /** Photos and a note go in, a filled food form comes out. Without `to` the food is only saved, so nobody is asked how much they had. */
 export function ScanFood({ files, to, name = '', ask, onAdd }: { files: File[]; to?: string; name?: string; ask?: Ask; onAdd?: AddNewFood }) {
   const [photos, setPhotos] = useState<Photo[]>(() => files.slice(0, MOST).map((file) => ({ file, url: URL.createObjectURL(file) })))
+  const nav = useNav()
+  const [hello] = useState(() => (Number(localStorage.getItem('scans')) || 0) % HELLOS.length)
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState('')
   const [error, setError] = useState<{ title: string; tip: string } | null>(null)
@@ -42,6 +47,7 @@ export function ScanFood({ files, to, name = '', ask, onAdd }: { files: File[]; 
 
   useEffect(() => {
     here.current = true
+    localStorage.setItem('scans', String(hello + 1))
     // The phone's own reader loads while the note is being typed, unless Gemini is going to read.
     void geminiKey().then((key) => {
       if (here.current && !(key && navigator.onLine)) openReader().catch(() => {})
@@ -170,7 +176,12 @@ export function ScanFood({ files, to, name = '', ask, onAdd }: { files: File[]; 
     />
   ) : (
     <>
-      <PanelHeader title="Scan" />
+      <header className="panel-header ch-top">
+        <h1 className="sr-only">Scan</h1>
+        <button className="back-btn" onClick={nav.pop} aria-label="Close">
+          <Icon name="close" size={24} />
+        </button>
+      </header>
       <div className="panel-body st-page scan" ref={pics}>
         <input
           ref={picker}
@@ -203,8 +214,8 @@ export function ScanFood({ files, to, name = '', ask, onAdd }: { files: File[]; 
           </div>
         ) : (
           <div className="ch-hello" key={error?.title ?? (photos.length ? 'ask' : 'none')} role={error ? 'alert' : undefined}>
-            <h2>{error?.title ?? (!photos.length ? 'Add a photo of the pack' : asksAmount ? 'How much did you have?' : 'Ready to read')}</h2>
-            <p>{error?.tip ?? (photos.length > 1 ? (asksAmount ? 'You can also pick it on the next page.' : 'You can check everything on the next page.') : 'One photo of the nutrition table, one of the front for the name.')}</p>
+            <h2>{error?.title ?? (photos.length ? HELLOS[hello] : 'Add a photo of the pack')}</h2>
+            {error && <p>{error.tip}</p>}
           </div>
         )}
         <div className="ch-dock">
@@ -244,7 +255,7 @@ export function ScanFood({ files, to, name = '', ask, onAdd }: { files: File[]; 
                 {!asksAmount && <span>Add photo</span>}
               </button>
               {asksAmount ? (
-                <input value={busy ? '' : note} onChange={(e) => setNote(e.target.value)} placeholder={busy ? '' : '40g, half a pack'} aria-label="How much did you have" enterKeyHint="send" autoComplete="off" disabled={!!busy} />
+                <input value={busy ? '' : note} onChange={(e) => setNote(e.target.value)} placeholder={busy ? '' : 'How much? Like 40g'} aria-label="How much did you have" enterKeyHint="send" autoComplete="off" disabled={!!busy} />
               ) : (
                 <i />
               )}
