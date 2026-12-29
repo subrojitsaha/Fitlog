@@ -648,27 +648,31 @@ h2.label { margin: 0 0 12px; font-family: var(--text); font-size: 15px; font-wei
 .tab-pill::after { content: ''; position: absolute; inset: 0 5px; border-radius: 22px; background: color-mix(in srgb, var(--primary) 26%, transparent); }
 .tabbar.dragging .tab-pill { transition: none; }
 /* Scan and Add: one solid pill with two halves, so it never reads as a selected tab. */
-.acts { --d: 54px; --tuck: 8px; position: relative; width: calc(var(--slot) * 2); height: 60px; }
-.acts-pair { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
-.act-scan, .act-add, .act-meal { position: relative; flex: none; display: grid; place-items: center; width: var(--d); height: var(--d); border-radius: 50%; cursor: pointer; transition: transform 0.45s var(--glide), opacity 0.3s ease, background-color 0.35s ease; }
-/* The camera's circle has a bite taken out where the plus sits, so the two read as one piece. */
-.act-scan { --bite: radial-gradient(circle calc(var(--d) / 2 + 4px) at calc(var(--d) * 1.5 - var(--tuck)) 50%, transparent 98%, #000); color: var(--on-tint); background: color-mix(in srgb, var(--primary) var(--act-tint), var(--bg)); -webkit-mask: var(--bite); mask: var(--bite); }
-.act-scan .ic { margin-right: 5px; }
-.act-add { margin-left: calc(var(--tuck) * -1); }
-:is(.act-add, .act-meal) { color: var(--on-primary); background: var(--primary); }
-.act-meal { position: absolute; top: 3px; left: calc(50% - var(--d) / 2); }
-.act-scan:active { background: color-mix(in srgb, var(--primary) calc(var(--act-tint) + 14%), var(--bg)); transition-duration: 0.05s; }
-:is(.act-add, .act-meal):active { background: color-mix(in srgb, var(--primary) 80%, var(--bg)); transition-duration: 0.05s; }
-/* My meals: both circles slide into the middle and become one. */
-.acts-pair[inert] .act-scan { opacity: 0; transform: translateX(calc((var(--d) - var(--tuck)) / 2)); }
-.acts-pair[inert] .act-add { opacity: 0; transform: translateX(calc((var(--d) - var(--tuck)) / -2)); }
-.act-meal[inert] { opacity: 0; }
-.act-meal[inert] .ic { scale: 0.5; }
-.act-meal .ic { transition: scale 0.45s var(--glide); }
+.acts { position: relative; width: calc(var(--slot) * 2); height: 60px; color: var(--on-primary); }
+.acts-glass { position: absolute; inset: 8px 3px; border-radius: 22px; background: color-mix(in srgb, var(--glass-base) var(--glass-tint), transparent); -webkit-backdrop-filter: blur(5px) saturate(1.8); backdrop-filter: blur(5px) saturate(1.8); box-shadow: inset 0 1px 3px rgba(255, 255, 255, 0.4), inset 0 -8px 12px -6px rgba(255, 255, 255, 0.28), 0 6px 22px -6px color-mix(in srgb, var(--primary) 60%, transparent); transition: transform 0.4s var(--glide); }
+/* The lit rim: light catches the top left and bottom right edges. */
+:is(.acts-glass, .acts-glass i)::after { content: ''; position: absolute; inset: 0; padding: 1px; border-radius: inherit; background: linear-gradient(115deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.18) 32%, rgba(255, 255, 255, 0.1) 62%, rgba(255, 255, 255, 0.75)); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; }
+/* The lens rests on the camera and slides to whichever side is pressed. */
+.acts-glass i { position: absolute; inset: 2px auto 2px 2px; width: 53%; border-radius: 20px; background: linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.08)); box-shadow: inset 0 -5px 8px -4px rgba(255, 255, 255, 0.35), 0 1px 6px rgba(40, 16, 110, 0.22); transition: transform 0.4s var(--glide), opacity 0.3s ease; }
+.acts-glass i::after { opacity: 0.6; }
+.acts:active .acts-glass { transform: scale(1.05); }
+.acts:has(.act-add:active) .acts-glass i { transform: translateX(calc(47% / 0.53 - 4px)); }
+.acts.one .acts-glass i { opacity: 0; transform: scaleX(1.8); transform-origin: 0 50%; }
+.acts-pair { position: absolute; inset: 0 3px; display: grid; grid-template-columns: 55fr 45fr; }
+.acts-pair > *, .act-meal { position: relative; display: grid; place-items: center; color: inherit; cursor: pointer; }
+.act-meal { position: absolute; inset: 0 3px; width: auto; grid-auto-flow: column; justify-content: center; gap: 9px; font-size: 16px; font-weight: 400; }
+.acts-pair, .act-meal { transition: opacity 0.3s ease, transform 0.4s var(--glide); }
+.acts [inert] { opacity: 0; transform: scale(0.7); }
+.acts .ic { stroke-width: 1.45; }
 .acts input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 0; cursor: pointer; }
-.acts :is(label:has(input:focus-visible), button:focus-visible) { outline: 2px solid currentColor; outline-offset: -6px; }
-:root { --act-tint: 20%; }
-@media (prefers-color-scheme: dark) { :root { --act-tint: 32%; } }
+.acts :is(label:has(input:focus-visible), button:focus-visible) { outline: 2px solid var(--on-primary); outline-offset: -12px; border-radius: 22px; }
+/* The fade behind the navigation has a hole the shape of the glass, so the page shows through it and nowhere else. */
+:is(.dock, .add-dock)::before { --hole: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'%3E%3Crect width='100%25' height='100%25' rx='21'/%3E%3C/svg%3E") calc(50% + var(--hole-x, 0px)) calc(100% - var(--hole-y) - 9px) / calc(var(--slot) * 2 - 8px) 42px no-repeat; -webkit-mask: var(--hole) exclude, linear-gradient(#000 0 0); mask: var(--hole) exclude, linear-gradient(#000 0 0); }
+.dock { --hole-x: calc(var(--slot) * 1.5); }
+:is(.dock, .add-dock) { --hole-y: max(8px, calc(var(--safe-bottom) - 2px)); }
+.add-dock { --hole-y: calc(max(8px, calc(var(--safe-bottom) - 2px)) + 90px); }
+:root { --glass-base: var(--primary); --glass-tint: 92%; }
+@media (prefers-color-scheme: dark) { :root { --glass-base: #ad98ff; --glass-tint: 90%; } }
 /* The place you are in is solid, the others are lines. */
 .i-fill { fill: currentColor; stroke: none; opacity: 0; transition: opacity 0.3s; }
 .i-door { transition: opacity 0.3s; }
@@ -693,7 +697,7 @@ h2.label { margin: 0 0 12px; font-family: var(--text); font-size: 15px; font-wei
 .ic.play .i-steam { animation-name: i-steam; animation-duration: 0.9s; }
 .ic.play .i-late { animation-delay: 0.1s; }
 /* Create meal: the lid comes off the plate. */
-.ic .i-dome { transform-origin: 3.5px 16.75px; }
+.ic .i-dome { transform-origin: 3.4px 15.15px; }
 .ic.play .i-dome { animation-name: i-dome; animation-duration: 0.8s; }
 /* Settings: the knobs swap sides and slide back. */
 .ic.play :is(.i-k1, .i-k2, .i-l1, .i-l2, .i-r1, .i-r2) { animation-duration: 0.85s; }
