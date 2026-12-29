@@ -35,10 +35,10 @@ const ICONS: Record<string, ReactNode> = {
   dish: (
     <>
       <g className="i-dome">
-        <circle cx="12" cy="5.9" r="1.4" />
-        {p('M4 15.15a8 7.8 0 0 1 16 0M3.4 15.15h17.2')}
+        <circle cx="12" cy="6" r="1.5" />
+        {p('M4 16.5v-1a8 8 0 0 1 16 0v1z')}
       </g>
-      {p('M7.25 18h9.5')}
+      {p('M2.75 20h18.5')}
     </>
   ),
   sliders: (
@@ -74,10 +74,8 @@ const ICONS: Record<string, ReactNode> = {
   ),
   camera: (
     <>
-      {p('M9.5 5h5', 'i-shutter')}
-      <rect x="4.2" y="7.3" width="15.6" height="11.7" rx="2.6" className="i-body" />
-      <circle cx="12" cy="13.15" r="2.45" className="i-lens" />
-      <circle cx="16.8" cy="9.75" r="0.75" fill="currentColor" stroke="none" className="i-flash" />
+      {p('M3.5 9.5A2.5 2.5 0 0 1 6 7h1.6L9 4.9a1 1 0 0 1 .8-.4h4.4a1 1 0 0 1 .8.4L16.4 7H18a2.5 2.5 0 0 1 2.5 2.5V17a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 17z', 'i-body')}
+      <circle cx="12" cy="13" r="3" className="i-lens" />
     </>
   ),
   calendar: (
@@ -134,6 +132,29 @@ export function playIcon(root: Element | null | undefined) {
 
 /** One listener for the whole app: tapping a button, or a card with an illustrated icon, moves the icon in it. */
 const TAPPABLE = 'button, label, .day-card, .macro-tile, .track-tile, .day-sum > div, .nu-sum > li'
+/** Scan, Add and Meal start moving under the finger: right after the tap a page covers them. */
+const EARLY = '.acts button, .acts label'
 export function animateIconTaps() {
-  document.addEventListener('click', (e) => playIcon((e.target as Element).closest?.(TAPPABLE)), true)
+  let early: Element | null = null
+  let at = 0
+  document.addEventListener(
+    'pointerdown',
+    (e) => {
+      const el = (e.target as Element).closest?.(EARLY)
+      if (!el) return
+      early = el
+      at = performance.now()
+      playIcon(el)
+    },
+    true,
+  )
+  document.addEventListener(
+    'click',
+    (e) => {
+      const el = (e.target as Element).closest?.(TAPPABLE)
+      if (el && el === early && performance.now() - at < 900) return
+      playIcon(el)
+    },
+    true,
+  )
 }

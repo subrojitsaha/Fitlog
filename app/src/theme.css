@@ -649,11 +649,12 @@ h2.label { margin: 0 0 12px; font-family: var(--text); font-size: 15px; font-wei
 .tabbar.dragging .tab-pill { transition: none; }
 /* Scan and Add: one solid pill with two halves, so it never reads as a selected tab. */
 .acts { position: relative; width: calc(var(--slot) * 2); height: 60px; color: var(--on-primary); }
-.acts-glass { position: absolute; inset: 8px 3px; border-radius: 22px; background: color-mix(in srgb, var(--glass-base) var(--glass-tint), transparent); -webkit-backdrop-filter: blur(5px) saturate(1.8); backdrop-filter: blur(5px) saturate(1.8); transition: transform 0.4s var(--glide); }
+/* The page never shows through: a list's own plus could sit right under this one and look like a second button. */
+.acts-glass { position: absolute; inset: 8px 3px; border-radius: 22px; background: color-mix(in srgb, var(--glass-base) var(--glass-tint), transparent); transition: transform 0.4s var(--glide); }
 /* Only the lens has a lit rim. On the outer shape Subro found light edges and a glow wrong. */
 .acts-glass i::after { content: ''; position: absolute; inset: 0; padding: 1px; border-radius: inherit; background: linear-gradient(115deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.18) 32%, rgba(255, 255, 255, 0.1) 62%, rgba(255, 255, 255, 0.75)); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; }
 /* The lens rests on the camera and slides to whichever side is pressed. */
-.acts-glass i { position: absolute; inset: 2px auto 2px 2px; width: 53%; border-radius: 20px; background: linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.08)); box-shadow: inset 0 -5px 8px -4px rgba(255, 255, 255, 0.35), 0 1px 6px rgba(40, 16, 110, 0.22); transition: transform 0.4s var(--glide), opacity 0.3s ease; }
+.acts-glass i { position: absolute; inset: 2px auto 2px 2px; width: 53%; border-radius: 20px; background: linear-gradient(rgba(255, 255, 255, var(--lens)), rgba(255, 255, 255, 0.05)); box-shadow: inset 0 -5px 8px -4px rgba(255, 255, 255, var(--lens)), 0 1px 6px rgba(40, 16, 110, 0.22); transition: transform 0.4s var(--glide), opacity 0.3s ease; }
 .acts-glass i::after { opacity: 0.6; }
 .acts:active .acts-glass { transform: scale(1.05); }
 .acts:has(.act-add:active) .acts-glass i { transform: translateX(calc(47% / 0.53 - 4px)); }
@@ -663,18 +664,12 @@ h2.label { margin: 0 0 12px; font-family: var(--text); font-size: 15px; font-wei
 .act-meal { position: absolute; inset: 0 3px; width: auto; grid-auto-flow: column; justify-content: center; gap: 9px; font-family: var(--display); font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
 .acts-pair, .act-meal { transition: opacity 0.3s ease, transform 0.4s var(--glide); }
 .acts [inert] { opacity: 0; transform: scale(0.7); }
-.act-scan .ic { stroke-width: 1.7; }
-.act-add .ic { stroke-width: 2.4; }
-.act-meal .ic { stroke-width: 1.9; }
+/* One line for the whole navigation: 2px at this size. */
+:is(.tabbar, .acts) .ic { stroke-width: 1.92; }
 .acts input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 0; cursor: pointer; }
 .acts :is(label:has(input:focus-visible), button:focus-visible) { outline: 2px solid var(--on-primary); outline-offset: -12px; border-radius: 22px; }
-/* The fade behind the navigation has a hole the shape of the glass, so the page shows through it and nowhere else. */
-:is(.dock, .add-dock)::before { --hole: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'%3E%3Crect width='100%25' height='100%25' rx='21'/%3E%3C/svg%3E") calc(50% + var(--hole-x, 0px)) calc(100% - var(--hole-y) - 9px) / calc(var(--slot) * 2 - 8px) 42px no-repeat; -webkit-mask: var(--hole) exclude, linear-gradient(#000 0 0); mask: var(--hole) exclude, linear-gradient(#000 0 0); }
-.dock { --hole-x: calc(var(--slot) * 1.5); }
-:is(.dock, .add-dock) { --hole-y: max(8px, calc(var(--safe-bottom) - 2px)); }
-.add-dock { --hole-y: calc(max(8px, calc(var(--safe-bottom) - 2px)) + 90px); }
-:root { --glass-base: var(--primary); --glass-tint: 92%; }
-@media (prefers-color-scheme: dark) { :root { --glass-base: #ad98ff; --glass-tint: 90%; } }
+:root { --glass-base: var(--primary); --glass-tint: 94%; --lens: 0.11; }
+@media (prefers-color-scheme: dark) { :root { --glass-base: #ad98ff; --glass-tint: 90%; --lens: 0.22; } }
 /* The place you are in is solid, the others are lines. */
 .i-fill { fill: currentColor; stroke: none; opacity: 0; transition: opacity 0.3s; }
 .i-door { transition: opacity 0.3s; }
@@ -699,7 +694,7 @@ h2.label { margin: 0 0 12px; font-family: var(--text); font-size: 15px; font-wei
 .ic.play .i-steam { animation-name: i-steam; animation-duration: 0.9s; }
 .ic.play .i-late { animation-delay: 0.1s; }
 /* Create meal: the lid comes off the plate. */
-.ic .i-dome { transform-origin: 3.4px 15.15px; }
+.ic .i-dome { transform-origin: 4px 16.5px; }
 .ic.play .i-dome { animation-name: i-dome; animation-duration: 0.8s; }
 /* Settings: the knobs swap sides and slide back. */
 .ic.play :is(.i-k1, .i-k2, .i-l1, .i-l2, .i-r1, .i-r2) { animation-duration: 0.85s; }
