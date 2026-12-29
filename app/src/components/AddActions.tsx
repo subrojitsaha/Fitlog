@@ -1,14 +1,14 @@
 import { Icon } from './ui'
 
 /**
- * Scan and Add, side by side in one solid pill, the same everywhere food can be added.
- * With `meal`, the pair turns into one button that creates a meal.
+ * Scan and Add, two circles tucked into each other, the same everywhere food can be added.
+ * With `meal`, they slide together into one circle that creates a meal.
  */
 export function AddActions({ scan, add, meal }: { scan: { label: string; onPick: (files: File[]) => void }; add: { label: string; onTap: () => void }; meal?: { on: boolean; onTap: () => void } }) {
   return (
     <div className="acts">
       <div className="acts-pair" inert={meal?.on}>
-        <label>
+        <label className="act-scan">
           <input
             type="file"
             accept="image/*"
@@ -28,8 +28,7 @@ export function AddActions({ scan, add, meal }: { scan: { label: string; onPick:
       </div>
       {meal && (
         <button className="act-meal" aria-label="Create meal" inert={!meal.on} onClick={meal.onTap}>
-          <Icon name="dish" size={27} />
-          <Icon name="plus" size={22} />
+          <Icon name="new-meal" size={30} />
         </button>
       )}
     </div>

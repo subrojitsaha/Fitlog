@@ -648,17 +648,27 @@ h2.label { margin: 0 0 12px; font-family: var(--text); font-size: 15px; font-wei
 .tab-pill::after { content: ''; position: absolute; inset: 0 5px; border-radius: 22px; background: color-mix(in srgb, var(--primary) 26%, transparent); }
 .tabbar.dragging .tab-pill { transition: none; }
 /* Scan and Add: one solid pill with two halves, so it never reads as a selected tab. */
-.acts { position: relative; width: calc(var(--slot) * 2); height: 60px; color: var(--on-primary); }
-.acts::before { content: ''; position: absolute; inset: 8px 5px; border-radius: 22px; background: var(--primary); }
-.acts-pair { position: absolute; inset: 0 5px; display: grid; grid-template-columns: 1fr 1fr; }
-.acts-pair::after { content: ''; position: absolute; left: 50%; top: 21px; bottom: 21px; width: 1px; background: currentColor; opacity: 0.25; }
-.acts-pair > *, .act-meal { position: relative; display: grid; place-items: center; color: inherit; cursor: pointer; transition: opacity 0.35s ease; }
-.acts-pair > *:active, .act-meal:active { opacity: 0.6; transition-duration: 0.05s; }
-.act-meal { position: absolute; inset: 0 5px; width: auto; grid-auto-flow: column; justify-content: center; gap: 10px; }
-.acts-pair, .act-meal { transition: opacity 0.3s ease, transform 0.4s var(--glide); }
-.acts [inert] { opacity: 0; transform: scale(0.6); }
+.acts { --d: 54px; --tuck: 8px; position: relative; width: calc(var(--slot) * 2); height: 60px; }
+.acts-pair { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.act-scan, .act-add, .act-meal { position: relative; flex: none; display: grid; place-items: center; width: var(--d); height: var(--d); border-radius: 50%; cursor: pointer; transition: transform 0.45s var(--glide), opacity 0.3s ease, background-color 0.35s ease; }
+/* The camera's circle has a bite taken out where the plus sits, so the two read as one piece. */
+.act-scan { --bite: radial-gradient(circle calc(var(--d) / 2 + 4px) at calc(var(--d) * 1.5 - var(--tuck)) 50%, transparent 98%, #000); color: var(--on-tint); background: color-mix(in srgb, var(--primary) var(--act-tint), var(--bg)); -webkit-mask: var(--bite); mask: var(--bite); }
+.act-scan .ic { margin-right: 5px; }
+.act-add { margin-left: calc(var(--tuck) * -1); }
+:is(.act-add, .act-meal) { color: var(--on-primary); background: var(--primary); }
+.act-meal { position: absolute; top: 3px; left: calc(50% - var(--d) / 2); }
+.act-scan:active { background: color-mix(in srgb, var(--primary) calc(var(--act-tint) + 14%), var(--bg)); transition-duration: 0.05s; }
+:is(.act-add, .act-meal):active { background: color-mix(in srgb, var(--primary) 80%, var(--bg)); transition-duration: 0.05s; }
+/* My meals: both circles slide into the middle and become one. */
+.acts-pair[inert] .act-scan { opacity: 0; transform: translateX(calc((var(--d) - var(--tuck)) / 2)); }
+.acts-pair[inert] .act-add { opacity: 0; transform: translateX(calc((var(--d) - var(--tuck)) / -2)); }
+.act-meal[inert] { opacity: 0; }
+.act-meal[inert] .ic { scale: 0.5; }
+.act-meal .ic { transition: scale 0.45s var(--glide); }
 .acts input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 0; cursor: pointer; }
-.acts :is(label:has(input:focus-visible), button:focus-visible) { outline: 2px solid var(--on-primary); outline-offset: -12px; border-radius: 22px; }
+.acts :is(label:has(input:focus-visible), button:focus-visible) { outline: 2px solid currentColor; outline-offset: -6px; }
+:root { --act-tint: 20%; }
+@media (prefers-color-scheme: dark) { :root { --act-tint: 32%; } }
 /* The place you are in is solid, the others are lines. */
 .i-fill { fill: currentColor; stroke: none; opacity: 0; transition: opacity 0.3s; }
 .i-door { transition: opacity 0.3s; }
@@ -683,7 +693,7 @@ h2.label { margin: 0 0 12px; font-family: var(--text); font-size: 15px; font-wei
 .ic.play .i-steam { animation-name: i-steam; animation-duration: 0.9s; }
 .ic.play .i-late { animation-delay: 0.1s; }
 /* Create meal: the lid comes off the plate. */
-.ic .i-dome { transform-origin: 4px 16.5px; }
+.ic .i-dome { transform-origin: 3.5px 16.75px; }
 .ic.play .i-dome { animation-name: i-dome; animation-duration: 0.8s; }
 /* Settings: the knobs swap sides and slide back. */
 .ic.play :is(.i-k1, .i-k2, .i-l1, .i-l2, .i-r1, .i-r2) { animation-duration: 0.85s; }
