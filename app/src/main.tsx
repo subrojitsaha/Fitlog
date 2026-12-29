@@ -7,7 +7,7 @@ import { animateIconTaps } from './components/icons'
 import { initBackup } from './lib/backup'
 import { warmLists } from './lib/live'
 import { maybeSyncSheet } from './lib/sheet'
-import { expandRecipeEntries } from './lib/db'
+import { expandRecipeEntries, mealNamesToBrands } from './lib/db'
 import '@fontsource-variable/bricolage-grotesque/opsz.css'
 import './index.css'
 import './theme.css'
@@ -17,7 +17,7 @@ void navigator.storage?.persist?.()
 initBackup()
 animateIconTaps()
 // Food logged from chat lands in the sheet; pull it on open, on return, and every 15 s while the app is on screen.
-void expandRecipeEntries()
+void expandRecipeEntries().then(mealNamesToBrands)
 void maybeSyncSheet(0)
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return

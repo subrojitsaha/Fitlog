@@ -63,6 +63,8 @@ const ICONS: Record<string, ReactNode> = {
   plus: p('M12 4.5v15M4.5 12h15', 'i-turn'),
   minus: p('M4.5 12h15', 'i-squash'),
   close: p('M6 6l12 12M18 6L6 18', 'i-turn'),
+  send: p('M12 19.5v-15M5.5 11L12 4.5l6.5 6.5', 'i-up'),
+  stop: <rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" />,
   check: <path d="M4.75 12.75l4.75 4.75L19.25 6.5" pathLength={1} className="i-draw" />,
   search: (
     <g className="i-look">

@@ -553,7 +553,7 @@ h2.label { margin: 0 0 12px; font-family: var(--text); font-size: 15px; font-wei
 .fade { animation: fade-in 0.3s ease; }
 .turn { display: grid; animation: turn-in 0.3s var(--glide); }
 @keyframes turn-in { from { opacity: 0; transform: scale(0.5) rotate(-45deg); } }
-.browse > :is(section, .search + *), .sc-photo, .search-close { animation: fade-in 0.28s ease; }
+.browse > :is(section, .search + *), .search-close { animation: fade-in 0.28s ease; }
 .mini-ring circle { transition: stroke-dasharray 0.6s var(--glide), opacity 0.25s; }
 .toast { animation-duration: 0.36s; animation-timing-function: var(--glide); transition: opacity 0.22s ease, transform 0.22s ease; }
 .toast.leaving { opacity: 0; transform: translate(-50%, 10px); }
@@ -699,6 +699,7 @@ h2.label { margin: 0 0 12px; font-family: var(--text); font-size: 15px; font-wei
 .ic.play :is(.i-left, .i-right, .i-down) { animation-duration: 0.5s; }
 .ic.play .i-left { animation-name: i-left; }
 .ic.play .i-right { animation-name: i-right; }
+.ic.play .i-up { animation-name: i-up; animation-duration: 0.5s; }
 .ic.play .i-down { animation-name: i-down; }
 .ic.play .i-turn { animation-name: i-turn; }
 .ic.play .i-squash { animation-name: i-squash; animation-duration: 0.45s; }
@@ -746,6 +747,7 @@ h2.label { margin: 0 0 12px; font-family: var(--text); font-size: 15px; font-wei
 @keyframes i-short { 42% { transform: scaleX(2.6); } 78% { transform: scaleX(0.68); } }
 @keyframes i-left { 40% { opacity: 0; transform: translateX(-9px); } 41% { opacity: 0; transform: translateX(9px); } 80% { opacity: 1; transform: translateX(-1.5px); } }
 @keyframes i-right { 40% { opacity: 0; transform: translateX(9px); } 41% { opacity: 0; transform: translateX(-9px); } 80% { opacity: 1; transform: translateX(1.5px); } }
+@keyframes i-up { 40% { opacity: 0; transform: translateY(-9px); } 41% { opacity: 0; transform: translateY(9px); } 80% { opacity: 1; transform: translateY(-1.5px); } }
 @keyframes i-down { 40% { opacity: 0; transform: translateY(8px); } 41% { opacity: 0; transform: translateY(-8px); } 80% { opacity: 1; transform: translateY(1.5px); } }
 @keyframes i-turn { from { transform: rotate(-180deg) scale(0.6); } 65% { transform: rotate(14deg) scale(1.18); } }
 @keyframes i-squash { 35% { transform: scaleX(0.3); } 70% { transform: scaleX(1.18); } }
@@ -814,17 +816,53 @@ h2.label { margin: 0 0 12px; font-family: var(--text); font-size: 15px; font-wei
 .fe-keep:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
 
 /* Scan: photos and a note in one box, like writing a message. */
-.sc-box { display: grid; gap: 4px; padding: 16px; border-radius: 30px; background: var(--solid-card); box-shadow: none; }
-.sc-photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.sc-photo { position: relative; aspect-ratio: 3 / 4; border-radius: 18px; overflow: hidden; background: color-mix(in srgb, var(--primary) 10%, transparent); }
-.sc-photo img { width: 100%; height: 100%; object-fit: cover; }
-.sc-photo button { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 44px; height: 44px; color: #fff; }
-.sc-photo button::before { content: ''; position: absolute; inset: 8px; z-index: -1; border-radius: 14px; background: rgba(10, 6, 24, 0.7); }
-.sc-photo button { z-index: 1; }
-.sc-more { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; aspect-ratio: 3 / 4; border-radius: 18px; font-size: 14px; font-weight: 500; color: var(--on-tint); background: color-mix(in srgb, var(--primary) 12%, transparent); }
-.sc-box textarea { width: 100%; padding: 14px 4px 0; border: 0; outline: none; resize: none; background: none; font: 500 16px/1.4 var(--text); color: var(--ink); caret-color: var(--primary); }
-.sc-box.busy .sc-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent, rgba(198, 184, 255, 0.55) 48%, rgba(255, 255, 255, 0.9) 50%, transparent 51%); animation: sc-pass 1.6s ease-in-out infinite; }
-@keyframes sc-pass { from { transform: translateY(-60%); } to { transform: translateY(60%); } }
+/* Scan reads like a chat: the photos and a note are one message, light rises from behind the message box. */
+.scan-glow { --sky-strength: 0.62; position: fixed; z-index: -1; inset: auto 0 0; height: min(62dvh, 540px); overflow: hidden; pointer-events: none; opacity: 0.85; background: linear-gradient(transparent, color-mix(in srgb, var(--sky-top) 55%, var(--bg)) 55%, var(--sky-top)); transition: opacity 0.6s ease !important; }
+.panel:has(> .scan-glow) { isolation: isolate; }
+.scan-glow .sky-lights { inset: 60px 0 0; opacity: 0.85; transform: scale(1.1, 1.35); transform-origin: 50% 0; -webkit-mask-image: linear-gradient(transparent, #000 45%); mask-image: linear-gradient(transparent, #000 45%); }
+.scan-glow.busy { opacity: 1; --sky-strength: 0.8; }
+.scan-glow i { transition: opacity 0.6s; }
+.scan-glow.busy .sky-lights { opacity: 1; }
+.scan-glow.off { opacity: 0; }
+.panel-body.scan { min-height: calc(100dvh - var(--safe-top) - 82px); padding-bottom: 0; gap: 0; }
+.ch-hello { margin: auto; padding: 24px 16px; text-align: center; animation: ch-in 0.5s var(--glide); }
+.ch-hello h2 { font-size: 28px; font-weight: 700; line-height: 34px; text-wrap: balance; }
+.ch-hello p { max-width: 290px; margin: 10px auto 0; font-size: 16px; font-weight: 500; line-height: 1.45; color: var(--ink-2); text-wrap: balance; }
+.ch-talk { display: grid; gap: 28px; padding-top: 12px; }
+.ch-mine { display: grid; justify-items: end; gap: 8px; }
+.ch-sent { display: flex; gap: 8px; }
+.ch-sent img { width: 104px; height: 138px; border-radius: 22px; object-fit: cover; }
+.ch-mine p { max-width: 80%; margin: 0; padding: 12px 18px; border-radius: 24px 24px 8px; font-size: 16px; font-weight: 500; line-height: 1.4; color: var(--ink); background: color-mix(in srgb, var(--primary) 26%, var(--bg)); overflow-wrap: anywhere; animation: ch-in 0.5s var(--glide); }
+/* The words themselves shine while the photos are read. */
+.ch-reading { margin: 0; padding-left: 4px; font-size: 18px; font-weight: 600; line-height: 1.4; color: var(--ink); animation: ch-in 0.6s 0.1s var(--glide) backwards; }
+.ch-reading .fade { color: transparent; background: linear-gradient(100deg, var(--ink) 40%, var(--ch-shine) 50%, var(--ink) 60%) 100% 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; animation: ch-shine 1.8s linear infinite; }
+.ch-dock { position: sticky; z-index: 4; bottom: 0; margin-top: auto; padding-bottom: max(16px, calc(var(--safe-bottom) + 4px)); transform: translateY(calc(-1 * var(--keys, 0px))); transition: transform 0.25s var(--glide); }
+.ch-dock .fold { margin-inline: -16px; }
+.ch-picks { display: flex; justify-content: center; gap: 8px; padding-bottom: 14px; }
+.ch-picks button { position: relative; height: 40px; padding: 0 14px; border-radius: 20px; font-size: 15px; font-weight: 500; white-space: nowrap; color: var(--ink); background: color-mix(in srgb, var(--ch-box) 78%, transparent); transition: background-color 0.3s, color 0.3s; }
+.ch-picks button::after { content: ''; position: absolute; inset: -2px 0; }
+.ch-picks button[aria-pressed='true'] { color: var(--bg); background: var(--primary); }
+.ch-box { --r: 32px; padding: 8px; border-radius: var(--r); background: var(--ch-box); box-shadow: 0 0 0 1px var(--ch-edge), 0 12px 40px -8px rgba(20, 8, 60, 0.35); }
+.ch-photos { display: flex; gap: 8px; padding: 4px 4px 8px; }
+.ch-photo { position: relative; width: 72px; height: 96px; animation: fade-in 0.28s ease; }
+.ch-photo img { width: 100%; height: 100%; border-radius: 20px; object-fit: cover; }
+.ch-photo button { position: absolute; top: -6px; right: -6px; display: grid; place-items: center; width: 44px; height: 44px; color: #fff; }
+.ch-photo button::before { content: ''; position: absolute; inset: 10px; z-index: -1; border-radius: 12px; background: rgba(10, 6, 24, 0.78); }
+.ch-photo button { z-index: 1; }
+.ch-row { display: flex; align-items: center; gap: 4px; min-height: 48px; }
+.ch-row > i { flex: 1; }
+.ch-row input { flex: 1; min-width: 0; height: 48px; padding: 0 4px; border: 0; outline: none; background: none; font: 500 17px/1.3 var(--text); color: var(--ink); caret-color: var(--primary); }
+.ch-row input::placeholder { color: var(--muted); opacity: 1; }
+.ch-add { flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 48px; height: 48px; border-radius: 24px; font-size: 16px; font-weight: 500; color: var(--ink); transition: opacity 0.3s; }
+.ch-add:has(span) { padding: 0 16px 0 12px; }
+.ch-add:disabled { opacity: 0.35; }
+.ch-send { flex: none; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border-radius: 24px; animation: fade-in 0.3s ease; }
+.ch-send:not(.primary-btn) { color: var(--ink); background: color-mix(in srgb, var(--primary) 24%, transparent); }
+:root { --ch-box: #ffffff; --ch-edge: rgba(60, 40, 120, 0.1); --ch-shine: #a48dff; }
+@media (prefers-color-scheme: dark) { :root { --ch-box: #1b1729; --ch-edge: rgba(241, 236, 255, 0.12); --ch-shine: #8d70ff; } }
+@keyframes ch-in { from { opacity: 0; transform: translateY(14px); } }
+@keyframes ch-shine { to { background-position: 0 0; } }
+@media (max-width: 350px) { .ch-picks { gap: 6px; } .ch-picks button { padding: 0 9px; font-size: 14px; } .ch-hello h2 { font-size: 25px; line-height: 31px; } .ch-sent img { width: 86px; height: 115px; } }
 .sc-read { display: flex; align-items: center; gap: 12px; padding: 12px 8px 12px 12px; border-radius: 24px; background: var(--solid-card); box-shadow: none; }
 .sc-read p { flex: 1; min-width: 0; margin: 0; font-size: 14px; font-weight: 500; line-height: 1.4; color: var(--ink-2); }
 .sc-read b { font-weight: 600; color: var(--ink); }
@@ -832,7 +870,6 @@ h2.label { margin: 0 0 12px; font-family: var(--text); font-size: 15px; font-wei
 .sc-pics { display: flex; }
 .sc-pics img { width: 44px; height: 44px; border-radius: 14px; object-fit: cover; }
 .sc-pics img + img { margin-left: -20px; box-shadow: 0 0 0 2px var(--solid-card); }
-.sc-box textarea::placeholder { font-weight: 500; color: color-mix(in srgb, var(--ink) 34%, transparent); }
 
 /* Backup: whether it works is the first thing on the page. */
 .bk-state { display: flex; align-items: center; gap: 16px; padding: 20px; border-radius: 30px; background: var(--solid-card); box-shadow: none; }

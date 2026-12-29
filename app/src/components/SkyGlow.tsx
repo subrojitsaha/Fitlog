@@ -46,6 +46,23 @@ function randomPaths(): Keyframe[][] {
  * `soft` (Saved) and `faint` (Diary) keep the base and turn the lights down, for screens that are mostly text.
  */
 export function SkyGlow({ level = 'full' }: { level?: 'full' | 'soft' | 'faint' }) {
+  return (
+    <div className={`sky-glow ${level}`} aria-hidden="true">
+      <Lights />
+    </div>
+  )
+}
+
+/** The same lights, rising from the bottom of the Scan page behind the message box. While a photo is read they brighten and move faster. */
+export function ScanGlow({ busy, off }: { busy: boolean; off: boolean }) {
+  return (
+    <div className={`scan-glow${busy ? ' busy' : ''}${off ? ' off' : ''}`} aria-hidden="true">
+      <Lights pace={busy ? 5 : 1.5} />
+    </div>
+  )
+}
+
+function Lights({ pace = 1 }: { pace?: number }) {
   const box = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -59,13 +76,15 @@ export function SkyGlow({ level = 'full' }: { level?: 'full' | 'soft' | 'faint' 
     return () => runs.forEach((r) => r.cancel())
   }, [])
 
+  useEffect(() => {
+    for (const el of box.current?.children ?? []) for (const run of el.getAnimations()) run.updatePlaybackRate(pace)
+  }, [pace])
+
   return (
-    <div className={`sky-glow ${level}`} aria-hidden="true">
-      <div className="sky-lights" ref={box}>
-        {LIGHTS.map((k) => (
-          <i key={k} className={k} />
-        ))}
-      </div>
+    <div className="sky-lights" ref={box}>
+      {LIGHTS.map((k) => (
+        <i key={k} className={k} />
+      ))}
     </div>
   )
 }

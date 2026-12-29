@@ -240,7 +240,7 @@ export async function recipeToEntries(
       date: base.date,
       meal: base.meal,
       name: it.name,
-      sub: recipe.name,
+      sub: (live ? live.brand : it.brand) || undefined,
       source: food?.source ?? 'custom',
       refId: food?.id ?? it.foodId,
       amount: Math.round((grams / unit.grams) * 100) / 100,
@@ -255,6 +255,28 @@ export async function recipeToEntries(
     })
   }
   return out
+}
+
+/**
+ * Foods logged from a saved meal used to carry the meal's name where the brand goes. This gives them their brand.
+ * A line that is no food's brand, on an entry with a saved food behind it, was such a name, also when the meal has been renamed since.
+ */
+export async function mealNamesToBrands(): Promise<number> {
+  const [foods, recipes] = await Promise.all([db.foods.toArray(), db.recipes.toArray()])
+  const byId = new Map(foods.map((f) => [f.id, f]))
+  const brands = new Set(foods.map((f) => f.brand).filter(Boolean))
+  const old = await db.entries.filter((e) => !e.deleted && e.source !== 'recipe' && !!e.sub && !brands.has(e.sub)).toArray()
+  let n = 0
+  for (const e of old) {
+    const items = recipes.filter((r) => r.name === e.sub).flatMap((r) => r.items)
+    const food = e.refId ? byId.get(e.refId) : undefined
+    if (!food && !items.length) continue
+    const brand = food?.brand || items.find((i) => i.name === e.name)?.brand
+    if (!items.length && !brand) continue
+    await save(db.entries, { ...e, sub: brand || undefined })
+    n++
+  }
+  return n
 }
 
 /** Split any diary entry that is still a whole meal into its ingredients (meals logged before this was the default). */
